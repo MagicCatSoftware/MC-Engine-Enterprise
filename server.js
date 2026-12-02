@@ -99,6 +99,7 @@ app.use('/api/contact',    require('./routes/contact'));
 app.use('/api/components', require('./routes/components'));
 app.use('/api/ai',         require('./routes/ai'));
 app.use('/api/board',      require('./routes/board'));
+app.use('/api/flash',      require('./routes/flash'));
 app.use('/stripe',       require('./routes/stripe').router);
 
 app.get('/api/me', (req, res) => {
@@ -213,6 +214,8 @@ function libraryPanelHTML() {
   <div class="mcl-list" id="mcl-list"><div class="mcl-empty">Loading...</div></div>
   <div class="mcl-header" style="cursor:pointer;border-top:1px solid #2e2e3e;border-bottom:none;margin-top:4px" onclick="document.getElementById('mcl-my-list').style.display=document.getElementById('mcl-my-list').style.display==='none'?'block':'none'">&#128190; My Components</div>
   <div id="mcl-my-list" style="display:none"><div class="mcl-empty" id="mcl-my-empty">Loading…</div></div>
+  <div class="mcl-header" style="cursor:pointer;border-top:1px solid #2e2e3e;border-bottom:none;margin-top:4px" onclick="document.getElementById('mcl-flash-list').style.display=document.getElementById('mcl-flash-list').style.display==='none'?'block':'none'">&#9889; Flash2 Movies</div>
+  <div id="mcl-flash-list" style="display:none;padding:6px"><div class="mcl-empty" id="mcl-flash-empty">Loading…</div></div>
 </div>
 <script>
 (function() {
@@ -252,6 +255,48 @@ function libraryPanelHTML() {
     UI.renderCanvas();
     if (UI.renderDOMTree) UI.renderDOMTree();
     if (typeof Logger !== 'undefined') Logger.ok('Added: ' + (tpl.name || 'component'));
+    document.getElementById('mce-lib-panel').classList.remove('open');
+  }
+
+  // Put a Flash2 movie where the user is working: inside the selected container,
+  // or right after the selected element (end of page only if nothing is selected),
+  // then select it and scroll it into view in both the Canvas and Live tabs.
+  var CONTAINER_TAGS = /^(div|section|main|article|aside|header|footer|nav|form|ul|ol|li|figure)$/;
+  function placeFlashMovie(mv, w, h) {
+    if (typeof UndoSystem !== 'undefined' && UndoSystem.push) UndoSystem.push();
+    var id = 'c' + Date.now() + '_flash';
+    MCE.machines[id] = {
+      id: id, tag: 'iframe', name: 'Flash: ' + mv.name, text: '',
+      css: { width: w + 'px', maxWidth: '100%', height: 'auto', aspectRatio: w + ' / ' + h, border: '0', display: 'block', margin: '24px 0' },
+      attrs: { src: location.origin + '/flash/play/' + mv.id, title: mv.name, allowfullscreen: 'true' },
+      children: [], parentId: null, wires: [], varWires: [], pipeBindings: [],
+      viewBinding: null, dbSource: null, emitOnInput: '', emitOnClick: '',
+      transferOnClick: { fromId: '', eventName: '' },
+      inputTransform: { filter: '', arg: '' }, outputTransform: { filter: '', arg: '' }
+    };
+    var selId = MCE.selectedId, sel = selId && MCE.machines[selId], where;
+    if (sel && CONTAINER_TAGS.test(sel.tag)) {
+      MCE.machines[id].parentId = selId; sel.children.push(id); where = 'inside "' + sel.name + '"';
+    } else if (sel && sel.parentId && MCE.machines[sel.parentId]) {
+      var par = MCE.machines[sel.parentId];
+      MCE.machines[id].parentId = par.id; par.children.splice(par.children.indexOf(selId) + 1, 0, id); where = 'after "' + sel.name + '"';
+    } else if (sel) {
+      MCE.rootOrder.splice(MCE.rootOrder.indexOf(selId) + 1, 0, id); where = 'after "' + sel.name + '"';
+    } else {
+      MCE.rootOrder.push(id); where = 'at the end of the page (select a section first to place it inside one)';
+    }
+    UI.renderCanvas();
+    if (UI.renderDOMTree) UI.renderDOMTree();
+    MachineSystem.select(id);
+    var el = document.getElementById('mw_' + id);
+    if (el && el.offsetParent) el.scrollIntoView({ block: 'center' });
+    var lf = document.getElementById('live-canvas-frame');
+    if (lf) {
+      var reveal = function() { try { var t = lf.contentDocument.querySelector('[data-mce-id="' + id + '"]'); if (t) t.scrollIntoView({ block: 'center' }); } catch (e) {} };
+      lf.addEventListener('load', reveal, { once: true });
+      setTimeout(reveal, 400);
+    }
+    if (typeof Logger !== 'undefined') Logger.ok('Added Flash movie "' + mv.name + '" ' + where + ' — click Save to publish it');
     document.getElementById('mce-lib-panel').classList.remove('open');
   }
 
@@ -340,11 +385,60 @@ function libraryPanelHTML() {
           div.className = 'mcl-item';
           div.style.cssText = 'display:flex;gap:6px;align-items:center;padding:6px 8px;cursor:pointer;border-radius:3px';
           div.title = c.description || c.name;
-          div.innerHTML = '<span style="flex:1;font-size:11px;color:#e2e8f0">' + c.name + '</span>' +
-            '<button style="padding:2px 6px;font-size:9px;border:1px solid #3a3a4e;background:#1a1a2a;color:#ccc;border-radius:3px;cursor:pointer" onclick="event.stopPropagation();if(confirm(\'Delete \\"' + c.name + '\\"?\'))fetch(\'/api/components/' + c.id + '\',{method:\'DELETE\',credentials:\'include\'}).then(function(){location.reload()})">✕</button>';
+          var label = document.createElement('span');
+          label.style.cssText = 'flex:1;font-size:11px;color:#e2e8f0';
+          label.textContent = c.name;
+          var del = document.createElement('button');
+          del.style.cssText = 'padding:2px 6px;font-size:9px;border:1px solid #3a3a4e;background:#1a1a2a;color:#ccc;border-radius:3px;cursor:pointer';
+          del.textContent = '✕';
+          del.onclick = function(e) {
+            e.stopPropagation();
+            if (!confirm('Delete "' + c.name + '"?')) return;
+            fetch('/api/components/' + c.id, { method: 'DELETE', credentials: 'include' }).then(function() { location.reload(); });
+          };
+          div.appendChild(label);
+          div.appendChild(del);
           div.onclick = function() {
             if (typeof UI !== 'undefined' && UI.insertComponent) UI.insertComponent(c.data);
             else console.warn('insertComponent not available');
+          };
+          container.appendChild(div);
+        });
+      })
+      .catch(function() {});
+    // Flash2 movies — clicking one publishes it (so visitors can play it)
+    // and inserts it as an <iframe> machine pointing at /flash/play/:id
+    fetch('/api/flash', { credentials: 'include' })
+      .then(function(r) { return r.ok ? r.json() : []; })
+      .then(function(movies) {
+        var container = document.getElementById('mcl-flash-list');
+        var empty = document.getElementById('mcl-flash-empty');
+        var studio = '<a href="/flash" target="_blank" style="color:#a78bfa">Flash2</a>';
+        if (!movies.length) { empty.innerHTML = 'No movies yet. Make one in ' + studio + ' and save it with &#9729; Save.'; return; }
+        empty.innerHTML = 'Click to add to your page &middot; ' + studio;
+        movies.forEach(function(mv) {
+          var div = document.createElement('div');
+          div.className = 'mcl-item';
+          var nm = document.createElement('div');
+          nm.className = 'mcl-info';
+          nm.innerHTML = '<div class="mcl-name"></div><div class="mcl-desc">' + (mv.published ? 'published' : 'will be published on insert') + '</div>';
+          nm.firstChild.textContent = mv.name;
+          div.innerHTML = '<span class="mcl-icon">&#127916;</span>';
+          div.appendChild(nm);
+          div.onclick = function() {
+            if (div._busy) return;  // one click = one insert, even on a double-click
+            div._busy = true;
+            setTimeout(function() { div._busy = false; }, 1500);
+            fetch('/api/flash/' + mv.id, { credentials: 'include' })
+              .then(function(r) { return r.json(); })
+              .then(function(full) {
+                var w = (full.data && full.data.width) || 640, h = (full.data && full.data.height) || 400;
+                return fetch('/api/flash/' + mv.id + '/publish', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{"published":true}' })
+                  .then(function() {
+                    placeFlashMovie(mv, w, h);
+                  });
+              })
+              .catch(function(e) { console.error('Flash insert failed', e); });
           };
           container.appendChild(div);
         });
@@ -932,6 +1026,7 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
     <a href="/demo" class="btn btn-outline" style="margin-left:10px">Try the demo →</a>
     <a href="/gallery" class="btn btn-outline" style="margin-left:10px">Community →</a>
     <a href="/examples" class="btn btn-outline" style="margin-left:10px">100 Examples →</a>
+    <a href="/flash" class="btn btn-outline" style="margin-left:10px">Flash2 →</a>
   </div>
 </hero>
 
@@ -1092,6 +1187,7 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
     if (USER.username) {
       cta.innerHTML = '<a href="/develop/' + encodeURIComponent(USER.username) + '" class="btn btn-primary">Open your editor →</a>' +
         '<a href="/demo" class="btn btn-outline" style="margin-left:10px">Try the demo →</a>' +
+        '<a href="/flash" class="btn btn-outline" style="margin-left:10px">Flash2 →</a>' +
         '<br><br><a href="/' + encodeURIComponent(USER.username) + '" class="btn btn-outline" style="margin-top:8px">View public profile →</a>';
     } else {
       cta.innerHTML = '<button class="btn btn-primary" onclick="MCELanding.showClaim()">Claim your username →</button>' +
@@ -1247,7 +1343,7 @@ h1{font-size:28px;font-weight:900;margin-bottom:6px}p.sub{color:#888;font-size:1
 nav{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto 40px;font-size:13px}
 nav a{color:#888;text-decoration:none}nav a:hover{color:#fff}
 </style></head><body>
-<nav><a href="/" style="font-weight:900;font-size:16px;color:#a78bfa">Magic Cat Engine</a><a href="/">Home</a><a href="/demo">Demo</a><a href="/examples">Examples</a></nav>
+<nav><a href="/" style="font-weight:900;font-size:16px;color:#a78bfa">Magic Cat Engine</a><a href="/">Home</a><a href="/demo">Demo</a><a href="/examples">Examples</a><a href="/flash">Flash2</a></nav>
 <div style="max-width:1100px;margin:0 auto"><h1>Community</h1><p class="sub">Public profiles built with Magic Cat Engine — click any card to see the live app.</p></div>
 <div class="grid">${cards || '<p style="color:#666;text-align:center;grid-column:1/-1;padding:40px 0">No public profiles yet — be the first!</p>'}</div>
 </body></html>`);
@@ -1337,7 +1433,7 @@ header .count{color:#a78bfa;font-weight:700}
 .ex-widget-loading{padding:16px;font-size:11px;color:#555;font-family:monospace}
 @media(max-width:600px){header h1{font-size:26px}.ex-card-live{grid-column:span 1}}
 </style></head><body>
-<nav><a href="/" class="brand">Magic Cat Engine</a><a href="/">Home</a><a href="/demo">Demo</a><a href="/gallery">Community</a><a href="/examples">Examples</a></nav>
+<nav><a href="/" class="brand">Magic Cat Engine</a><a href="/">Home</a><a href="/demo">Demo</a><a href="/gallery">Community</a><a href="/examples">Examples</a><a href="/flash">Flash2</a></nav>
 <header>
   <h1>100 things you can build</h1>
   <p>A running catalog of what Magic Cat Engine's machines, pipes, events, wires, views, and logic blocks can put together. <span class="count">${total} of 100</span> so far, <span class="count">${live} live</span> as working interactive widgets built with the engine itself — more converted regularly.</p>
@@ -1462,6 +1558,248 @@ iframe{display:block;width:100%;height:100%;border:0}
 app.get('/board', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(boardPageHTML());
+});
+
+// ── Flash2 (Flicker runtime) ────────────────────────────────────────────────────
+// data/flicker-studio.html is the Flash2 animation editor — a Flash-style
+// stage/timeline/movie-clip IDE in one file. /flash serves it with an MCEngine
+// cloud bar injected (save to account, My movies, publish + embed code);
+// /flash/play/:id and /flash/embed/:id.js serve published movies using the
+// studio's own runtime (<script id="flicker-runtime">), so playback is exactly
+// what the editor's "Test movie" shows. Published movies drop into MCEngine
+// projects as an <iframe> machine via the component library's Flash section.
+const FlashMovie = require('./models/FlashMovie');
+const FLICKER_STUDIO = path.join(__dirname, 'data', 'flicker-studio.html');
+
+function flickerStudioHTML() {
+  try { return fs.readFileSync(FLICKER_STUDIO, 'utf8'); } catch { return null; }
+}
+
+function flickerRuntimeJS() {
+  const html = flickerStudioHTML();
+  const m = html && html.match(/<script id="flicker-runtime">([\s\S]*?)<\/script>/);
+  return m ? m[1].trim() : null;
+}
+
+// JSON safe to drop inside a <script> block
+function scriptJSON(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
+async function findPlayableMovie(req) {
+  const m = await FlashMovie.findById(req.params.id).catch(() => null);
+  if (!m) return null;
+  const isOwner = req.user && String(m.userId) === String(req.user._id);
+  return (m.published || isOwner) ? m : null;
+}
+
+function flashCloudBarHTML() {
+  return `
+<style>
+  header>*{flex:none}
+  header>.spacer{flex:1}
+  @media (max-width:1700px){#docinfo{display:none}}
+  @media (max-width:1500px){.mcf-status{display:none}}
+  .mcf-brand{color:#a78bfa;text-decoration:none;font-weight:800;margin-right:4px;white-space:nowrap}
+  .mcf-brand:hover{color:#c4b5fd}
+  .mcf-status{color:var(--dim);font-size:12px;white-space:nowrap}
+  .mcf-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line)}
+  .mcf-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .mcf-row .nm:hover{color:#fff}
+  .mcf-row .when{color:var(--dim);font-size:11px;white-space:nowrap}
+  .mcf-pub{font-size:10px;padding:1px 6px;border-radius:4px;background:#1d3a2e;color:var(--ok);border:1px solid #2b5a45}
+  #mcf-list{overflow-y:auto;max-height:60vh}
+  #mcf-embed textarea{width:100%;min-height:70px;margin-top:6px}
+  .mcf-empty{padding:28px;text-align:center;color:var(--dim)}
+</style>
+<div class="modal" id="mcf-movies"><div class="card" style="width:min(640px,100%)">
+  <div class="top"><b>My movies</b><button class="btn" id="mcf-close">Close</button></div>
+  <div id="mcf-list"></div>
+</div></div>
+<div class="modal" id="mcf-publish"><div class="card" style="width:min(640px,100%)">
+  <div class="top"><b id="mcf-pub-title">Publish</b><button class="btn" id="mcf-unpub">Unpublish</button><button class="btn" id="mcf-pub-close">Close</button></div>
+  <div id="mcf-embed" style="padding:14px">
+    <div class="hint">Anyone with the link can watch it:</div>
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="mcf-link" readonly><a class="btn" id="mcf-open" target="_blank" rel="noopener">Open</a></div>
+    <div class="hint" style="margin-top:14px">Embed it in any site:</div>
+    <textarea id="mcf-iframe" class="code" readonly spellcheck="false"></textarea>
+    <div class="hint" style="margin-top:14px">In the MCEngine editor, open the Component Library (&#9707;, bottom-left) → <b>Flash Movies</b> and click this movie to drop it into your project.</div>
+  </div>
+</div></div>
+<script>
+(function () {
+  var FS = window.FlickerStudio, $ = function (s) { return document.querySelector(s); };
+  if (!FS) return;
+  var me = null, movieId = new URLSearchParams(location.search).get('movie'), dirty = false, saving = false, published = false;
+
+  function api(method, url, body) {
+    return fetch(url, { method: method, credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+  }
+  function canSave() { return me && me.hasPaidAccess; }
+  function status(t) { $('#mcf-status').textContent = t; $('#mcf-save').title = 'Save to your Magic Cat Engine account (Ctrl+S)' + (t ? ' · ' + t : ''); }
+  function setMovie(id, isPub) {
+    movieId = id; published = !!isPub;
+    var u = new URL(location.href);
+    if (id) u.searchParams.set('movie', id); else u.searchParams.delete('movie');
+    history.replaceState({}, '', u);
+    $('#mcf-publish-btn').textContent = published ? '● Published' : 'Publish';
+  }
+
+  // Header controls: MCEngine brand on the left, cloud actions next to Save project
+  var header = document.querySelector('header');
+  var brand = document.createElement('a'); brand.className = 'mcf-brand'; brand.href = '/'; brand.title = 'Magic Cat Engine'; brand.textContent = '🐱 MCEngine';
+  header.insertBefore(brand, header.firstChild);
+  var sep = document.createElement('div'); sep.className = 'sep'; header.insertBefore(sep, brand.nextSibling);
+  var anchor = $('#b-save');
+  var html = '<div class="sep"></div>' +
+    '<button class="btn" id="mcf-save" title="Save to your Magic Cat Engine account (Ctrl+S)">☁ Save</button>' +
+    '<button class="btn" id="mcf-mine">My movies</button>' +
+    '<button class="btn" id="mcf-publish-btn" title="Publish a link and embed code">Publish</button>' +
+    '<span class="mcf-status" id="mcf-status"></span>';
+  anchor.insertAdjacentHTML('afterend', html);
+
+  FS.onChange = function () { if (movieId) { dirty = true; status('Unsaved changes'); } };
+
+  function needAccount() {
+    if (!me) { location.href = '/auth/google?return=' + encodeURIComponent(location.pathname + location.search); return true; }
+    if (!canSave()) { FS.toast('Cloud saving needs an active Magic Cat Engine subscription'); setTimeout(function () { location.href = '/'; }, 1600); return true; }
+    return false;
+  }
+
+  function save() {
+    if (needAccount() || saving) return Promise.resolve(null);
+    var p = FS.getProject(); saving = true; status('Saving…');
+    var req = movieId ? api('PUT', '/api/flash/' + movieId, { name: p.name, data: p }) : api('POST', '/api/flash', { name: p.name, data: p });
+    return req.then(function (m) { saving = false; dirty = false; setMovie(m.id, m.published); status('Saved ' + new Date().toLocaleTimeString()); FS.toast('Saved to your account'); return m; })
+      .catch(function (e) { saving = false; status('Save failed'); FS.toast('Save failed: ' + e.message); return null; });
+  }
+
+  function openMovie(id) {
+    status('Opening…');
+    return api('GET', '/api/flash/' + id).then(function (m) {
+      FS.loadProject(m.data); setMovie(m.id, m.published); dirty = false; status('Opened from cloud'); closeAll();
+    }).catch(function (e) { status(''); FS.toast('Could not open: ' + e.message); setMovie(null); });
+  }
+
+  function closeAll() { document.querySelectorAll('.modal').forEach(function (m) { m.classList.remove('open'); }); }
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function showMine() {
+    if (needAccount()) return;
+    closeAll(); $('#mcf-movies').classList.add('open');
+    var list = $('#mcf-list'); list.innerHTML = '<div class="mcf-empty">Loading…</div>';
+    api('GET', '/api/flash').then(function (ms) {
+      if (!ms.length) { list.innerHTML = '<div class="mcf-empty">No saved movies yet. Use ☁ Save to store this one.</div>'; return; }
+      list.innerHTML = ms.map(function (m) {
+        return '<div class="mcf-row" data-id="' + m.id + '"><span class="nm">' + esc(m.name) + '</span>' + (m.published ? '<span class="mcf-pub">published</span>' : '') +
+          '<span class="when">' + new Date(m.updatedAt).toLocaleDateString() + '</span><button class="btn sm" data-del>Delete</button></div>';
+      }).join('');
+      list.querySelectorAll('.mcf-row').forEach(function (row) {
+        row.querySelector('.nm').onclick = function () { openMovie(row.dataset.id); };
+        var del = row.querySelector('[data-del]');
+        del.onclick = function () {
+          if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Confirm'; return; }
+          api('DELETE', '/api/flash/' + row.dataset.id).then(function () { if (row.dataset.id === movieId) setMovie(null); row.remove(); });
+        };
+      });
+    }).catch(function (e) { list.innerHTML = '<div class="mcf-empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function showPublish(m) {
+    var link = location.origin + '/flash/play/' + m.id, p = FS.getProject();
+    $('#mcf-pub-title').textContent = 'Published · ' + m.name;
+    $('#mcf-link').value = link; $('#mcf-open').href = link;
+    $('#mcf-iframe').value = '<iframe src="' + link + '" width="' + p.width + '" height="' + p.height + '" style="border:0;max-width:100%;aspect-ratio:' + p.width + ' / ' + p.height + ';height:auto" allowfullscreen></iframe>';
+    closeAll(); $('#mcf-publish').classList.add('open');
+  }
+
+  function publish() {
+    if (needAccount()) return;
+    (dirty || !movieId ? save() : Promise.resolve({ id: movieId })).then(function (m) {
+      if (!m) return;
+      return api('POST', '/api/flash/' + m.id + '/publish', { published: true }).then(function (r) { setMovie(r.id, true); showPublish(r); });
+    }).catch(function (e) { FS.toast('Publish failed: ' + e.message); });
+  }
+
+  $('#mcf-save').onclick = save;
+  $('#mcf-mine').onclick = showMine;
+  $('#mcf-publish-btn').onclick = publish;
+  $('#mcf-close').onclick = closeAll; $('#mcf-pub-close').onclick = closeAll;
+  $('#mcf-unpub').onclick = function () {
+    if (!movieId) return;
+    api('POST', '/api/flash/' + movieId + '/publish', { published: false }).then(function () { setMovie(movieId, false); closeAll(); FS.toast('Unpublished — the link and embeds stop working'); });
+  };
+  document.querySelectorAll('#mcf-movies, #mcf-publish').forEach(function (m) { m.addEventListener('pointerdown', function (e) { if (e.target === m) closeAll(); }); });
+  window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } }, true);
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  fetch('/api/me', { credentials: 'include' }).then(function (r) { return r.json(); }).then(function (j) {
+    me = j.user;
+    if (!me) status('Not signed in');
+    else if (!canSave()) status('Local autosave only');
+    else status(me.name);
+    if (movieId && canSave()) openMovie(movieId); else if (movieId) setMovie(null);
+  }).catch(function () { status('Local autosave only'); });
+})();
+</script>`;
+}
+
+function flashPlayerHTML(movie, runtime) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${htmlEsc(movie.name)} — Flash2 · Magic Cat Engine</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}body{display:grid;place-items:center}canvas{display:block}</style>
+</head><body>
+<canvas id="movie" tabindex="0"></canvas>
+<script>
+${runtime}
+</script>
+<script>
+var player = Flicker.embed('#movie', ${scriptJSON(movie.data)}, { fit: true });
+// Only grab keyboard focus when opened directly. Inside an iframe, focusing on
+// load makes the host page scroll to the movie (e.g. jumping a profile to its
+// bottom) — there, take focus on click instead, without scrolling.
+var cv = document.getElementById('movie');
+if (window.top === window) cv.focus();
+else cv.addEventListener('pointerdown', function () { cv.focus({ preventScroll: true }); });
+</script>
+</body></html>`;
+}
+
+app.get('/flash', (req, res) => {
+  const html = flickerStudioHTML();
+  if (!html) return res.status(503).send('Flash2 not installed');
+  const titled = html.replace('<title>Flash2</title>', '<title>Flash2 — Magic Cat Engine</title>');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(injectBeforeBodyEnd(titled, flashCloudBarHTML()));
+});
+app.get('/studio', (req, res) => res.redirect(301, '/flash'));
+
+app.get('/flash/play/:id', async (req, res) => {
+  const movie = await findPlayableMovie(req);
+  if (!movie) return res.status(404).send('Movie not found or not published');
+  const runtime = flickerRuntimeJS();
+  if (!runtime) return res.status(503).send('Flash runtime unavailable');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', movie.published ? 'public, max-age=60' : 'no-store');
+  res.send(flashPlayerHTML(movie, runtime));
+});
+
+// Script-tag embed, same shape as the studio's "Embeddable .js" export:
+//   <canvas id="movie"></canvas><script src=".../flash/embed/ID.js"></script>
+//   <script>FlickerMovie.embed('#movie', { fit: 'parent' })</script>
+app.get('/flash/embed/:id.js', async (req, res) => {
+  const movie = await findPlayableMovie(req);
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  if (!movie) return res.status(404).send('/* movie not found or not published */');
+  const runtime = flickerRuntimeJS();
+  if (!runtime) return res.status(503).send('/* Flash runtime unavailable */');
+  res.setHeader('Cache-Control', movie.published ? 'public, max-age=60' : 'no-store');
+  res.send(`/*! ${String(movie.name).replace(/\*\//g, '')} — Flash2 · Magic Cat Engine */
+${runtime}
+var FlickerMovie = { data: ${scriptJSON(movie.data)}, embed: function (target, options) { return Flicker.embed(target, this.data, options); } };
+`);
 });
 
 // ── Public sandbox demo (no auth, no cloud panel, no live DB) ─────────────────
@@ -1842,6 +2180,7 @@ window.MCE_PROFILE = {
 };
 window.MCE_LIVE_VARS = ${JSON.stringify(liveVars)};
 window.MCE_PUBLIC_USERNAME = ${isOwner ? 'null' : JSON.stringify(owner.username)};
+window.MCE_PUBLIC_VIEW = true; // IDE chrome is hidden; only the preview frame is shown
 </script>${chromeCss}`;
 
     // Auto-load project data and trigger the engine's built-in preview renderer

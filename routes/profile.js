@@ -5,7 +5,7 @@ const Project          = require('../models/Project');
 const ReservedUsername = require('../models/ReservedUsername');
 const { requireLogin, requireSubscription } = require('../middleware/auth');
 
-const RESERVED = new Set(['api', 'auth', 'stripe', 'admin', 'static', 'public', 'health', 'demo', 'gallery']);
+const RESERVED = new Set(['api', 'auth', 'stripe', 'admin', 'static', 'public', 'health', 'demo', 'gallery', 'examples', 'board', 'develop', 'flash', 'studio']);
 const USERNAME_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 
 // Claim a username (requires active subscription, admins bypass)

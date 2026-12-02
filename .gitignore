@@ -3,6 +3,7 @@ data/**
 !data/engine.html
 !data/examples.js
 !data/board-project.js
+!data/flicker-studio.html
 logs/
 .env
 *.db

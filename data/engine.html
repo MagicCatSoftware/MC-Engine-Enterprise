@@ -74,6 +74,7 @@ label{color:var(--txt2);font-size:11px;display:block;margin-bottom:3px}
 #canvas-drop{min-height:100%;border:2px dashed var(--brd);border-radius:4px;position:relative;min-height:400px;transition:border-color .2s}
 #canvas-drop.drag-over{border-color:var(--acc1)}
 .m-wrapper{position:relative;margin:4px;border:1px dashed transparent;transition:all .15s;cursor:pointer}
+.m-wrapper>iframe[data-mce-frame]{pointer-events:none}
 .m-wrapper:hover{border-color:var(--acc3)!important}
 .m-wrapper.selected{border-color:var(--acc1)!important;border-style:solid}
 .m-label{position:absolute;top:-18px;left:0;font-size:9px;color:var(--acc1);background:var(--bg0);padding:1px 4px;border-radius:2px;white-space:nowrap;pointer-events:none;display:none}
@@ -2214,7 +2215,12 @@ const UI = {
     }
   });
 })();`;
-    frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}*{box-sizing:border-box}body{margin:0}</style></head><body>${bodyHTML}<script>${selectBridge}${script}<\/script></body></html>`;
+    const _doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}*{box-sizing:border-box}body{margin:0}</style></head><body>${bodyHTML}<script>${selectBridge}${script}<\/script></body></html>`;
+    // Only reload when the output actually changed — every reload restarts embedded
+    // iframes (Flash2 movies, videos) and the duplicate rebuild scheduled by
+    // applyLiveCSS would otherwise make them blank out and flicker back in.
+    // (Callers that need a forced reload clear frame.srcdoc first.)
+    if (frame.srcdoc !== _doc) frame.srcdoc = _doc;
     this._applyLiveFrameZoom();
     // Auto-fetch all live GET pipes with bindings from the parent (auth-bearing) context
     const _dynBindings = {};
@@ -4167,7 +4173,29 @@ const UI = {
     } else {
       drop.removeAttribute('style');
     }
+    // Keep loaded iframes (Flash2 movies etc.) alive across this full re-render:
+    // park them, rebuild, then put them back. Element.moveBefore preserves a frame's
+    // state (plain DOM moves would reload it). New frames are emitted with data-src
+    // and only get a real src here when there's no live frame to reuse, so a
+    // re-render never starts a throwaway load.
+    const _kept = {};
+    const _park = typeof drop.moveBefore === 'function' ? document.getElementById('mce-frame-park') ||
+      document.body.appendChild(Object.assign(document.createElement('div'), { id: 'mce-frame-park', hidden: true })) : null;
+    if (_park) drop.querySelectorAll('iframe[data-mce-frame]').forEach(f => {
+      const k = f.dataset.mceFrame + '|' + f.dataset.src;
+      if (!_kept[k]) { try { _park.moveBefore(f, null); _kept[k] = f; } catch (e) {} }
+    });
     drop.innerHTML = rootMachines.map(id => this._renderMachineEl(id)).join('');
+    drop.querySelectorAll('iframe[data-mce-frame]').forEach(f => {
+      const k = f.dataset.mceFrame + '|' + f.dataset.src, old = _kept[k];
+      if (old) {
+        try { old.style.cssText = f.style.cssText; f.parentNode.moveBefore(old, f); f.remove(); delete _kept[k]; return; } catch (e) {}
+      }
+      // Public profile pages keep this design canvas hidden — don't load (and run)
+      // invisible copies of every embedded page there.
+      if (!window.MCE_PUBLIC_VIEW) f.setAttribute('src', f.dataset.src);
+    });
+    Object.values(_kept).forEach(f => f.remove());
     // Re-apply click handlers
     drop.querySelectorAll('.m-wrapper').forEach(el => {
       el.addEventListener('click', e => {
@@ -4235,6 +4263,15 @@ const UI = {
       return `<div class="m-wrapper" id="mw_${id}" data-id="${id}">
         <div class="m-label">${m.name} &lt;table&gt;${codeBadge}</div>
         ${innerContent}
+      </div>`;
+    }
+    // Embedded pages (e.g. Flash2 movies): show the real frame. pointer-events:none
+    // keeps a click on it selecting the machine instead of going into the frame.
+    if (m.tag === 'iframe' && m.attrs && m.attrs.src) {
+      const _fsrc = String(m.attrs.src).replace(/"/g, '&quot;');
+      return `<div class="m-wrapper" id="mw_${id}" data-id="${id}">
+        <div class="m-label">${m.name} &lt;iframe&gt;${codeBadge}</div>
+        <iframe data-machine-inner data-mce-frame="${id}" data-src="${_fsrc}" style="${cssStr}"></iframe>
       </div>`;
     }
     // Media elements: resolve src and render with preview

@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flash2</title>
+<style>
+/* Flash2 — VOICE: a pro authoring tool — dense, quiet, precise, like the old Flash IDE but cleaner
+   IDEA: an animator's light table: stage under a lamp, a film-strip timeline below
+   PICTURE: the live stage itself is the picture; the timeline is the second hero
+   COLOUR and TYPE: graphite panels, one Flash-red accent (#ef3340, red→orange on primary actions) for playhead/selection, violet for tweens; Inter + JetBrains Mono for scripts
+   LAYOUT: tools left, stage centre, properties right, timeline across the bottom */
+:root{color-scheme:dark;--bg:#111215;--panel:#1b1c20;--panel2:#25262c;--line:#2f3037;--ink:#e4e5ea;--dim:#8b8d97;--accent:#ef3340;--accent2:#ff8a3d;--sel:#3b1c22;--tween:#8f6bff;--ok:#3ecf8e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:52px minmax(0,1fr) 290px;grid-template-rows:44px minmax(0,1fr) 230px;height:100vh}
+header{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 10px;background:linear-gradient(180deg,#202127,#1a1b1f);box-shadow:inset 0 -2px 0 rgba(239,51,64,.55);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.brand{font-weight:800;font-size:15px;letter-spacing:-.02em;margin-right:8px;display:flex;align-items:center;gap:8px}
+.brand .logo{width:24px;height:24px;flex:none;filter:drop-shadow(0 2px 6px rgba(239,51,64,.45))}
+.brand b{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:1px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#4a4b55;background:#2e2f36}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(239,51,64,.35)}
+.btn.primary:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.btn.on{border-color:var(--accent);color:#fff;background:var(--sel)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+.spacer{flex:1}
+.hint{color:var(--dim);font-size:12px}
+/* tools */
+#tools{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;overflow-y:auto}
+.tool{width:38px;height:38px;border-radius:8px;border:1px solid transparent;background:none;cursor:pointer;display:grid;place-items:center;color:var(--dim)}
+.tool:hover{background:var(--panel2);color:var(--ink)}
+.tool.on{background:var(--sel);border-color:var(--accent);color:#fff}
+.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sw{position:relative;width:34px;height:34px;margin-top:6px}
+.sw input[type=color]{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer}
+.sw.stroke input{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,22% 22%,22% 78%,78% 78%,78% 22%,22% 22%)}
+.sw .x{position:absolute;inset:0;pointer-events:none;background:linear-gradient(45deg,transparent 46%,#ff3b3b 46%,#ff3b3b 54%,transparent 54%);display:none}
+.sw.none .x{display:block}
+.tlabel{font-size:10px;color:var(--dim);margin-top:2px;cursor:pointer;text-align:center}
+#sw-width{width:40px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:2px;margin-top:4px;font-size:11px}
+/* stage */
+#stagewrap{position:relative;overflow:hidden;background:#1a1b1e}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#crumbs{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:4px;color:var(--dim);font-size:12px}
+.crumb{background:rgba(34,35,39,.9);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:28px}
+.crumb.cur{border-color:var(--tween);color:#fff;background:#2c2540}
+.libitem{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #2c2d32}
+.libitem .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libitem .ln::before{content:"▣ ";color:var(--tween)}
+.libitem .btn{min-height:26px;padding:2px 8px;font-size:12px}
+.libitem .ln.img::before{content:none}
+.lthumb{width:28px;height:22px;object-fit:cover;border-radius:3px;background:#18191c;flex:none}
+.btn.sm{min-height:24px;padding:1px 8px;font-size:11px}
+#hud{position:absolute;left:10px;bottom:8px;color:var(--dim);font-size:11px;pointer-events:none;background:rgba(22,23,26,.7);padding:3px 8px;border-radius:4px}
+#zoomctl{position:absolute;right:10px;bottom:8px;display:flex;gap:4px}
+#zoomctl .btn{min-height:26px;padding:2px 8px;font-size:12px}
+/* right panel */
+#props{grid-row:2/4;grid-column:3;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sec h4{margin:0 0 10px;font-size:11px;font-weight:600;color:var(--dim);text-transform:none;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
+.sec h4 b{color:var(--ink);font-weight:600}
+.f{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.f>span{width:62px;flex:none;color:var(--dim);font-size:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-bottom:7px}
+.g2 label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}
+.g2 label span{width:14px;flex:none}
+input[type=text],input[type=number],select,textarea{background:#18191c;border:1px solid var(--line);border-radius:5px;padding:5px 7px;width:100%;min-height:28px}
+input[type=number]{font-variant-numeric:tabular-nums}
+input[type=color]{width:34px;height:28px;border:1px solid var(--line);border-radius:5px;background:#18191c;padding:2px;cursor:pointer;flex:none}
+textarea.code{font:12px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:110px;resize:vertical;tab-size:2;white-space:pre}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--dim);font-size:12px;cursor:pointer}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+details.api{font-size:12px;color:var(--dim)}
+details.api summary{cursor:pointer;color:var(--ink);margin-bottom:6px}
+details.api code{color:#ffbf46;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px}
+details.api li{margin-bottom:3px}
+details.api ul{padding-left:16px;margin:4px 0}
+/* timeline */
+#timeline{grid-column:1/3;grid-row:3;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#tlbar{display:flex;align-items:center;gap:5px;padding:5px 8px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;flex:none}
+#tlbar .btn{min-height:26px;padding:2px 8px;font-size:12px}
+#tlbar select{width:auto;min-height:26px;padding:2px 6px}
+#framelbl{font-variant-numeric:tabular-nums;color:var(--dim);padding:0 6px;min-width:110px}
+#tlbody{flex:1;overflow-y:auto;display:flex;min-height:0}
+#layers{width:200px;flex:none;border-right:1px solid var(--line);background:var(--panel)}
+#layers .hd{height:22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 4px}
+#layers .hd button{background:none;border:0;color:var(--dim);cursor:pointer;padding:0 4px;height:20px;font-size:14px;line-height:1}
+#layers .hd button:hover{color:var(--ink)}
+.lyr{height:24px;display:flex;align-items:center;gap:2px;padding:0 4px;cursor:pointer;border-bottom:1px solid #2c2d32}
+.lyr.cur{background:var(--sel)}
+.lyr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.lyr .ic{width:20px;height:20px;display:grid;place-items:center;color:var(--dim);border:0;background:none;cursor:pointer;font-size:11px}
+.lyr .ic.off{opacity:.35}
+.lyr input{height:20px;min-height:20px;padding:0 4px}
+#tlscroll{flex:1;overflow-x:auto;overflow-y:hidden}
+#tl{display:block;cursor:pointer}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(8,8,10,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.open{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card .top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.card .top b{flex:1}
+#playbox{flex:1;min-height:300px;height:62vh;background:#0e0e10;display:grid;place-items:center;overflow:hidden}
+#console{height:90px;overflow:auto;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;padding:8px 14px;border-top:1px solid var(--line);color:var(--dim);white-space:pre-wrap}
+#console .err{color:#ff7a6b}
+#exportcode{flex:1;min-height:340px;height:55vh;margin:0;border:0;border-radius:0;font-size:11.5px;white-space:pre;overflow:auto}
+.tabs{display:flex;gap:4px}
+#toast{position:fixed;left:50%;bottom:250px;transform:translateX(-50%);background:#0e0e10;border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:900px){#app{grid-template-columns:52px minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 220px auto}#props{grid-column:1/3;grid-row:4;max-height:40vh;border-left:0;border-top:1px solid var(--line)}html,body{overflow:auto}#app{height:auto;min-height:100vh}#stagewrap{min-height:52vh}#layers{width:140px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="f2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3340"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#f2g)"/><path d="M13.6 3.2 6.4 13.4h4.7l-1.4 7.4 7.9-10.4h-4.8z" fill="#fff"/></svg><span>Flash<b>2</b></span></div>
+  <button class="btn" id="b-new" title="New movie">New</button>
+  <button class="btn" id="b-demo" title="Load the demo movie">Demo</button>
+  <label class="btn" title="Open a .flk / .json project">Open<input type="file" id="f-open" accept=".flk,.json,application/json" hidden></label>
+  <label class="btn" title="Import JPG / PNG onto the current frame — you can also drop or paste images onto the stage">Import image<input type="file" id="f-img" accept="image/png,image/jpeg" multiple hidden></label>
+  <button class="btn" id="b-save" title="Copy the project file (JSON)">Save project</button>
+  <div class="sep"></div>
+  <button class="btn" id="b-undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="btn" id="b-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+  <div class="sep"></div>
+  <button class="btn" id="b-convert" title="Convert selection to movie clip (F8)">▣ Convert to movie clip</button>
+  <div class="spacer"></div>
+  <span class="hint" id="docinfo"></span>
+  <button class="btn" id="b-test" title="Test movie (Ctrl+Enter)">▶ Test movie</button>
+  <button class="btn primary" id="b-export" title="Export as a JavaScript app">Export JS app</button>
+</header>
+
+<nav id="tools" aria-label="Tools">
+  <button class="tool" data-tool="select" title="Selection (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg></button>
+  <button class="tool" data-tool="rect" title="Rectangle (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+  <button class="tool" data-tool="ellipse" title="Oval (O)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></svg></button>
+  <button class="tool" data-tool="line" title="Line (L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+  <button class="tool" data-tool="pencil" title="Pencil (P)"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
+  <button class="tool" data-tool="text" title="Text (T)"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg></button>
+  <button class="tool" data-tool="hand" title="Hand (H, or hold Space)"><svg viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7c0 4-2.5 7-6 7s-5-2-7-5l-1-2a1.4 1.4 0 012.3-1.6L8 14"/></svg></button>
+  <div class="sw stroke" id="sw-stroke" title="Stroke colour"><input type="color" id="c-stroke" value="#1b1b1b" aria-label="Stroke colour"><div class="x"></div></div>
+  <div class="tlabel" id="t-nostroke" title="Toggle no stroke">no line</div>
+  <div class="sw" id="sw-fill" title="Fill colour"><input type="color" id="c-fill" value="#3aa0ff" aria-label="Fill colour"><div class="x"></div></div>
+  <div class="tlabel" id="t-nofill" title="Toggle no fill">no fill</div>
+  <input id="sw-width" type="number" min="0" max="60" value="2" title="Stroke width" aria-label="Stroke width">
+</nav>
+
+<main id="stagewrap">
+  <canvas id="stage"></canvas>
+  <div id="crumbs"></div>
+  <div id="hud"></div>
+  <div id="zoomctl"><button class="btn" id="z-out">−</button><button class="btn" id="z-fit">Fit</button><button class="btn" id="z-in">+</button></div>
+</main>
+
+<aside id="props"></aside>
+
+<section id="timeline">
+  <div id="tlbar">
+    <button class="btn" id="t-play" title="Play / stop preview (Enter)">▶</button>
+    <button class="btn" id="t-first" title="First frame">⏮</button>
+    <button class="btn" id="t-prev" title="Previous frame (,)">◀</button>
+    <button class="btn" id="t-next" title="Next frame (.)">▶︎▏</button>
+    <span id="framelbl"></span>
+    <div class="sep"></div>
+    <button class="btn" id="t-frame" title="Insert frame (F5)">+ Frame</button>
+    <button class="btn" id="t-rmframe" title="Remove frame (Shift+F5)">− Frame</button>
+    <button class="btn" id="t-key" title="Insert keyframe (F6)">Keyframe</button>
+    <button class="btn" id="t-blank" title="Insert blank keyframe (F7)">Blank key</button>
+    <button class="btn" id="t-clear" title="Clear keyframe (Shift+F6)">Clear key</button>
+    <div class="sep"></div>
+    <button class="btn" id="t-tween" title="Motion tween from this keyframe to the next">Motion tween</button>
+    <select id="t-ease" title="Tween easing"><option value="linear">Linear</option><option value="easeIn">Ease in</option><option value="easeOut">Ease out</option><option value="easeInOut">Ease in-out</option></select>
+    <button class="btn" id="t-onion" title="Onion skin">Onion skin</button>
+  </div>
+  <div id="tlbody">
+    <div id="layers"></div>
+    <div id="tlscroll"><canvas id="tl"></canvas></div>
+  </div>
+</section>
+</div>
+
+<div class="modal" id="m-test"><div class="card">
+  <div class="top"><b id="test-title">Test movie</b><button class="btn" id="test-restart">Restart</button><button class="btn" id="test-close">Close (Esc)</button></div>
+  <div id="playbox"></div>
+  <div id="console"></div>
+</div></div>
+
+<div class="modal" id="m-export"><div class="card">
+  <div class="top"><b id="ex-title">Export</b>
+    <div class="tabs"><button class="btn" data-ex="html">Standalone HTML</button><button class="btn" data-ex="js">Embeddable .js</button><button class="btn" data-ex="json">Project file</button></div>
+    <button class="btn primary" id="ex-copy">Copy</button><button class="btn" id="ex-close">Close</button></div>
+  <div class="hint" id="ex-hint" style="padding:8px 14px;border-bottom:1px solid var(--line)"></div>
+  <textarea id="exportcode" class="code" readonly spellcheck="false"></textarea>
+</div></div>
+
+<div id="toast"></div>
+
+<!-- ===================== RUNTIME (also embedded in every export) ===================== -->
+<script id="flicker-runtime">
+var Flicker = (function () {
+  var EASE = {
+    linear: function (t) { return t; },
+    easeIn: function (t) { return t * t * t; },
+    easeOut: function (t) { return 1 - Math.pow(1 - t, 3); },
+    easeInOut: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  };
+  var NUM = ['x', 'y', 'w', 'h', 'rotation', 'alpha', 'strokeWidth', 'fontSize', 'radius'];
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function rgb(c) { if (!c || c[0] !== '#') return null; var n = parseInt(c.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function lerpColor(a, b, t) {
+    var A = rgb(a), B = rgb(b); if (!A || !B) return t < .5 ? a : b;
+    return '#' + [0, 1, 2].map(function (i) { var v = Math.round(lerp(A[i], B[i], t)); return (v < 16 ? '0' : '') + v.toString(16); }).join('');
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function keyIndices(L) { return Object.keys(L.keys).map(Number).sort(function (a, b) { return a - b; }); }
+  function prevKeyIndex(L, f) { var ks = keyIndices(L), r = -1; for (var i = 0; i < ks.length; i++) { if (ks[i] <= f) r = ks[i]; else break; } return r; }
+  function nextKeyIndex(L, f) { var ks = keyIndices(L); for (var i = 0; i < ks.length; i++) if (ks[i] > f) return ks[i]; return -1; }
+  function sceneLength(P) { return Math.max(1, P.layers.reduce(function (m, l) { return Math.max(m, l.length); }, 1)); }
+
+  // What a layer shows on frame f (handles held frames and motion tweens)
+  function frameInfo(L, f) {
+    if (f >= L.length) return { objects: [], key: -1 };
+    var k = prevKeyIndex(L, f); if (k < 0) return { objects: [], key: -1 };
+    var K = L.keys[k], info = { key: k, isKey: k === f, objects: K.objects, tweening: false };
+    if (K.tween && k !== f) {
+      var n = nextKeyIndex(L, k);
+      if (n >= 0 && n < L.length) {
+        var t = (EASE[K.ease] || EASE.linear)((f - k) / (n - k)), N = L.keys[n];
+        info.tweening = true;
+        info.objects = K.objects.map(function (o) {
+          var m = null; for (var i = 0; i < N.objects.length; i++) if (N.objects[i].id === o.id) { m = N.objects[i]; break; }
+          if (!m) return o;
+          var r = {}; for (var p in o) r[p] = o[p];
+          NUM.forEach(function (p) { if (typeof o[p] === 'number' && typeof m[p] === 'number') r[p] = lerp(o[p], m[p], t); });
+          if (o.fill && m.fill) r.fill = lerpColor(o.fill, m.fill, t);
+          if (o.stroke && m.stroke) r.stroke = lerpColor(o.stroke, m.stroke, t);
+          return r;
+        });
+      }
+    }
+    return info;
+  }
+
+  // Bitmaps: image objects reference P.assets[id] ({ name, src: data URL, w, h }) so
+  // the pixels are stored once no matter how many keyframes/instances use them.
+  var imgCache = new Map(), assetListeners = [];
+  function assetImage(P, id) {
+    var a = P && P.assets && P.assets[id]; if (!a || !a.src) return null;
+    var img = imgCache.get(a.src);
+    if (!img) {
+      img = new Image(); imgCache.set(a.src, img);
+      img.onload = function () { assetListeners.slice().forEach(function (fn) { try { fn(); } catch (e) {} }); };
+      img.src = a.src;
+    }
+    return img.complete && img.naturalWidth ? img : null;
+  }
+
+  var mctx = null;
+  function fontStr(o) { return (o.bold ? 'bold ' : '') + o.fontSize + 'px ' + (o.font || 'sans-serif'); }
+  function textMetrics(o) {
+    if (!mctx) mctx = document.createElement('canvas').getContext('2d');
+    mctx.font = fontStr(o);
+    var lines = String(o.text).split('\n'), w = 0;
+    lines.forEach(function (l) { w = Math.max(w, mctx.measureText(l).width); });
+    return { w: Math.max(4, w), h: lines.length * o.fontSize * 1.2 };
+  }
+  function size(o) { if (o.type === 'text') { var m = textMetrics(o); return [m.w, m.h]; } return [Math.abs(o.w), Math.abs(o.h)]; }
+
+  function drawObject(ctx, o, P) {
+    if (o.visible === false || o.type === 'clip') return;
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate((o.rotation || 0) * Math.PI / 180);
+    ctx.globalAlpha *= (o.alpha == null ? 1 : Math.max(0, Math.min(1, o.alpha)));
+    var w = o.w, h = o.h;
+    if (o.type === 'image') {
+      var img = assetImage(P, o.asset);
+      if (img) ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      else if (!(P && P.assets && P.assets[o.asset])) { ctx.fillStyle = 'rgba(128,128,128,.3)'; ctx.fillRect(-w / 2, -h / 2, w, h); }
+    } else if (o.type === 'text') {
+      ctx.font = fontStr(o); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var lines = String(o.text).split('\n'), lh = o.fontSize * 1.2, y0 = -(lines.length - 1) * lh / 2;
+      ctx.fillStyle = o.fill || '#000';
+      lines.forEach(function (l, i) { ctx.fillText(l, 0, y0 + i * lh); });
+    } else {
+      ctx.beginPath();
+      if (o.type === 'rect') {
+        var r = Math.max(0, Math.min(o.radius || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+        if (r > 0 && ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, r); else ctx.rect(-w / 2, -h / 2, w, h);
+      } else if (o.type === 'ellipse') {
+        ctx.ellipse(0, 0, Math.abs(w / 2), Math.abs(h / 2), 0, 0, Math.PI * 2);
+      } else if (o.type === 'path') {
+        var sx = o.w0 ? w / o.w0 : 1, sy = o.h0 ? h / o.h0 : 1;
+        o.points.forEach(function (p, i) { var X = p[0] * sx, Y = p[1] * sy; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+        if (o.closed) ctx.closePath();
+      }
+      if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+      if (o.stroke && o.strokeWidth > 0) { ctx.lineWidth = o.strokeWidth; ctx.strokeStyle = o.stroke; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  function toLocal(o, x, y) { var a = -(o.rotation || 0) * Math.PI / 180, dx = x - o.x, dy = y - o.y; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
+  function hitTest(o, x, y, pad) {
+    if (o.visible === false) return false;
+    pad = pad || 0; var p = toLocal(o, x, y), s = size(o);
+    if (o.type === 'ellipse') { var rx = s[0] / 2 + pad, ry = s[1] / 2 + pad; return (p[0] * p[0]) / (rx * rx) + (p[1] * p[1]) / (ry * ry) <= 1; }
+    var sw = o.type === 'path' && o.stroke ? (o.strokeWidth || 1) / 2 : 0;
+    return Math.abs(p[0]) <= s[0] / 2 + pad + sw && Math.abs(p[1]) <= s[1] / 2 + pad + sw;
+  }
+  function worldBounds(o) {
+    var s = size(o), a = (o.rotation || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), n = Math.abs(Math.sin(a));
+    var hw = (s[0] * c + s[1] * n) / 2, hh = (s[0] * n + s[1] * c) / 2;
+    return { x: o.x - hw, y: o.y - hh, w: hw * 2, h: hh * 2 };
+  }
+  // ---------------- Movie clips: static rendering (editor) ----------------
+  function clipScale(o) { return [o.bw ? o.w / o.bw : 1, o.bh ? o.h / o.bh : 1]; }
+  function applyTransform(ctx, o) {
+    ctx.translate(o.x, o.y); ctx.rotate((o.rotation || 0) * Math.PI / 180);
+    ctx.globalAlpha *= (o.alpha == null ? 1 : Math.max(0, Math.min(1, o.alpha)));
+    if (o.type === 'clip') { var s = clipScale(o); ctx.scale(s[0] || 1e-6, s[1] || 1e-6); }
+  }
+  function clipLocal(o, x, y) { var p = toLocal(o, x, y), s = clipScale(o); return [p[0] / (s[0] || 1e-6), p[1] / (s[1] || 1e-6)]; }
+  function drawStaticClip(ctx, P, o, depth) {
+    var S = P.symbols && P.symbols[o.symbol]; if (!S || depth > 8 || o.visible === false) return;
+    ctx.save(); applyTransform(ctx, o); renderLayers(ctx, P, S.layers, 0, {}, depth + 1); ctx.restore();
+  }
+  function renderLayers(ctx, P, layers, f, opts, depth) {
+    opts = opts || {}; depth = depth || 0;
+    for (var i = layers.length - 1; i >= 0; i--) {
+      var L = layers[i]; if (opts.editor && !L.visible) continue;
+      frameInfo(L, f).objects.forEach(function (o) { if (o.type === 'clip') drawStaticClip(ctx, P, o, depth); else drawObject(ctx, o, P); });
+    }
+  }
+  function renderFrame(ctx, P, f, opts) { renderLayers(ctx, P, P.layers, f, opts, 0); }
+
+  // ---------------- Timelines (the root movie and every movie-clip instance) ----------------
+  var PROPS = ['x', 'y', 'w', 'h', 'rotation', 'alpha', 'fill', 'stroke', 'strokeWidth', 'text', 'fontSize', 'visible'];
+  function noop() {}
+  var NULLPX = { play: noop, stop: noop, gotoAndPlay: noop, gotoAndStop: noop, nextFrame: noop, prevFrame: noop, reset: noop, onEnterFrame: noop,
+    exists: function () { return false; }, hitTestPoint: function () { return false; }, obj: function () { return NULLPX; } };
+
+  function Timeline(player, src, parent, instId, symId) {
+    this.player = player; this.src = src; this.parent = parent; this.instId = instId; this.symId = symId;
+    this.depth = parent ? parent.depth + 1 : 0; this.total = sceneLength(src);
+    this.frame = 0; this.playing = true; this.fresh = true; this.guard = 0;
+    this.overrides = {}; this.proxies = {}; this.children = {}; this.display = []; this.byName = {}; this.enterFrame = null;
+    this.api = makeApi(this);
+  }
+  var TP = Timeline.prototype;
+  TP.where = function () { return this.symId ? 'clip "' + (this.src.name || this.symId) + '" ' : ''; };
+  TP.compute = function () {
+    var list = [], by = {}, seen = {}, P = this.player.P, i;
+    for (i = this.src.layers.length - 1; i >= 0; i--) {
+      var L = this.src.layers[i]; if (L.guide) continue;
+      frameInfo(L, this.frame).objects.forEach(function (o) { list.push(o); if (o.name) by[o.name] = o; if (o.type === 'clip') seen[o.id] = o; });
+    }
+    this.display = list; this.byName = by;
+    for (var k in this.children) if (!seen[k] || seen[k].symbol !== this.children[k].symId) delete this.children[k];
+    var born = [];
+    for (var id in seen) {
+      var sym = P.symbols[seen[id].symbol];
+      if (!this.children[id] && sym && this.depth < 8) { var c = new Timeline(this.player, sym, this, id, seen[id].symbol); this.children[id] = c; born.push(c); }
+    }
+    born.forEach(function (c) { c.enter(0); });
+  };
+  TP.resolved = function (o) {
+    var ov = o.name && this.overrides[o.name]; if (!ov) return o;
+    var r = {}, k; for (k in o) r[k] = o[k]; for (k in ov) r[k] = ov[k]; return r;
+  };
+  TP.run = function (code, where, thisArg) {
+    if (!code || !code.trim()) return;
+    try { this.player.compile(code).call(thisArg || this.api, this.api); }
+    catch (e) { this.player.error('Error in ' + this.where() + where + ': ' + e.message); }
+  };
+  TP.enter = function (idx) {
+    this.frame = idx; this.compute();
+    if (this.guard > 16) return;
+    this.guard++; this.run(this.src.actions && this.src.actions[idx], 'frame ' + (idx + 1) + ' script'); this.guard--;
+  };
+  TP.goto = function (f, play) {
+    var idx;
+    if (typeof f === 'string') {
+      idx = -1; for (var k in this.src.labels) if (this.src.labels[k] === f) idx = +k;
+      if (idx < 0) { this.player.trace('No frame label "' + f + '" in ' + (this.where() || 'the main timeline')); return; }
+    } else idx = Math.max(0, Math.min(this.total - 1, Math.round(f) - 1));
+    this.playing = play; this.fresh = false; this.enter(idx);
+  };
+  TP.step = function () {
+    if (this.fresh) this.fresh = false;
+    else if (this.playing && this.total > 1) {
+      var n = this.frame + 1;
+      if (n >= this.total) { if (!this.parent && this.player.P.loop === false) { this.playing = false; n = this.frame; } else n = 0; }
+      if (n !== this.frame) this.enter(n);
+    }
+    var ks = Object.keys(this.children);
+    for (var i = 0; i < ks.length; i++) { var c = this.children[ks[i]]; if (c) c.step(); }
+    if (this.enterFrame) {
+      try { this.enterFrame.call(this.api); }
+      catch (e) { this.player.error('Error in ' + this.where() + 'onEnterFrame: ' + e.message); this.enterFrame = null; }
+    }
+  };
+  TP.render = function (ctx) {
+    var self = this;
+    this.display.forEach(function (o) {
+      var r = self.resolved(o);
+      if (r.type === 'clip') {
+        var c = self.children[o.id]; if (!c || r.visible === false) return;
+        ctx.save(); applyTransform(ctx, r); c.render(ctx); ctx.restore();
+      } else drawObject(ctx, r, self.player.P);
+    });
+  };
+  TP.clickableAt = function (x, y) {
+    for (var i = this.display.length - 1; i >= 0; i--) {
+      var o = this.display[i], r = this.resolved(o); if (r.visible === false) continue;
+      if (r.type === 'clip') {
+        if (r.onClick && hitTest(r, x, y)) return { o: r, tl: this };
+        var c = this.children[o.id];
+        if (c) { var p = clipLocal(r, x, y), h = c.clickableAt(p[0], p[1]); if (h) return h; }
+      } else if (r.onClick && hitTest(r, x, y)) return { o: r, tl: this };
+    }
+    return null;
+  };
+  // stage coordinates -> this timeline's local coordinates
+  TP.toLocal = function (x, y) {
+    if (!this.parent) return [x, y];
+    var p = this.parent.toLocal(x, y), ps = this.parent.display, o = null;
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === this.instId) { o = ps[i]; break; }
+    return o ? clipLocal(this.parent.resolved(o), p[0], p[1]) : p;
+  };
+  TP.obj = function (n) {
+    if (this.proxies[n]) return this.proxies[n];
+    var tl = this, ov = this.overrides[n] = this.overrides[n] || {}, px = { name: n };
+    function base() { return tl.byName[n]; }
+    function child() { var o = base(); return o && tl.children[o.id]; }
+    PROPS.forEach(function (p) {
+      Object.defineProperty(px, p, {
+        get: function () { if (p in ov) return ov[p]; var o = base(); return o ? (p === 'visible' ? o.visible !== false : o[p]) : undefined; },
+        set: function (v) { ov[p] = v; }, enumerable: true
+      });
+    });
+    ['scaleX', 'scaleY'].forEach(function (p, i) {
+      var k = i ? 'h' : 'w', bk = i ? 'bh' : 'bw';
+      Object.defineProperty(px, p, {
+        get: function () { var o = base(); if (!o) return 1; var cur = (k in ov) ? ov[k] : o[k]; return cur / (o[bk] || o[k] || 1); },
+        set: function (v) { var o = base(); if (o) ov[k] = (o[bk] || o[k]) * v; }
+      });
+    });
+    px.reset = function () { for (var k in ov) delete ov[k]; };
+    px.exists = function () { return !!base(); };
+    px.hitTestPoint = function (x, y) { var o = base(); if (!o) return false; var p = tl.toLocal(x, y); return hitTest(tl.resolved(o), p[0], p[1]); };
+    // movie-clip controls (do nothing on plain shapes)
+    px.play = function () { var c = child(); if (c) c.playing = true; };
+    px.stop = function () { var c = child(); if (c) c.playing = false; };
+    px.gotoAndPlay = function (f) { var c = child(); if (c) c.goto(f, true); };
+    px.gotoAndStop = function (f) { var c = child(); if (c) c.goto(f, false); };
+    px.nextFrame = function () { var c = child(); if (c) c.goto(c.frame + 2, false); };
+    px.prevFrame = function () { var c = child(); if (c) c.goto(c.frame, false); };
+    px.onEnterFrame = function (fn) { var c = child(); if (c) c.enterFrame = typeof fn === 'function' ? fn : null; };
+    px.obj = function (m) { var c = child(); return c ? c.obj(m) : NULLPX; };
+    Object.defineProperty(px, 'currentFrame', { get: function () { var c = child(); return c ? c.frame + 1 : 0; } });
+    Object.defineProperty(px, 'totalFrames', { get: function () { var c = child(); return c ? c.total : 0; } });
+    Object.defineProperty(px, 'isPlaying', { get: function () { var c = child(); return !!(c && c.playing); } });
+    Object.defineProperty(px, 'vars', { get: function () { var c = child(); return c ? c.api.locals : {}; } });
+    return this.proxies[n] = px;
+  };
+  function makeApi(tl) {
+    var pl = tl.player, api = {
+      stop: function () { tl.playing = false; },
+      play: function () { tl.playing = true; },
+      gotoAndPlay: function (f) { tl.goto(f, true); },
+      gotoAndStop: function (f) { tl.goto(f, false); },
+      nextFrame: function () { tl.goto(tl.frame + 2, false); },
+      prevFrame: function () { tl.goto(tl.frame, false); },
+      obj: function (n) { return tl.obj(n); },
+      onEnterFrame: function (fn) { tl.enterFrame = typeof fn === 'function' ? fn : null; },
+      isKeyDown: function (k) { return !!pl.keys[k]; },
+      hitTest: function (a, b) {
+        var A = tl.byName[a], B = tl.byName[b]; if (!A || !B) return false;
+        var r1 = worldBounds(tl.resolved(A)), r2 = worldBounds(tl.resolved(B));
+        return r1.x < r2.x + r2.w && r2.x < r1.x + r1.w && r1.y < r2.y + r2.h && r2.y < r1.y + r1.h;
+      },
+      random: function (a, b) { if (b === undefined) { b = a; a = 0; } return a + Math.random() * (b - a); },
+      trace: function () { pl.trace([].slice.call(arguments).join(' ')); },
+      vars: pl.vars, locals: {}, keys: pl.keys, mouse: pl.mouse, width: pl.P.width, height: pl.P.height
+    };
+    function getter(name, fn) { Object.defineProperty(api, name, { get: fn }); }
+    getter('currentFrame', function () { return tl.frame + 1; });
+    getter('totalFrames', function () { return tl.total; });
+    getter('mouseX', function () { return pl.mouse.x; });
+    getter('mouseY', function () { return pl.mouse.y; });
+    getter('localMouseX', function () { return tl.toLocal(pl.mouse.x, pl.mouse.y)[0]; });
+    getter('localMouseY', function () { return tl.toLocal(pl.mouse.x, pl.mouse.y)[1]; });
+    getter('root', function () { return pl.root.api; });
+    getter('parent', function () { return tl.parent ? tl.parent.api : null; });
+    return api;
+  }
+
+  // ---------------- Player ----------------
+  function Player(canvas, project, options) {
+    var self = this;
+    this.options = options || {};
+    this.P = clone(project); if (!this.P.symbols) this.P.symbols = {};
+    this.canvas = canvas; this.ctx = canvas.getContext('2d');
+    this.vars = {}; this.keys = {}; this.mouse = { x: 0, y: 0, down: false }; this.compiled = {};
+    this.root = new Timeline(this, this.P, null, null, null);
+    this.api = this.root.api;
+    this._pos = function (e) { var r = canvas.getBoundingClientRect(); self.mouse.x = (e.clientX - r.left) * self.P.width / r.width; self.mouse.y = (e.clientY - r.top) * self.P.height / r.height; };
+    this._down = function (e) {
+      self._pos(e); self.mouse.down = true;
+      var h = self.root.clickableAt(self.mouse.x, self.mouse.y);
+      if (h) h.tl.run(h.o.onClick, 'onClick of ' + (h.o.name || h.o.type), h.o.name ? h.tl.obj(h.o.name) : h.tl.api);
+    };
+    this._move = function (e) { self._pos(e); canvas.style.cursor = self.root.clickableAt(self.mouse.x, self.mouse.y) ? 'pointer' : 'default'; };
+    this._up = function () { self.mouse.down = false; };
+    this._kd = function (e) { self.keys[e.key] = true; if (self.options.captureKeys !== false && /^(Arrow|\s$)/.test(e.key)) e.preventDefault(); };
+    this._ku = function (e) { self.keys[e.key] = false; };
+    this._rs = function () { self.resize(); };
+    this._al = function () { if (self.started && !self.stopped) self.render(); }; // repaint as bitmaps finish decoding
+    assetListeners.push(this._al);
+    canvas.addEventListener('pointerdown', this._down);
+    canvas.addEventListener('pointermove', this._move);
+    window.addEventListener('pointerup', this._up);
+    window.addEventListener('keydown', this._kd);
+    window.addEventListener('keyup', this._ku);
+    window.addEventListener('resize', this._rs);
+    this.resize();
+  }
+  Player.prototype.trace = function (m) { if (this.options.trace) this.options.trace(m); else console.log(m); };
+  Player.prototype.error = function (m) { if (this.options.onError) this.options.onError(m); else console.error(m); };
+  Player.prototype.compile = function (code) {
+    if (!(code in this.compiled)) this.compiled[code] = new Function('__api', 'with(__api){\n' + code + '\n}');
+    return this.compiled[code];
+  };
+  Player.prototype.resize = function () {
+    var P = this.P, dpr = window.devicePixelRatio || 1, s = 1, fit = this.options.fit;
+    if (fit) {
+      var bw = fit === 'parent' ? this.canvas.parentNode.clientWidth : window.innerWidth;
+      var bh = fit === 'parent' ? this.canvas.parentNode.clientHeight : window.innerHeight;
+      s = Math.max(.05, Math.min(bw / P.width, bh / P.height));
+    }
+    this.canvas.style.width = P.width * s + 'px'; this.canvas.style.height = P.height * s + 'px';
+    this.canvas.width = Math.round(P.width * s * dpr); this.canvas.height = Math.round(P.height * s * dpr);
+    this.pix = s * dpr; if (this.started) this.render();
+  };
+  Player.prototype.render = function () {
+    var c = this.ctx;
+    c.setTransform(this.pix, 0, 0, this.pix, 0, 0); c.globalAlpha = 1;
+    c.fillStyle = this.P.bg || '#fff'; c.fillRect(0, 0, this.P.width, this.P.height);
+    this.root.render(c);
+  };
+  Player.prototype.start = function () {
+    var self = this, last = performance.now(), acc = 0;
+    this.started = true; this.root.enter(0); this.render();
+    function loop(t) {
+      if (self.stopped) return;
+      acc += Math.min(250, t - last); last = t;
+      var step = 1000 / (self.P.fps || 24), did = false;
+      while (acc >= step) { acc -= step; self.root.step(); did = true; }
+      if (did) self.render();
+      self.raf = requestAnimationFrame(loop);
+    }
+    this.raf = requestAnimationFrame(loop);
+    return this;
+  };
+  Player.prototype.destroy = function () {
+    this.stopped = true; cancelAnimationFrame(this.raf);
+    this.canvas.removeEventListener('pointerdown', this._down); this.canvas.removeEventListener('pointermove', this._move);
+    window.removeEventListener('pointerup', this._up); window.removeEventListener('keydown', this._kd);
+    window.removeEventListener('keyup', this._ku); window.removeEventListener('resize', this._rs);
+    var i = assetListeners.indexOf(this._al); if (i >= 0) assetListeners.splice(i, 1);
+  };
+  function embed(target, project, options) {
+    var c = typeof target === 'string' ? document.querySelector(target) : target;
+    if (c && c.tagName !== 'CANVAS') { var cv = document.createElement('canvas'); c.appendChild(cv); c = cv; }
+    return new Player(c, project, options).start();
+  }
+  return { Player: Player, embed: embed, frameInfo: frameInfo, drawObject: drawObject, hitTest: hitTest, toLocal: toLocal,
+    worldBounds: worldBounds, textMetrics: textMetrics, renderFrame: renderFrame, renderLayers: renderLayers, keyIndices: keyIndices,
+    prevKeyIndex: prevKeyIndex, nextKeyIndex: nextKeyIndex, sceneLength: sceneLength, clone: clone, EASE: EASE,
+    assetImage: assetImage, onAssetLoad: function (fn) { assetListeners.push(fn); }, version: '1.2' };
+})();
+</script>
+
+<!-- ===================== EDITOR ===================== -->
+<script>
+{
+const MC = Flicker;
+const $ = s => document.querySelector(s);
+const CELL = 12, ROW = 24, HEADER = 22;
+const uid = () => 'o' + Math.random().toString(36).slice(2, 9);
+const r1 = v => Math.round(v * 10) / 10;
+
+let project, cur = { layer: 0, frame: 0 }, sel = [], tool = 'select';
+let view = { zoom: 1, x: 0, y: 0 }, undoStack = [], redoStack = [], lastTag = null, lastTagT = 0;
+let clipboard = null, previewTimer = null, onion = false, drag = null, spaceDown = false, testPlayer = null;
+let editStack = []; // [{ sym, saved: {layer, frame} }] — the movie clips being edited, innermost last
+const T = () => editStack.length ? project.symbols[editStack[editStack.length - 1].sym] : project;
+const origin = () => editStack.length ? { x: project.width / 2, y: project.height / 2 } : { x: 0, y: 0 };
+let fillColor = '#3aa0ff', strokeColor = '#1b1b1b', strokeWidth = 2, noFill = false, noStroke = false;
+
+const stageEl = $('#stage'), sctx = stageEl.getContext('2d'), wrap = $('#stagewrap');
+const tl = $('#tl'), tlx = tl.getContext('2d');
+
+/* ---------- model helpers ---------- */
+function newLayer(name, len) { return { id: uid(), name, visible: true, locked: false, length: len || 1, keys: { 0: { objects: [], tween: false, ease: 'linear' } } }; }
+function newProject() { return { name: 'Untitled', width: 640, height: 400, fps: 24, bg: '#ffffff', loop: true, labels: {}, actions: {}, symbols: {}, assets: {}, layers: [newLayer('Layer 1')] }; }
+const curLayer = () => T().layers[cur.layer];
+const sceneLen = () => MC.sceneLength(T());
+const curObjs = () => MC.frameInfo(curLayer(), cur.frame).objects;
+const selObjs = () => curObjs().filter(o => sel.includes(o.id));
+function fixText(o) { const m = MC.textMetrics(o); o.w = m.w; o.h = m.h; }
+
+function editableKey(L, f) {
+  const k = MC.prevKeyIndex(L, f);
+  if (f >= L.length || k < 0) { if (f >= L.length) L.length = f + 1; L.keys[f] = { objects: [], tween: false, ease: 'linear' }; return L.keys[f]; }
+  if (k === f) return L.keys[k];
+  const K = L.keys[k], info = MC.frameInfo(L, f);
+  if (info.tweening) { L.keys[f] = { objects: MC.clone(info.objects), tween: true, ease: K.ease }; return L.keys[f]; }
+  return K;
+}
+function shiftKeys(L, after, by) {
+  const ks = MC.keyIndices(L).filter(k => k > after), moved = {};
+  ks.forEach(k => { moved[k + by] = L.keys[k]; delete L.keys[k]; });
+  Object.assign(L.keys, moved);
+}
+
+/* ---------- undo ---------- */
+function pushUndo(tag) {
+  const now = Date.now();
+  if (tag && tag === lastTag && now - lastTagT < 1200) { lastTagT = now; return; }
+  lastTag = tag || null; lastTagT = now;
+  undoStack.push(snap()); if (undoStack.length > 150) undoStack.shift(); redoStack = [];
+}
+// Undo snapshots store only asset ids; the bitmap data lives once in assetArchive
+// (every asset seen this session) instead of being copied into each snapshot.
+const assetArchive = {};
+function snap() {
+  Object.values(project.assets || {}).forEach(a => { assetArchive[a.id] = a; });
+  return JSON.stringify(project, function (k, v) { return k === 'assets' && this === project ? Object.keys(v || {}) : v; });
+}
+function unsnap(s) {
+  const p = JSON.parse(s), ids = Array.isArray(p.assets) ? p.assets : [];
+  p.assets = {}; ids.forEach(id => { if (assetArchive[id]) p.assets[id] = assetArchive[id]; });
+  return p;
+}
+function undo() { if (!undoStack.length) return; redoStack.push(snap()); project = unsnap(undoStack.pop()); lastTag = null; sanitize(); changed(true); }
+function redo() { if (!redoStack.length) return; undoStack.push(snap()); project = unsnap(redoStack.pop()); lastTag = null; sanitize(); changed(true); }
+function sanitize() {
+  const bad = editStack.findIndex(e => !project.symbols[e.sym]); if (bad >= 0) { cur = { ...editStack[bad].saved }; editStack.length = bad; }
+  cur.layer = Math.max(0, Math.min(T().layers.length - 1, cur.layer));
+  const ids = new Set(curObjs().map(o => o.id)); sel = sel.filter(id => ids.has(id));
+}
+
+/* ---------- render all ---------- */
+let saveTimer = null, autosaveWarned = false;
+function changed(full) {
+  drawStage(); drawTimeline(); renderLayers(); renderProps(full); renderCrumbs();
+  $('#docinfo').textContent = `${project.width}×${project.height} · ${project.fps} fps · ${MC.sceneLength(project)} frames · ${Object.keys(project.symbols || {}).length} clips`;
+  clearTimeout(saveTimer); saveTimer = setTimeout(() => {
+    try { localStorage.setItem('flicker.autosave', JSON.stringify(project)); autosaveWarned = false; }
+    catch (e) { if (!autosaveWarned) { autosaveWarned = true; toast('Too big for browser autosave — use Save to keep this movie'); } }
+  }, 400);
+  if (window.FlickerStudio && window.FlickerStudio.onChange) window.FlickerStudio.onChange();
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* ---------- stage ---------- */
+function resizeStage() {
+  const dpr = devicePixelRatio || 1, r = wrap.getBoundingClientRect();
+  stageEl.width = Math.max(1, r.width * dpr); stageEl.height = Math.max(1, r.height * dpr);
+  drawStage();
+}
+function fitView() {
+  const r = wrap.getBoundingClientRect();
+  view.zoom = Math.max(.1, Math.min(2, (r.width - 80) / project.width, (r.height - 80) / project.height));
+  view.x = (r.width - project.width * view.zoom) / 2; view.y = (r.height - project.height * view.zoom) / 2;
+  drawStage(); hud();
+}
+function zoomAt(f, cx, cy) {
+  const nz = Math.max(.1, Math.min(8, view.zoom * f));
+  view.x = cx - (cx - view.x) * nz / view.zoom; view.y = cy - (cy - view.y) * nz / view.zoom; view.zoom = nz; drawStage(); hud();
+}
+function toStage(e) { const r = stageEl.getBoundingClientRect(), O = origin(); return { x: (e.clientX - r.left - view.x) / view.zoom - O.x, y: (e.clientY - r.top - view.y) / view.zoom - O.y }; }
+let lastPt = { x: 0, y: 0 };
+function hud() { $('#hud').textContent = `${Math.round(view.zoom * 100)}%   x ${Math.round(lastPt.x)}  y ${Math.round(lastPt.y)}   ·   ${tool}`; }
+
+function drawStage() {
+  const c = sctx, dpr = devicePixelRatio || 1, W = stageEl.width / dpr, H = stageEl.height / dpr, inSym = editStack.length > 0, O = origin();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.fillStyle = '#1a1b1e'; c.fillRect(0, 0, W, H);
+  c.translate(view.x, view.y); c.scale(view.zoom, view.zoom);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 24; c.globalAlpha = inSym ? .3 : 1; c.fillStyle = project.bg; c.fillRect(0, 0, project.width, project.height); c.restore();
+  c.save(); c.translate(O.x, O.y);
+  if (onion && !previewTimer) {
+    [-2, -1, 1, 2].forEach(d => { const f = cur.frame + d; if (f < 0 || f >= sceneLen()) return; c.globalAlpha = d < 0 ? .22 / -d : .16 / d; MC.renderLayers(c, project, T().layers, f, { editor: true }); });
+    c.globalAlpha = 1;
+  }
+  MC.renderLayers(c, project, T().layers, cur.frame, { editor: true });
+  c.restore();
+  const z = view.zoom;
+  if (!inSym) {
+    const B = 1e5; c.fillStyle = 'rgba(26,27,30,.62)';
+    c.fillRect(-B, -B, 2 * B, B); c.fillRect(-B, project.height, 2 * B, B); c.fillRect(-B, 0, B, project.height); c.fillRect(project.width, 0, B, project.height);
+  }
+  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1 / z; c.strokeRect(0, 0, project.width, project.height);
+  c.translate(O.x, O.y);
+  if (inSym) { // registration point
+    c.strokeStyle = '#8f6bff'; c.lineWidth = 1.5 / z; c.beginPath(); c.moveTo(-9 / z, 0); c.lineTo(9 / z, 0); c.moveTo(0, -9 / z); c.lineTo(0, 9 / z); c.stroke();
+    c.beginPath(); c.arc(0, 0, 4 / z, 0, Math.PI * 2); c.stroke();
+  }
+  if (previewTimer) return;
+  const objs = selObjs();
+  objs.forEach(o => {
+    const s = o.type === 'text' ? MC.textMetrics(o) : { w: Math.abs(o.w), h: Math.abs(o.h) };
+    c.save(); c.translate(o.x, o.y); c.rotate((o.rotation || 0) * Math.PI / 180);
+    c.strokeStyle = o.type === 'clip' ? '#8f6bff' : '#ef3340'; c.lineWidth = 1.5 / z; c.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h);
+    if (objs.length === 1) {
+      const hs = 7 / z;
+      c.beginPath(); c.moveTo(0, -s.h / 2); c.lineTo(0, -s.h / 2 - 22 / z); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -s.h / 2 - 22 / z, 4.5 / z, 0, Math.PI * 2); c.fill(); c.stroke();
+      for (const sx of [-1, 0, 1]) for (const sy of [-1, 0, 1]) { if (!sx && !sy) continue; c.fillRect(sx * s.w / 2 - hs / 2, sy * s.h / 2 - hs / 2, hs, hs); c.strokeRect(sx * s.w / 2 - hs / 2, sy * s.h / 2 - hs / 2, hs, hs); }
+      c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(0, 0, 2.5 / z, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  });
+  // label clip instances with their symbol name
+  curObjs().forEach(o => {
+    if (o.type !== 'clip' || !sel.includes(o.id)) return;
+    const S = project.symbols[o.symbol]; if (!S) return;
+    c.save(); c.translate(o.x - Math.abs(o.w) / 2, o.y - Math.abs(o.h) / 2 - 6 / z); c.scale(1 / z, 1 / z);
+    c.font = '600 11px Inter, system-ui, sans-serif'; c.fillStyle = '#c4b3ff'; c.textBaseline = 'bottom';
+    c.fillText('▣ ' + S.name + (o.name ? '  ·  ' + o.name : ''), 0, -16); c.restore();
+  });
+  if (drag && drag.mode === 'marquee') {
+    const a = drag.start, b = drag.cur; c.fillStyle = 'rgba(239,51,64,.08)'; c.strokeStyle = '#ef3340'; c.lineWidth = 1 / z;
+    c.setLineDash([4 / z, 3 / z]); c.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); c.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); c.setLineDash([]);
+  }
+  if (drag && drag.mode === 'draw') { const d = draftObject(drag); if (d) MC.drawObject(c, d); }
+}
+
+/* ---------- movie clips (symbols) ---------- */
+function forEachObject(fn) {
+  const walk = layers => layers.forEach(L => Object.values(L.keys).forEach(K => K.objects.forEach(o => fn(o, K))));
+  walk(project.layers); Object.values(project.symbols).forEach(S => walk(S.layers));
+}
+function symbolBounds(S) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  S.layers.forEach(L => MC.frameInfo(L, 0).objects.forEach(o => { const b = MC.worldBounds(o); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }));
+  return isFinite(x0) ? { x0, y0, x1, y1 } : null;
+}
+// Re-centre a symbol on its registration point and resize every instance's box to match its new content.
+function refreshSymbol(id) {
+  const S = project.symbols[id]; if (!S) return;
+  const b = symbolBounds(S); if (!b) return;
+  const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
+  if (Math.abs(cx) > .01 || Math.abs(cy) > .01) S.layers.forEach(L => Object.values(L.keys).forEach(K => K.objects.forEach(o => { o.x = r1(o.x - cx); o.y = r1(o.y - cy); })));
+  forEachObject(o => {
+    if (o.type !== 'clip' || o.symbol !== id) return;
+    const sx = o.bw ? o.w / o.bw : 1, sy = o.bh ? o.h / o.bh : 1, a = (o.rotation || 0) * Math.PI / 180, dx = cx * sx, dy = cy * sy;
+    o.x = r1(o.x + dx * Math.cos(a) - dy * Math.sin(a)); o.y = r1(o.y + dx * Math.sin(a) + dy * Math.cos(a));
+    o.bw = bw; o.bh = bh; o.w = r1(bw * sx); o.h = r1(bh * sy);
+  });
+}
+function usesSymbol(S, target, depth = 0) {
+  if (depth > 10) return true;
+  return S.layers.some(L => Object.values(L.keys).some(K => K.objects.some(o => o.type === 'clip' && (o.symbol === target || (project.symbols[o.symbol] && usesSymbol(project.symbols[o.symbol], target, depth + 1))))));
+}
+function instanceCount(id) { const ids = new Set(); forEachObject(o => { if (o.type === 'clip' && o.symbol === id) ids.add(o.id); }); return ids.size; }
+function makeInstance(id, x, y) {
+  const S = project.symbols[id], b = symbolBounds(S), bw = b ? Math.max(1, b.x1 - b.x0) : 40, bh = b ? Math.max(1, b.y1 - b.y0) : 40;
+  return { id: uid(), type: 'clip', symbol: id, name: '', x, y, w: bw, h: bh, bw, bh, rotation: 0, alpha: 1 };
+}
+function newSymbolName(base) { const names = new Set(Object.values(project.symbols).map(S => S.name)); let i = 1; while (names.has(base + ' ' + i)) i++; return base + ' ' + i; }
+function convertToClip() {
+  if (!sel.length) { toast('Select some objects first, then press F8'); return; }
+  const L = curLayer(); if (L.locked) { toast('Layer is locked'); return; }
+  pushUndo(); const K = editableKey(L, cur.frame), objs = K.objects.filter(o => sel.includes(o.id));
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  objs.forEach(o => { const b = MC.worldBounds(o); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
+  const cx = r1((x0 + x1) / 2), cy = r1((y0 + y1) / 2), id = uid();
+  const S = { id, name: newSymbolName('Clip'), actions: {}, labels: {}, layers: [newLayer('Layer 1')] };
+  S.layers[0].keys[0].objects = objs.map(o => ({ ...MC.clone(o), x: r1(o.x - cx), y: r1(o.y - cy) }));
+  project.symbols[id] = S;
+  const inst = makeInstance(id, cx, cy), at = K.objects.findIndex(o => sel.includes(o.id));
+  K.objects = K.objects.filter(o => !sel.includes(o.id)); K.objects.splice(Math.max(0, at), 0, inst);
+  sel = [inst.id]; changed(true);
+  toast(`Made movie clip "${S.name}". Double-click it to edit its own timeline.`);
+}
+function newSymbol() {
+  pushUndo(); const id = uid();
+  project.symbols[id] = { id, name: newSymbolName('Clip'), actions: {}, labels: {}, layers: [newLayer('Layer 1')] };
+  enterSymbol(id); toast('Draw your clip around the crosshair, then click the scene name above to go back');
+}
+function placeSymbol(id) {
+  const cs = editStack.length ? editStack[editStack.length - 1].sym : null;
+  if (cs && (cs === id || usesSymbol(project.symbols[id], cs))) { toast('A clip cannot contain itself'); return; }
+  const O = editStack.length ? { x: 0, y: 0 } : { x: project.width / 2, y: project.height / 2 };
+  addObject(makeInstance(id, O.x, O.y));
+}
+function deleteSymbol(id) {
+  const n = instanceCount(id); if (n) { toast(`"${project.symbols[id].name}" is used ${n}× — delete its instances first`); return; }
+  pushUndo(); delete project.symbols[id]; changed(true);
+}
+function enterSymbol(id) {
+  if (!project.symbols[id]) return; stopPreview();
+  editStack.push({ sym: id, saved: { ...cur } }); cur = { layer: 0, frame: 0 }; sel = []; changed(true);
+}
+function exitSymbol(depth = editStack.length - 1) {
+  if (!editStack.length) return;
+  while (editStack.length > depth) { const e = editStack.pop(); refreshSymbol(e.sym); cur = e.saved; }
+  sel = []; sanitize(); changed(true);
+}
+function renderCrumbs() {
+  const el = $('#crumbs');
+  el.innerHTML = `<button class="crumb${editStack.length ? '' : ' cur'}" data-d="0">Scene</button>` +
+    editStack.map((e, i) => `<span>›</span><button class="crumb${i === editStack.length - 1 ? ' cur' : ''}" data-d="${i + 1}">▣ ${esc(project.symbols[e.sym].name)}</button>`).join('');
+}
+$('#crumbs').onclick = e => { const d = e.target.dataset.d; if (d != null && +d < editStack.length) exitSymbol(+d); };
+
+/* ---------- object factories ---------- */
+function style() { return { fill: noFill ? null : fillColor, stroke: noStroke ? null : strokeColor, strokeWidth }; }
+function makeBox(type, a, b, shift) {
+  let w = b.x - a.x, h = b.y - a.y;
+  if (shift) { const m = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * m; h = Math.sign(h || 1) * m; }
+  return { id: uid(), type, name: '', x: a.x + w / 2, y: a.y + h / 2, w: Math.abs(w), h: Math.abs(h), rotation: 0, alpha: 1, radius: 0, ...style() };
+}
+function makePath(pts, closed) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pts.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0), st = style();
+  return { id: uid(), type: 'path', name: '', x: cx, y: cy, w, h, w0: w, h0: h, rotation: 0, alpha: 1, closed: !!closed,
+    points: pts.map(p => [r1(p.x - cx), r1(p.y - cy)]), fill: closed ? st.fill : null, stroke: st.stroke || (closed ? null : '#1b1b1b'), strokeWidth: Math.max(st.strokeWidth, closed ? 0 : 1) };
+}
+function makeText(x, y, text) {
+  const o = { id: uid(), type: 'text', name: '', x, y, w: 0, h: 0, rotation: 0, alpha: 1, text, fontSize: 24, font: 'sans-serif', bold: false, fill: noFill ? fillColor : fillColor };
+  fixText(o); return o;
+}
+function simplify(pts, eps) {
+  if (pts.length < 3) return pts;
+  const a = pts[0], b = pts[pts.length - 1]; let md = 0, mi = 0;
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+  for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs(dy * pts[i].x - dx * pts[i].y + b.x * a.y - b.y * a.x) / len; if (d > md) { md = d; mi = i; } }
+  if (md > eps) return simplify(pts.slice(0, mi + 1), eps).slice(0, -1).concat(simplify(pts.slice(mi), eps));
+  return [a, b];
+}
+function draftObject(d) {
+  if (tool === 'rect' || tool === 'ellipse') return makeBox(tool, d.start, d.cur, d.shift);
+  if (tool === 'line') return makePath([d.start, lineEnd(d)], false);
+  if (tool === 'pencil' && d.points.length > 1) return makePath(d.points, false);
+  return null;
+}
+function lineEnd(d) {
+  if (!d.shift) return d.cur;
+  const dx = d.cur.x - d.start.x, dy = d.cur.y - d.start.y, a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, l = Math.hypot(dx, dy);
+  return { x: d.start.x + Math.cos(a) * l, y: d.start.y + Math.sin(a) * l };
+}
+function addObject(o) {
+  const L = curLayer(); if (L.locked || !L.visible) { toast('This layer is locked or hidden'); return false; }
+  pushUndo(); editableKey(L, cur.frame).objects.push(o); sel = [o.id]; changed(true); return true;
+}
+
+/* ---------- bitmaps (JPG / PNG) ---------- */
+const MAX_IMG = 2048, IMG_TYPES = /^image\/(png|jpeg)$/;
+function fileToDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); }); }
+function hasAlpha(cx, w, h) { const d = cx.getImageData(0, 0, w, h).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) return true; return false; }
+// Decode, cap the long side at MAX_IMG and pick the smaller encoding: originals pass
+// through untouched when they're already small JPGs / transparent PNGs.
+function readImageFile(file) {
+  return new Promise((res, rej) => {
+    if (!IMG_TYPES.test(file.type)) { rej(new Error((file.name || 'That file') + ' is not a JPG or PNG')); return; }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = async () => {
+      URL.revokeObjectURL(url);
+      const nw = img.naturalWidth, nh = img.naturalHeight, s = Math.min(1, MAX_IMG / Math.max(nw, nh));
+      const w = Math.max(1, Math.round(nw * s)), h = Math.max(1, Math.round(nh * s));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+      const alpha = file.type === 'image/png' && hasAlpha(cx, w, h);
+      let src;
+      if (s === 1 && (file.type === 'image/jpeg' || alpha)) src = await fileToDataURL(file);
+      else src = alpha ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', .88);
+      res({ name: (file.name || 'Image').replace(/\.[^.]+$/, '') || 'Image', src, w, h });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read ' + (file.name || 'image'))); };
+    img.src = url;
+  });
+}
+function imageObject(assetId, x, y) {
+  const a = project.assets[assetId], fit = Math.min(1, project.width * .9 / a.w, project.height * .9 / a.h);
+  return { id: uid(), type: 'image', asset: assetId, name: '', x: r1(x), y: r1(y), w: r1(a.w * fit), h: r1(a.h * fit), rotation: 0, alpha: 1 };
+}
+function stageCentre() { return editStack.length ? { x: 0, y: 0 } : { x: project.width / 2, y: project.height / 2 }; }
+// Adds each image to the library and places it on the current layer + frame
+async function importImages(files, at) {
+  const list = [...files].filter(f => IMG_TYPES.test(f.type));
+  if (!list.length) { toast('Only JPG and PNG images can be imported'); return; }
+  const L = curLayer(); if (L.locked || !L.visible) { toast('This layer is locked or hidden'); return; }
+  stopPreview(); toast(`Importing ${list.length} image${list.length > 1 ? 's' : ''}…`);
+  const loaded = [];
+  for (const f of list) { try { loaded.push(await readImageFile(f)); } catch (e) { toast(e.message); } }
+  if (!loaded.length) return;
+  pushUndo(); if (!project.assets) project.assets = {};
+  const K = editableKey(L, cur.frame), c = at || stageCentre(), ids = [];
+  loaded.forEach((a, i) => {
+    const id = 'img' + uid().slice(1); project.assets[id] = { id, name: a.name, src: a.src, w: a.w, h: a.h };
+    const o = imageObject(id, c.x + i * 16, c.y + i * 16); K.objects.push(o); ids.push(o.id);
+  });
+  sel = ids; setTool('select'); changed(true);
+  toast(`Added ${loaded.length} image${loaded.length > 1 ? 's' : ''} to frame ${cur.frame + 1} · also in the Library`);
+}
+function placeImage(id) { if (project.assets[id]) { const c = stageCentre(); addObject(imageObject(id, c.x, c.y)); } }
+function imageUseCount(id) { const ids = new Set(); forEachObject(o => { if (o.type === 'image' && o.asset === id) ids.add(o.id); }); return ids.size; }
+function deleteImage(id) {
+  const n = imageUseCount(id); if (n) { toast(`"${project.assets[id].name}" is used ${n}× — delete those first`); return; }
+  pushUndo(); delete project.assets[id]; changed(true);
+}
+MC.onAssetLoad(() => { drawStage(); });
+$('#f-img').onchange = e => { importImages(e.target.files); e.target.value = ''; };
+wrap.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+wrap.addEventListener('drop', e => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); importImages(e.dataTransfer.files, toStage(e)); });
+// Ctrl+V: an image on the system clipboard is imported, otherwise Flicker's own clipboard pastes
+document.addEventListener('paste', e => {
+  const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  if (typing || document.querySelector('.modal.open')) return;
+  const files = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => IMG_TYPES.test(f.type));
+  e.preventDefault();
+  if (files.length) importImages(files); else paste();
+});
+
+/* ---------- hit testing ---------- */
+function hitObjectAt(p) {
+  for (let i = 0; i < T().layers.length; i++) {
+    const L = T().layers[i]; if (!L.visible || L.locked) continue;
+    const objs = MC.frameInfo(L, cur.frame).objects;
+    for (let j = objs.length - 1; j >= 0; j--) if (MC.hitTest(objs[j], p.x, p.y, 3 / view.zoom)) return { layer: i, obj: objs[j] };
+  }
+  return null;
+}
+function handleAt(o, p) {
+  const s = o.type === 'text' ? MC.textMetrics(o) : { w: Math.abs(o.w), h: Math.abs(o.h) };
+  const [lx, ly] = MC.toLocal(o, p.x, p.y), tol = 7 / view.zoom;
+  if (Math.hypot(lx, ly - (-s.h / 2 - 22 / view.zoom)) < tol + 2) return { type: 'rotate' };
+  for (const sx of [-1, 0, 1]) for (const sy of [-1, 0, 1]) {
+    if (!sx && !sy) continue;
+    if (Math.abs(lx - sx * s.w / 2) < tol && Math.abs(ly - sy * s.h / 2) < tol) return { type: 'scale', sx, sy };
+  }
+  return null;
+}
+
+/* ---------- stage pointer ---------- */
+stageEl.addEventListener('pointerdown', e => {
+  stageEl.setPointerCapture(e.pointerId); stopPreview();
+  const p = toStage(e);
+  if (e.button === 1 || spaceDown || tool === 'hand') { drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y }; return; }
+  if (e.button !== 0) return;
+  if (tool === 'select') {
+    if (sel.length === 1) {
+      const o = selObjs()[0];
+      if (o) { const h = handleAt(o, p); if (h) { drag = { mode: h.type, h, start: p, id: o.id }; return; } }
+    }
+    const hit = hitObjectAt(p);
+    if (hit) {
+      if (hit.layer !== cur.layer) { cur.layer = hit.layer; sel = []; }
+      const id = hit.obj.id;
+      if (e.shiftKey) sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id];
+      else if (!sel.includes(id)) sel = [id];
+      drag = { mode: 'move', start: p };
+    } else { if (!e.shiftKey) sel = []; drag = { mode: 'marquee', start: p, cur: p, base: e.shiftKey ? [...sel] : [] }; }
+    changed(true); return;
+  }
+  if (tool === 'text') { if (addObject(makeText(p.x, p.y, 'Text'))) { setTool('select'); focusField('text'); } return; }
+  const L = curLayer(); if (L.locked || !L.visible) { toast('This layer is locked or hidden'); return; }
+  drag = { mode: 'draw', start: p, cur: p, points: [p], shift: e.shiftKey };
+});
+stageEl.addEventListener('dblclick', e => {
+  if (tool !== 'select' || spaceDown) return;
+  const hit = hitObjectAt(toStage(e)); if (!hit) return;
+  drag = null;
+  if (hit.obj.type === 'clip') enterSymbol(hit.obj.symbol);
+  else if (hit.obj.type === 'text') focusField('text');
+});
+stageEl.addEventListener('pointermove', e => {
+  const p = toStage(e); lastPt = p; hud();
+  if (!drag) { hoverCursor(p); return; }
+  const z = view.zoom;
+  if (drag.mode === 'pan') { view.x = drag.vx + e.clientX - drag.sx; view.y = drag.vy + e.clientY - drag.sy; drawStage(); return; }
+  if (drag.mode === 'marquee') { drag.cur = p; const a = drag.start, r = { x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.abs(p.x - a.x), h: Math.abs(p.y - a.y) };
+    const L = curLayer(); sel = [...drag.base];
+    if (!L.locked && L.visible) curObjs().forEach(o => { const b = MC.worldBounds(o); if (b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h && !sel.includes(o.id)) sel.push(o.id); });
+    drawStage(); return; }
+  if (drag.mode === 'draw') {
+    drag.cur = p; drag.shift = e.shiftKey;
+    if (tool === 'pencil') { const l = drag.points[drag.points.length - 1]; if (Math.hypot(p.x - l.x, p.y - l.y) > 2 / z) drag.points.push(p); }
+    drawStage(); return;
+  }
+  // move / scale / rotate: lazily create the keyframe being edited
+  if (!drag.K) {
+    if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 2 / z) return;
+    const L = curLayer(); if (L.locked) return;
+    pushUndo(); drag.K = editableKey(L, cur.frame);
+    drag.items = drag.K.objects.filter(o => drag.mode === 'move' ? sel.includes(o.id) : o.id === drag.id).map(o => ({ o, orig: MC.clone(o) }));
+  }
+  if (drag.mode === 'move') {
+    let dx = p.x - drag.start.x, dy = p.y - drag.start.y;
+    if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+    drag.items.forEach(({ o, orig }) => { o.x = r1(orig.x + dx); o.y = r1(orig.y + dy); });
+  } else if (drag.mode === 'rotate') {
+    const { o, orig } = drag.items[0] || {}; if (!o) return;
+    const a0 = Math.atan2(drag.start.y - orig.y, drag.start.x - orig.x), a1 = Math.atan2(p.y - orig.y, p.x - orig.x);
+    let rot = orig.rotation + (a1 - a0) * 180 / Math.PI; if (e.shiftKey) rot = Math.round(rot / 15) * 15;
+    o.rotation = r1(rot);
+  } else if (drag.mode === 'scale') {
+    const { o, orig: O } = drag.items[0] || {}; if (!o) return;
+    const { sx, sy } = drag.h, a = (O.rotation || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+    const ox = -sx * O.w / 2, oy = -sy * O.h / 2, F = { x: O.x + ox * cs - oy * sn, y: O.y + ox * sn + oy * cs };
+    const dx = p.x - F.x, dy = p.y - F.y, lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+    let nw = sx ? Math.max(1, lx * sx) : O.w, nh = sy ? Math.max(1, ly * sy) : O.h;
+    if (e.shiftKey && sx && sy) { const r = Math.max(nw / O.w, nh / O.h); nw = O.w * r; nh = O.h * r; }
+    if (o.type === 'text') { const r = sy ? nh / O.h : nw / O.w; o.fontSize = Math.max(4, r1(O.fontSize * r)); fixText(o); nw = o.w; nh = o.h; }
+    else { o.w = r1(nw); o.h = r1(nh); }
+    const cx = sx ? sx * nw / 2 : 0, cy = sy ? sy * nh / 2 : 0;
+    o.x = r1(F.x + cx * cs - cy * sn); o.y = r1(F.y + cx * sn + cy * cs);
+  }
+  changed();
+});
+stageEl.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (drag.mode === 'draw') {
+    let o = null;
+    if (tool === 'rect' || tool === 'ellipse') { o = makeBox(tool, drag.start, drag.cur, drag.shift); if (o.w < 2 && o.h < 2) { o.w = o.h = 80; } }
+    else if (tool === 'line') { const b = lineEnd(drag); if (Math.hypot(b.x - drag.start.x, b.y - drag.start.y) > 2) o = makePath([drag.start, b], false); }
+    else if (tool === 'pencil' && drag.points.length > 2) {
+      const pts = simplify(drag.points, 1.2 / view.zoom), f = pts[0], l = pts[pts.length - 1];
+      const closed = drag.points.length > 12 && Math.hypot(f.x - l.x, f.y - l.y) < 12 / view.zoom;
+      o = makePath(closed ? pts.slice(0, -1) : pts, closed);
+    }
+    drag = null; if (o) addObject(o); else drawStage(); return;
+  }
+  drag = null; changed(true);
+});
+function hoverCursor(p) {
+  if (spaceDown || tool === 'hand') { stageEl.style.cursor = 'grab'; return; }
+  if (tool !== 'select') { stageEl.style.cursor = tool === 'text' ? 'text' : 'crosshair'; return; }
+  if (sel.length === 1) { const o = selObjs()[0], h = o && handleAt(o, p);
+    if (h) { stageEl.style.cursor = h.type === 'rotate' ? 'alias' : (h.sx && h.sy ? (h.sx * h.sy > 0 ? 'nwse-resize' : 'nesw-resize') : h.sx ? 'ew-resize' : 'ns-resize'); return; } }
+  stageEl.style.cursor = hitObjectAt(p) ? 'move' : 'default';
+}
+stageEl.addEventListener('wheel', e => {
+  e.preventDefault(); const r = stageEl.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top);
+  else { view.x -= e.deltaX; view.y -= e.deltaY; drawStage(); }
+}, { passive: false });
+$('#z-in').onclick = () => { const r = wrap.getBoundingClientRect(); zoomAt(1.25, r.width / 2, r.height / 2); };
+$('#z-out').onclick = () => { const r = wrap.getBoundingClientRect(); zoomAt(.8, r.width / 2, r.height / 2); };
+$('#z-fit').onclick = fitView;
+
+/* ---------- tools & colours ---------- */
+function setTool(t) { tool = t; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); hud(); }
+document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+function applyToSel(fn, tag) { if (!sel.length) return; mutateSelected(o => { if (o.type !== 'clip' && o.type !== 'image') fn(o); }, tag); }
+$('#c-fill').oninput = e => { fillColor = e.target.value; noFill = false; syncSwatches(); applyToSel(o => { o.fill = fillColor; }, 'cfill'); };
+$('#c-stroke').oninput = e => { strokeColor = e.target.value; noStroke = false; syncSwatches(); applyToSel(o => { if (o.type !== 'text') o.stroke = strokeColor; }, 'cstroke'); };
+$('#t-nofill').onclick = () => { noFill = !noFill; syncSwatches(); applyToSel(o => { if (o.type !== 'text') o.fill = noFill ? null : fillColor; }); };
+$('#t-nostroke').onclick = () => { noStroke = !noStroke; syncSwatches(); applyToSel(o => { if (o.type !== 'text') o.stroke = noStroke ? null : strokeColor; }); };
+$('#sw-width').oninput = e => { strokeWidth = Math.max(0, +e.target.value || 0); applyToSel(o => { o.strokeWidth = strokeWidth; }, 'sw'); };
+function syncSwatches() { $('#sw-fill').classList.toggle('none', noFill); $('#sw-stroke').classList.toggle('none', noStroke); }
+
+/* ---------- mutate selection ---------- */
+function mutateSelected(fn, tag) {
+  const L = curLayer(); if (L.locked) { toast('Layer is locked'); return; }
+  pushUndo(tag); const K = editableKey(L, cur.frame);
+  sel.forEach(id => { const o = K.objects.find(x => x.id === id); if (o) { fn(o); if (o.type === 'text') fixText(o); } });
+  changed();
+}
+function deleteSel() { if (!sel.length) return; const L = curLayer(); if (L.locked) return; pushUndo(); const K = editableKey(L, cur.frame); K.objects = K.objects.filter(o => !sel.includes(o.id)); sel = []; changed(true); }
+function copySel() { if (!sel.length) return; clipboard = MC.clone(selObjs()); toast(`Copied ${clipboard.length} object${clipboard.length > 1 ? 's' : ''}`); }
+function paste(offset = 12) {
+  if (!clipboard) return; const L = curLayer(); if (L.locked || !L.visible) { toast('This layer is locked or hidden'); return; }
+  pushUndo(); const K = editableKey(L, cur.frame);
+  const items = MC.clone(clipboard).map(o => ({ ...o, id: uid(), name: '', x: o.x + offset, y: o.y + offset }));
+  K.objects.push(...items); sel = items.map(o => o.id); clipboard = MC.clone(items); changed(true);
+}
+function arrange(dir) {
+  if (!sel.length) return; const L = curLayer(); pushUndo(); const K = editableKey(L, cur.frame), a = K.objects;
+  const picked = a.filter(o => sel.includes(o.id)), rest = a.filter(o => !sel.includes(o.id));
+  if (dir === 'front') K.objects = rest.concat(picked);
+  else if (dir === 'back') K.objects = picked.concat(rest);
+  else {
+    const idx = a.map((o, i) => sel.includes(o.id) ? i : -1).filter(i => i >= 0);
+    (dir === 'up' ? idx.reverse() : idx).forEach(i => { const j = dir === 'up' ? i + 1 : i - 1; if (j < 0 || j >= a.length || sel.includes(a[j].id)) return; [a[i], a[j]] = [a[j], a[i]]; });
+  }
+  changed();
+}
+
+/* ---------- timeline ops ---------- */
+function setFrame(f) { cur.frame = Math.max(0, Math.min(f, 9999)); sanitize(); changed(true); scrollToFrame(); }
+function insertFrame() { const L = curLayer(), f = cur.frame; pushUndo(); if (f >= L.length) L.length = f + 1; else { shiftKeys(L, f, 1); L.length++; } changed(true); }
+function removeFrame() {
+  const L = curLayer(), f = cur.frame; if (f >= L.length) return; pushUndo();
+  if (L.keys[f] && (f + 1 >= L.length || L.keys[f + 1])) delete L.keys[f];
+  shiftKeys(L, f, -1); L.length = Math.max(1, L.length - 1);
+  if (!MC.keyIndices(L).length) L.keys[0] = { objects: [], tween: false, ease: 'linear' };
+  changed(true);
+}
+function insertKeyframe(blank) {
+  const L = curLayer(), f = cur.frame;
+  if (L.keys[f] && f < L.length && !blank) { toast('Already a keyframe'); return; }
+  pushUndo();
+  const info = MC.frameInfo(L, f), k = MC.prevKeyIndex(L, f);
+  const objs = blank ? [] : f < L.length ? info.objects : k >= 0 ? L.keys[k].objects : [];
+  L.keys[f] = { objects: MC.clone(objs), tween: !blank && !!info.tweening, ease: (k >= 0 && L.keys[k].ease) || 'linear' };
+  if (f >= L.length) L.length = f + 1;
+  changed(true);
+}
+function clearKeyframe() { const L = curLayer(), f = cur.frame; if (!L.keys[f]) { toast('No keyframe here'); return; } pushUndo(); delete L.keys[f]; sel = []; changed(true); }
+function toggleTween() {
+  const L = curLayer(), k = MC.prevKeyIndex(L, cur.frame); if (k < 0) { toast('No keyframe to tween from'); return; }
+  pushUndo(); const K = L.keys[k]; K.tween = !K.tween;
+  if (K.tween) {
+    const n = MC.nextKeyIndex(L, k);
+    if (n < 0 || n >= L.length) {
+      const end = Math.max(L.length - 1, k + 1) > k + 1 ? L.length - 1 : k + 24;
+      L.length = Math.max(L.length, end + 1);
+      L.keys[end] = { objects: MC.clone(K.objects), tween: false, ease: 'linear' };
+      toast(`Tween runs to a new keyframe at ${end + 1}: move things there`);
+    }
+  }
+  changed(true);
+}
+function addLayer() { pushUndo(); T().layers.splice(cur.layer, 0, newLayer('Layer ' + (T().layers.length + 1), sceneLen())); sel = []; changed(true); }
+function deleteLayer() { if (T().layers.length < 2) { toast('A timeline needs at least one layer'); return; } pushUndo(); T().layers.splice(cur.layer, 1); sel = []; sanitize(); changed(true); }
+function moveLayer(d) { const i = cur.layer, j = i + d; if (j < 0 || j >= T().layers.length) return; pushUndo(); const a = T().layers; [a[i], a[j]] = [a[j], a[i]]; cur.layer = j; changed(true); }
+
+/* ---------- preview ---------- */
+function togglePreview() {
+  if (previewTimer) { stopPreview(); return; }
+  sel = []; $('#t-play').textContent = '■';
+  previewTimer = setInterval(() => { cur.frame = (cur.frame + 1) % sceneLen(); drawStage(); drawTimeline(); frameLabel(); scrollToFrame(); }, 1000 / project.fps);
+}
+function stopPreview() { if (!previewTimer) return; clearInterval(previewTimer); previewTimer = null; $('#t-play').textContent = '▶'; changed(true); }
+
+/* ---------- timeline drawing ---------- */
+function frameLabel() { $('#framelbl').textContent = `${editStack.length ? '▣ ' + T().name + ' · ' : ''}Frame ${cur.frame + 1} / ${sceneLen()}${T().labels[cur.frame] ? ' · ' + T().labels[cur.frame] : ''}`; }
+function drawTimeline() {
+  frameLabel();
+  const L0 = curLayer(), k0 = MC.prevKeyIndex(L0, cur.frame);
+  $('#t-tween').classList.toggle('on', k0 >= 0 && !!L0.keys[k0].tween && cur.frame < L0.length);
+  $('#t-ease').value = k0 >= 0 ? L0.keys[k0].ease || 'linear' : 'linear';
+  $('#t-onion').classList.toggle('on', onion);
+  const N = Math.max(120, sceneLen() + 40), W = N * CELL, H = HEADER + T().layers.length * ROW, dpr = devicePixelRatio || 1;
+  if (tl.width !== W * dpr || tl.height !== H * dpr) { tl.width = W * dpr; tl.height = H * dpr; tl.style.width = W + 'px'; tl.style.height = H + 'px'; }
+  const c = tlx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#222328'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#2d2e33'; c.fillRect(0, 0, W, HEADER);
+  c.font = '10px Inter, system-ui, sans-serif'; c.textBaseline = 'middle';
+  for (let f = 0; f < N; f++) {
+    const x = f * CELL;
+    if ((f + 1) % 5 === 0 || f === 0) { c.fillStyle = '#4a4c54'; c.fillRect(x + CELL / 2, HEADER - 5, 1, 5); c.fillStyle = '#8d8f98'; c.fillText(String(f + 1), x + 2, 8); }
+  }
+  for (const k in T().labels) { c.fillStyle = '#ef3340'; c.fillRect(+k * CELL + 1, HEADER - 4, CELL - 2, 3); }
+  for (const k in T().actions) { if (!T().actions[k]) continue; c.fillStyle = '#ffbf46'; c.font = 'bold 9px Inter, system-ui'; c.fillText('a', +k * CELL + 3, 16); c.font = '10px Inter, system-ui, sans-serif'; }
+  T().layers.forEach((L, i) => {
+    const y = HEADER + i * ROW;
+    c.fillStyle = i === cur.layer ? '#2e2026' : '#222328'; c.fillRect(0, y, W, ROW);
+    for (let f = 0; f <= N; f++) { c.fillStyle = (f % 5 === 0) ? '#383a40' : '#2e2f34'; c.fillRect(f * CELL, y, 1, ROW); }
+    c.fillStyle = '#2e2f34'; c.fillRect(0, y + ROW - 1, W, 1);
+    const ks = MC.keyIndices(L).filter(k => k < L.length);
+    ks.forEach((k, j) => {
+      const end = j + 1 < ks.length ? ks[j + 1] : L.length, K = L.keys[k], tw = K.tween && j + 1 < ks.length;
+      c.fillStyle = tw ? '#4b3d7a' : (K.objects.length ? '#474951' : '#36383e'); c.fillRect(k * CELL + 1, y + 2, (end - k) * CELL - 1, ROW - 5);
+      if (tw && end - k > 1) { c.strokeStyle = '#c4b3ff'; c.lineWidth = 1; c.beginPath(); c.moveTo(k * CELL + CELL, y + ROW / 2); c.lineTo(end * CELL - 3, y + ROW / 2); c.lineTo(end * CELL - 6, y + ROW / 2 - 3); c.stroke(); }
+      c.beginPath(); c.arc(k * CELL + CELL / 2, y + ROW / 2, 3.5, 0, Math.PI * 2);
+      if (K.objects.length) { c.fillStyle = '#ececec'; c.fill(); } else { c.strokeStyle = '#ececec'; c.lineWidth = 1; c.stroke(); }
+      if (!tw && end - k > 1) { c.strokeStyle = '#8d8f98'; c.lineWidth = 1; c.strokeRect(end * CELL - CELL + 3.5, y + 7.5, CELL - 7, ROW - 16); }
+    });
+  });
+  const px = cur.frame * CELL;
+  c.fillStyle = 'rgba(239,51,64,.16)'; c.fillRect(px, HEADER, CELL, H);
+  c.fillStyle = 'rgba(239,51,64,.32)'; c.fillRect(px, HEADER + cur.layer * ROW, CELL, ROW);
+  c.fillStyle = '#ef3340'; c.fillRect(px, 0, CELL, HEADER - 6); c.fillRect(px + CELL / 2 - .5, 0, 1, H);
+}
+function scrollToFrame() { const s = $('#tlscroll'), x = cur.frame * CELL; if (x < s.scrollLeft + 20 || x > s.scrollLeft + s.clientWidth - 40) s.scrollLeft = x - s.clientWidth / 3; }
+let tlDrag = false;
+function tlPick(e, setLayer) {
+  const r = tl.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const f = Math.max(0, Math.floor(x / CELL)), row = Math.floor((y - HEADER) / ROW);
+  if (setLayer && y > HEADER && row >= 0 && row < T().layers.length && row !== cur.layer) { cur.layer = row; sel = []; }
+  if (f !== cur.frame) sel = [];
+  cur.frame = f; sanitize(); changed(true);
+}
+tl.addEventListener('pointerdown', e => { stopPreview(); tl.setPointerCapture(e.pointerId); tlDrag = true; tlPick(e, true); });
+tl.addEventListener('pointermove', e => { if (tlDrag) tlPick(e, false); });
+tl.addEventListener('pointerup', () => { tlDrag = false; });
+
+/* ---------- layers panel ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function renderLayers() {
+  const el = $('#layers');
+  el.innerHTML = `<div class="hd"><button id="l-add" title="New layer">＋</button><button id="l-del" title="Delete layer">🗑︎</button><button id="l-up" title="Move layer up">↑</button><button id="l-down" title="Move layer down">↓</button></div>` +
+    T().layers.map((L, i) => `<div class="lyr${i === cur.layer ? ' cur' : ''}" data-i="${i}">
+      <button class="ic${L.visible ? '' : ' off'}" data-act="vis" title="Show / hide">◉</button>
+      <button class="ic${L.locked ? '' : ' off'}" data-act="lock" title="Lock / unlock">🔒︎</button>
+      <span class="nm" title="Double-click to rename">${esc(L.name)}</span></div>`).join('');
+  $('#l-add').onclick = addLayer; $('#l-del').onclick = deleteLayer; $('#l-up').onclick = () => moveLayer(-1); $('#l-down').onclick = () => moveLayer(1);
+  el.querySelectorAll('.lyr').forEach(row => {
+    const i = +row.dataset.i, L = T().layers[i];
+    row.onclick = e => {
+      const act = e.target.dataset.act;
+      if (act === 'vis') { pushUndo(); L.visible = !L.visible; }
+      else if (act === 'lock') { pushUndo(); L.locked = !L.locked; }
+      if (cur.layer !== i) sel = [];
+      cur.layer = i; changed(true);
+    };
+    row.querySelector('.nm').ondblclick = () => {
+      const nm = row.querySelector('.nm'), inp = document.createElement('input'); inp.type = 'text'; inp.value = L.name; nm.replaceWith(inp); inp.focus(); inp.select();
+      const done = () => { if (inp.value.trim() && inp.value !== L.name) { pushUndo(); L.name = inp.value.trim(); } changed(true); };
+      inp.onblur = done; inp.onkeydown = ev => { if (ev.key === 'Enter') inp.blur(); if (ev.key === 'Escape') { inp.value = L.name; inp.blur(); } };
+    };
+  });
+}
+
+/* ---------- properties panel ---------- */
+let propSig = '';
+const API_HELP = `<details class="api"><summary>Script API</summary><ul>
+<li><code>stop()</code> <code>play()</code> <code>gotoAndPlay(n|'label')</code> <code>gotoAndStop(n|'label')</code> <code>nextFrame()</code> <code>prevFrame()</code></li>
+<li><code>obj('name')</code> → live object: <code>.x .y .w .h .rotation .alpha .fill .stroke .text .fontSize .visible</code>, <code>.reset()</code>, <code>.hitTestPoint(x,y)</code></li>
+<li><code>onEnterFrame(fn)</code> runs every tick (pass <code>null</code> to clear)</li>
+<li><code>isKeyDown('ArrowLeft')</code> <code>mouseX</code> <code>mouseY</code> <code>mouse.down</code></li>
+<li><code>hitTest('a','b')</code> <code>random(a,b)</code> <code>trace(...)</code></li>
+<li><code>vars</code> shared storage · <code>currentFrame</code> <code>totalFrames</code> <code>width</code> <code>height</code></li>
+<li>Object <b>On click</b> scripts run with <code>this</code> = that object.</li>
+<li><b>Images</b> (JPG/PNG) are objects too: name one and use <code>obj('photo').x</code>, <code>.alpha</code>, <code>.rotation</code>, <code>.scaleX</code> … or motion-tween them like shapes.</li>
+<li><b>Movie clips</b> have their own timeline: <code>obj('bird').stop()</code> <code>.play()</code> <code>.gotoAndPlay(n)</code> <code>.gotoAndStop(n)</code> <code>.currentFrame</code> <code>.totalFrames</code> <code>.isPlaying</code> <code>.scaleX</code> <code>.scaleY</code></li>
+<li>Reach inside a clip: <code>obj('bird').obj('wing').alpha = 0.5</code></li>
+<li>Inside a clip's own scripts, <code>stop()</code> etc. control that clip; use <code>root</code> / <code>parent</code> for outer timelines, e.g. <code>root.gotoAndPlay('end')</code>. <code>locals</code> is per-clip storage, <code>localMouseX/Y</code> the mouse in clip space.</li></ul></details>`;
+function renderProps(force) {
+  const objs = selObjs(), o = objs.length === 1 ? objs[0] : null;
+  const sig = [o ? o.id + o.type : objs.length ? 'multi' + objs.length : 'doc', cur.frame, cur.layer, editStack.map(e => e.sym).join('>'), Object.values(project.symbols).map(S => S.id + S.name).join(), Object.keys(project.assets || {}).join()].join('|');
+  if (sig === propSig && !force) { updatePropValues(); return; }
+  if (sig === propSig && force && document.activeElement && $('#props').contains(document.activeElement)) { updatePropValues(); return; }
+  propSig = sig;
+  let h = '';
+  if (o) {
+    h += `<div class="sec"><h4><b>${o.type === 'path' ? (o.closed ? 'Shape' : 'Line') : o.type[0].toUpperCase() + o.type.slice(1)}</b><span>layer: ${esc(curLayer().name)}</span></h4>
+    <div class="f"><span>Name</span><input type="text" data-p="name" placeholder="instance name for obj()" spellcheck="false"></div>
+    <div class="g2"><label><span>X</span><input type="number" data-p="x" step="1"></label><label><span>Y</span><input type="number" data-p="y" step="1"></label>
+    ${o.type !== 'text' ? `<label><span>W</span><input type="number" data-p="w" step="1" min="1"></label><label><span>H</span><input type="number" data-p="h" step="1" min="1"></label>` : ''}
+    <label><span>∠</span><input type="number" data-p="rotation" step="1" title="Rotation°"></label><label><span>α</span><input type="number" data-p="alpha" step="5" min="0" max="100" title="Opacity %"></label></div>
+    ${o.type === 'clip' ? `<div class="f"><span>Clip</span><b style="flex:1;color:#c4b3ff">▣ ${esc((project.symbols[o.symbol] || {}).name || '?')}</b></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn" data-editsym="${o.symbol}">Edit clip timeline</button><button class="btn" id="p-scale1">Reset size</button></div>` :
+     o.type === 'image' ? `<div class="f"><span>Image</span><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((project.assets[o.asset] || {}).name || 'missing image')}</b></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn" id="p-imgsize">Original size</button><button class="btn" id="p-imgfit">Fit stage</button></div>` :
+     o.type === 'text' ? `<div class="f"><span>Text</span><textarea data-p="text" rows="2"></textarea></div>
+      <div class="f"><span>Font</span><select data-p="font"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option><option value="Georgia, serif">Georgia</option><option value="Impact, sans-serif">Impact</option></select></div>
+      <div class="f"><span>Size</span><input type="number" data-p="fontSize" min="4" step="1"><label class="chk"><input type="checkbox" data-p="bold"> Bold</label></div>
+      <div class="f"><span>Colour</span><input type="color" data-p="fill"></div>` :
+      `<div class="f"><span>Fill</span><input type="color" data-p="fill"><label class="chk"><input type="checkbox" data-p="fillNone"> none</label></div>
+      <div class="f"><span>Stroke</span><input type="color" data-p="stroke"><label class="chk"><input type="checkbox" data-p="strokeNone"> none</label><input type="number" data-p="strokeWidth" min="0" step="1" style="width:64px" title="Stroke width"></div>
+      ${o.type === 'rect' ? `<div class="f"><span>Corners</span><input type="number" data-p="radius" min="0" step="1"></div>` : ''}`}
+    <div class="row" style="margin-top:4px"><button class="btn" data-arr="front">To front</button><button class="btn" data-arr="up">Forward</button><button class="btn" data-arr="down">Back</button><button class="btn" data-arr="back">To back</button></div></div>
+    <div class="sec"><h4><b>On click</b><span>runs when clicked in the movie</span></h4><textarea class="code" data-p="onClick" spellcheck="false" placeholder="// e.g.\ngotoAndPlay('intro');\nthis.alpha = 0.5;"></textarea></div>`;
+  } else if (objs.length) {
+    h += `<div class="sec"><h4><b>${objs.length} objects</b></h4><div class="row"><button class="btn" data-arr="front">To front</button><button class="btn" data-arr="back">To back</button><button class="btn" id="p-del">Delete</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="p-convert">▣ Convert to movie clip (F8)</button></div>
+    <p class="hint">Colour swatches on the left apply to the whole selection.</p></div>`;
+  } else if (editStack.length) {
+    const S = T();
+    h += `<div class="sec"><h4><b>Movie clip</b><span>${instanceCount(S.id)} instance${instanceCount(S.id) === 1 ? '' : 's'}</span></h4>
+    <div class="f"><span>Name</span><input type="text" data-sym="name" spellcheck="false"></div>
+    <p class="hint" style="margin:4px 0 10px">This timeline plays inside every instance and loops on its own. The crosshair is the registration point; content re-centres on it when you leave.</p>
+    <button class="btn" id="p-exit">← Back to ${editStack.length > 1 ? esc(project.symbols[editStack[editStack.length - 2].sym].name) : 'scene'}</button></div>`;
+  } else {
+    h += `<div class="sec"><h4><b>Movie</b></h4>
+    <div class="f"><span>Title</span><input type="text" data-d="name"></div>
+    <div class="g2"><label><span>W</span><input type="number" data-d="width" min="16"></label><label><span>H</span><input type="number" data-d="height" min="16"></label>
+    <label><span style="width:24px">FPS</span><input type="number" data-d="fps" min="1" max="120"></label><label><span style="width:24px">BG</span><input type="color" data-d="bg"></label></div>
+    <label class="chk"><input type="checkbox" data-d="loop"> Loop playback</label></div>`;
+  }
+  h += `<div class="sec"><h4><b>Frame ${cur.frame + 1} actions</b><span>runs on entering frame</span></h4>
+    <div class="f"><span>Label</span><input type="text" data-fr="label" placeholder="e.g. intro" spellcheck="false"></div>
+    <textarea class="code" data-fr="actions" spellcheck="false" placeholder="// e.g.\nstop();\nobj('ball').fill = '#ff0000';"></textarea>
+    <div style="margin-top:10px">${API_HELP}</div></div>
+    ${libraryHTML()}
+    <div class="sec hint">Shortcuts: V R O L P T H tools · F5 frame · F6 keyframe · F7 blank · ⇧F6 clear · F8 movie clip · ⇧F8 new clip · Esc leave clip · Enter preview · Ctrl+Enter test · Ctrl+C/V/D · drop or paste JPG/PNG to import · arrows nudge · , . step frames</div>`;
+  $('#props').innerHTML = h;
+  updatePropValues(true);
+}
+function updatePropValues(all) {
+  const panel = $('#props'), act = document.activeElement, o = selObjs().length === 1 ? selObjs()[0] : null;
+  panel.querySelectorAll('[data-p]').forEach(el => {
+    if (!o || (el === act && !all)) return;
+    const p = el.dataset.p; let v;
+    if (p === 'fillNone') { el.checked = !o.fill; return; }
+    if (p === 'strokeNone') { el.checked = !o.stroke; return; }
+    if (p === 'bold') { el.checked = !!o.bold; return; }
+    if (p === 'alpha') v = Math.round((o.alpha == null ? 1 : o.alpha) * 100);
+    else if (p === 'fill' || p === 'stroke') v = o[p] || (p === 'fill' ? fillColor : strokeColor);
+    else if (typeof o[p] === 'number') v = r1(o[p]);
+    else v = o[p] == null ? '' : o[p];
+    if (el.value !== String(v)) el.value = v;
+  });
+  panel.querySelectorAll('[data-d]').forEach(el => { if (el === act && !all) return; const p = el.dataset.d; if (el.type === 'checkbox') el.checked = project[p] !== false; else el.value = project[p]; });
+  panel.querySelectorAll('[data-sym]').forEach(el => { if (el === act && !all) return; el.value = T().name || ''; });
+  panel.querySelectorAll('[data-fr]').forEach(el => { if (el === act && !all) return; const v = el.dataset.fr === 'label' ? T().labels[cur.frame] : T().actions[cur.frame]; el.value = v || ''; });
+}
+$('#props').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.p) {
+    const p = el.dataset.p;
+    mutateSelected(o => {
+      if (p === 'fillNone') o.fill = el.checked ? null : fillColor;
+      else if (p === 'strokeNone') o.stroke = el.checked ? null : strokeColor;
+      else if (p === 'bold') o.bold = el.checked;
+      else if (p === 'alpha') o.alpha = Math.max(0, Math.min(100, +el.value || 0)) / 100;
+      else if (el.type === 'number') { if (el.value === '') return; o[p] = +el.value; if ((p === 'w' || p === 'h') && o[p] < 1) o[p] = 1; }
+      else o[p] = el.value;
+    }, 'p' + p);
+  } else if (el.dataset.d) {
+    const p = el.dataset.d; pushUndo('d' + p);
+    if (el.type === 'checkbox') project[p] = el.checked;
+    else if (el.type === 'number') { if (el.value === '') return; project[p] = Math.max(+el.min || 0, Math.min(+el.max || 1e5, +el.value)); }
+    else project[p] = el.value;
+    changed(); if (p === 'width' || p === 'height') fitView();
+  } else if (el.dataset.sym) {
+    if (!el.value.trim()) return; pushUndo('symname'); T().name = el.value.trim(); renderCrumbs(); frameLabel();
+  } else if (el.dataset.fr) {
+    const map = el.dataset.fr === 'label' ? T().labels : T().actions; pushUndo('fr' + el.dataset.fr + cur.frame);
+    if (el.value.trim()) map[cur.frame] = el.value; else delete map[cur.frame];
+    drawTimeline(); frameLabel();
+  }
+});
+$('#props').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const a = t.dataset.arr; if (a) arrange(a);
+  if (t.id === 'p-del') deleteSel();
+  if (t.id === 'p-convert') convertToClip();
+  if (t.id === 'p-exit') exitSymbol();
+  if (t.id === 'p-scale1') mutateSelected(o => { if (o.type === 'clip') { o.w = o.bw; o.h = o.bh; } });
+  if (t.dataset.editsym) enterSymbol(t.dataset.editsym);
+  if (t.id === 'p-imgsize' || t.id === 'p-imgfit') mutateSelected(o => {
+    const a = o.type === 'image' && project.assets[o.asset]; if (!a) return;
+    const f = t.id === 'p-imgfit' ? Math.min(project.width / a.w, project.height / a.h) : 1;
+    o.w = r1(a.w * f); o.h = r1(a.h * f);
+    if (t.id === 'p-imgfit' && !editStack.length) { o.x = project.width / 2; o.y = project.height / 2; o.rotation = 0; }
+  });
+  const lib = t.dataset.lib, id = t.dataset.id;
+  if (lib === 'new') newSymbol();
+  if (lib === 'edit') enterSymbol(id);
+  if (lib === 'place') placeSymbol(id);
+  if (lib === 'del') deleteSymbol(id);
+  if (lib === 'imgplace') placeImage(id);
+  if (lib === 'imgdel') deleteImage(id);
+});
+function libraryHTML() {
+  const syms = Object.values(project.symbols), imgs = Object.values(project.assets || {});
+  return `<div class="sec"><h4><b>Library</b><span class="row"><label class="btn sm" title="Import JPG / PNG">+ Image<input type="file" accept="image/png,image/jpeg" multiple hidden onchange="document.getElementById('f-img').onchange(event)"></label><button class="btn sm" data-lib="new" title="New empty movie clip (Shift+F8)">+ New clip</button></span></h4>
+  ${syms.map(S => `<div class="libitem"><span class="ln" title="${esc(S.name)}">${esc(S.name)}</span><span class="hint">${instanceCount(S.id)}×</span>
+    <button class="btn" data-lib="edit" data-id="${S.id}">Edit</button><button class="btn" data-lib="place" data-id="${S.id}" title="Add an instance to the current timeline">Place</button><button class="btn" data-lib="del" data-id="${S.id}" title="Delete (only when unused)">✕</button></div>`).join('')}
+  ${imgs.map(a => `<div class="libitem"><img class="lthumb" src="${a.src}" alt=""><span class="ln img" title="${esc(a.name)} · ${a.w}×${a.h}">${esc(a.name)}</span><span class="hint">${imageUseCount(a.id)}×</span>
+    <button class="btn" data-lib="imgplace" data-id="${a.id}" title="Put this image on the current frame">Place</button><button class="btn" data-lib="imgdel" data-id="${a.id}" title="Delete (only when unused)">✕</button></div>`).join('')}
+  ${syms.length || imgs.length ? '' : '<p class="hint" style="margin:0">Import a JPG or PNG (or drop one on the stage), or select shapes and press F8 to make a movie clip with its own timeline.</p>'}</div>`;
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && e.target.classList && e.target.classList.contains('code')) {
+    e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('  ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}, true);
+function focusField(p) { renderProps(true); const el = $(`#props [data-p="${p}"]`); if (el) { el.focus(); el.select && el.select(); } }
+
+/* ---------- keyboard ---------- */
+window.addEventListener('keydown', e => {
+  if ($('#m-test').classList.contains('open') || $('#m-export').classList.contains('open')) { if (e.key === 'Escape') closeModals(); return; }
+  const t = e.target, typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key === 'Enter') { e.preventDefault(); openTest(); return; }
+  if (typing) return;
+  const k = e.key.toLowerCase();
+  if (e.key === 'F5') { e.preventDefault(); e.shiftKey ? removeFrame() : insertFrame(); return; }
+  if (e.key === 'F6') { e.preventDefault(); e.shiftKey ? clearKeyframe() : insertKeyframe(false); return; }
+  if (e.key === 'F7') { e.preventDefault(); insertKeyframe(true); return; }
+  if (e.key === 'F8') { e.preventDefault(); e.shiftKey ? newSymbol() : convertToClip(); return; }
+  if (mod) {
+    if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (k === 'y') { e.preventDefault(); redo(); }
+    else if (k === 'c') { copySel(); }
+    else if (k === 'x') { copySel(); deleteSel(); }
+    else if (k === 'v') { /* handled by the paste event, so clipboard images can come in too */ }
+    else if (k === 'd') { e.preventDefault(); copySel(); paste(); }
+    else if (k === 'a') { e.preventDefault(); if (!curLayer().locked) { sel = curObjs().map(o => o.id); changed(true); } }
+    else if (e.key === ']') { e.preventDefault(); arrange(e.shiftKey ? 'front' : 'up'); }
+    else if (e.key === '[') { e.preventDefault(); arrange(e.shiftKey ? 'back' : 'down'); }
+    return;
+  }
+  if (e.key === ' ') { e.preventDefault(); spaceDown = true; stageEl.style.cursor = 'grab'; return; }
+  if (e.key === 'Enter') { e.preventDefault(); togglePreview(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); return; }
+  if (e.key === 'Escape') { if (!sel.length && editStack.length) exitSymbol(); else { sel = []; changed(true); } return; }
+  if (e.key.startsWith('Arrow') && sel.length) {
+    e.preventDefault(); const s = e.shiftKey ? 10 : 1;
+    mutateSelected(o => { if (e.key === 'ArrowLeft') o.x -= s; if (e.key === 'ArrowRight') o.x += s; if (e.key === 'ArrowUp') o.y -= s; if (e.key === 'ArrowDown') o.y += s; }, 'nudge');
+    return;
+  }
+  if (e.key === ',') { setFrame(cur.frame - 1); return; }
+  if (e.key === '.') { setFrame(cur.frame + 1); return; }
+  const tools = { v: 'select', r: 'rect', o: 'ellipse', l: 'line', p: 'pencil', t: 'text', h: 'hand' };
+  if (tools[k]) setTool(tools[k]);
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; stageEl.style.cursor = ''; } });
+
+/* ---------- toolbar wiring ---------- */
+$('#t-play').onclick = togglePreview;
+$('#t-first').onclick = () => { stopPreview(); setFrame(0); };
+$('#t-prev').onclick = () => { stopPreview(); setFrame(cur.frame - 1); };
+$('#t-next').onclick = () => { stopPreview(); setFrame(cur.frame + 1); };
+$('#t-frame').onclick = insertFrame; $('#t-rmframe').onclick = removeFrame;
+$('#t-key').onclick = () => insertKeyframe(false); $('#t-blank').onclick = () => insertKeyframe(true);
+$('#t-clear').onclick = clearKeyframe; $('#t-tween').onclick = toggleTween;
+$('#t-ease').onchange = e => { const L = curLayer(), k = MC.prevKeyIndex(L, cur.frame); if (k < 0) return; pushUndo(); L.keys[k].ease = e.target.value; changed(); };
+$('#t-onion').onclick = () => { onion = !onion; changed(); };
+$('#b-convert').onclick = convertToClip;
+$('#b-undo').onclick = undo; $('#b-redo').onclick = redo;
+$('#b-new').onclick = () => { pushUndo(); project = newProject(); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('New movie · Undo brings the old one back'); };
+$('#b-demo').onclick = () => { pushUndo(); project = demoProject(); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); };
+$('#f-open').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(txt => {
+    try { const p = JSON.parse(txt); if (!p.layers) throw new Error('not a Flicker project'); pushUndo(); project = Object.assign(newProject(), p); if (!project.symbols) project.symbols = {}; editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('Opened ' + f.name); }
+    catch (err) { toast('Could not open: ' + err.message); }
+  }); e.target.value = '';
+};
+
+/* ---------- test movie ---------- */
+function log(msg, err) { const c = $('#console'), d = document.createElement('div'); d.textContent = msg; if (err) d.className = 'err'; c.appendChild(d); c.scrollTop = c.scrollHeight; }
+function openTest() {
+  stopPreview(); closeModals();
+  $('#m-test').classList.add('open'); $('#test-title').textContent = 'Test movie · ' + project.name;
+  startTest();
+}
+function startTest() {
+  if (testPlayer) testPlayer.destroy();
+  const box = $('#playbox'); box.innerHTML = ''; $('#console').innerHTML = '';
+  const cv = document.createElement('canvas'); box.appendChild(cv);
+  log('trace() output and script errors appear here.');
+  testPlayer = new MC.Player(cv, project, { fit: 'parent', trace: m => log(m), onError: m => log(m, true) }).start();
+}
+function closeModals() { if (testPlayer) { testPlayer.destroy(); testPlayer = null; } document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+$('#b-test').onclick = openTest; $('#test-close').onclick = closeModals; $('#test-restart').onclick = startTest;
+
+/* ---------- export ---------- */
+let exKind = 'html';
+function slug() { return (project.name || 'movie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'movie'; }
+function dataJSON() { return JSON.stringify(project).replace(/</g, '\\u003c').replace(new RegExp('\\u2028', 'g'), '\\u2028').replace(new RegExp('\\u2029', 'g'), '\\u2029'); }
+function runtimeSrc() { return $('#flicker-runtime').textContent.trim(); }
+function buildExport(kind) {
+  if (kind === 'json') return JSON.stringify(project, null, 2);
+  if (kind === 'js') return `/*! ${project.name} — exported from Flash2 (runtime ${MC.version})
+ *  Usage:
+ *    <canvas id="movie"></canvas>
+ *    <script src="${slug()}.js"><\/script>
+ *    <script>FlickerMovie.embed('#movie');            // native size
+ *            // FlickerMovie.embed('#movie', {fit:true}) // scale to window
+ *    <\/script>
+ *  embed() returns the Player: player.api.stop(), player.api.gotoAndPlay(10), player.destroy() ...
+ */
+${runtimeSrc()}
+var FlickerMovie = { data: ${dataJSON()}, embed: function (target, options) { return Flicker.embed(target, this.data, options); } };
+`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(project.name)}</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}body{display:grid;place-items:center}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="movie"></canvas>
+<script>
+${runtimeSrc()}
+<\/script>
+<script>
+var player = Flicker.embed('#movie', ${dataJSON()}, { fit: true });
+<\/script>
+</body>
+</html>
+`;
+}
+function showExport(kind) {
+  exKind = kind;
+  document.querySelectorAll('[data-ex]').forEach(b => b.classList.toggle('on', b.dataset.ex === kind));
+  const code = buildExport(kind);
+  $('#exportcode').value = code;
+  const kb = (new Blob([code]).size / 1024).toFixed(1);
+  $('#ex-hint').textContent = {
+    html: `Save as ${slug()}.html and open it in any browser. One file, no dependencies · ${kb} KB`,
+    js: `Save as ${slug()}.js and drop it into any site or app (MCEngine, React, plain HTML): FlickerMovie.embed('#canvas') · ${kb} KB`,
+    json: `Save as ${slug()}.flk and reopen it later with Open · ${kb} KB`
+  }[kind];
+}
+$('#b-export').onclick = () => { stopPreview(); closeModals(); $('#m-export').classList.add('open'); $('#ex-title').textContent = 'Export · ' + project.name; showExport('html'); };
+$('#b-save').onclick = () => { stopPreview(); closeModals(); $('#m-export').classList.add('open'); $('#ex-title').textContent = 'Save · ' + project.name; showExport('json'); };
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => showExport(b.dataset.ex));
+$('#ex-close').onclick = closeModals;
+$('#ex-copy').onclick = () => {
+  const ta = $('#exportcode');
+  const ok = () => toast('Copied to clipboard');
+  const fallback = () => { ta.focus(); ta.select(); try { document.execCommand('copy') ? ok() : toast('Press Ctrl+C to copy'); } catch (e) { toast('Press Ctrl+C to copy'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, fallback); else fallback();
+};
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
+
+/* ---------- demo movie ---------- */
+function demoProject() {
+  const P = newProject(); P.name = 'Bouncing Demo'; P.bg = '#f4efe6'; P.width = 640; P.height = 400;
+  const bg = newLayer('Background', 60), ball = newLayer('Ball', 60), ui = newLayer('UI', 60);
+  const sun = { id: uid(), type: 'ellipse', name: 'sun', x: 560, y: 78, w: 84, h: 84, rotation: 0, alpha: 1, fill: '#ffbf46', stroke: null, strokeWidth: 0 };
+  const ground = { id: uid(), type: 'rect', name: 'ground', x: 320, y: 372, w: 640, h: 56, rotation: 0, alpha: 1, radius: 0, fill: '#2d3142', stroke: null, strokeWidth: 0 };
+  const hill = { id: uid(), type: 'ellipse', name: '', x: 150, y: 352, w: 420, h: 110, rotation: 0, alpha: 1, fill: '#4f5d75', stroke: null, strokeWidth: 0 };
+  bg.keys[0].objects = [hill, ground, sun];
+  const b0 = { id: 'ball', type: 'ellipse', name: 'ball', x: 90, y: 306, w: 60, h: 60, rotation: 0, alpha: 1, fill: '#ff5a36', stroke: '#1b1b1b', strokeWidth: 3 };
+  const b1 = { ...b0, x: 330, y: 120, w: 92, h: 92, fill: '#3aa0ff' };
+  const b2 = { ...b0, x: 560, y: 306 };
+  ball.keys[0] = { objects: [b0], tween: true, ease: 'easeOut' };
+  ball.keys[20] = { objects: [b1], tween: true, ease: 'easeIn' };
+  ball.keys[40] = { objects: [b2], tween: true, ease: 'easeInOut' };
+  ball.keys[59] = { objects: [MC.clone(b0)], tween: false, ease: 'linear' };
+  const title = makeText(320, 36, 'Flash2'); Object.assign(title, { fontSize: 26, bold: true, fill: '#2d3142' }); fixText(title);
+  const btn = { id: uid(), type: 'rect', name: 'btn', x: 92, y: 36, w: 140, h: 40, rotation: 0, alpha: 1, radius: 10, fill: '#2d3142', stroke: null, strokeWidth: 0,
+    onClick: "vars.clicks++;\nobj('label').text = 'Clicks: ' + vars.clicks;\nif (vars.clicks % 2) {\n  stop(); obj('bird').stop();\n  trace('paused — bird2 keeps flapping on its own timeline');\n} else {\n  play(); obj('bird').play();\n  trace('playing');\n}" };
+  const label = makeText(92, 36, 'Click me'); Object.assign(label, { name: 'label', fontSize: 16, bold: true, fill: '#ffffff' }); fixText(label);
+  const spin = { id: uid(), type: 'rect', name: 'spinner', x: 560, y: 210, w: 44, h: 44, rotation: 0, alpha: 1, radius: 6, fill: '#8f6bff', stroke: null, strokeWidth: 0 };
+  ui.keys[0].objects = [btn, label, title, spin];
+
+  // A movie clip: a bird whose wings flap on its own 12-frame timeline
+  const body = newLayer('Body', 12), wings = newLayer('Wings', 12);
+  body.keys[0].objects = [
+    { id: uid(), type: 'ellipse', name: 'body', x: 0, y: 0, w: 54, h: 36, rotation: 0, alpha: 1, fill: '#2d3142', stroke: null, strokeWidth: 0 },
+    { id: uid(), type: 'ellipse', name: 'eye', x: 14, y: -6, w: 8, h: 8, rotation: 0, alpha: 1, fill: '#ffffff', stroke: null, strokeWidth: 0 },
+    { id: uid(), type: 'path', name: 'beak', x: 32, y: 0, w: 12, h: 10, w0: 12, h0: 10, rotation: 0, alpha: 1, closed: true, points: [[-6, -5], [6, 0], [-6, 5]], fill: '#ffbf46', stroke: null, strokeWidth: 0 }];
+  const wUp = { id: 'wing', type: 'ellipse', name: 'wing', x: -4, y: -16, w: 22, h: 34, rotation: -10, alpha: 1, fill: '#4f5d75', stroke: null, strokeWidth: 0 };
+  wings.keys[0] = { objects: [wUp], tween: true, ease: 'easeInOut' };
+  wings.keys[6] = { objects: [{ ...wUp, y: 4, h: 10, rotation: 8 }], tween: true, ease: 'easeInOut' };
+  wings.keys[11] = { objects: [MC.clone(wUp)], tween: false, ease: 'linear' };
+  const bird = { id: uid(), name: 'Bird', actions: {}, labels: {}, layers: [wings, body] };
+  const bb = symbolBounds(bird), bcx = (bb.x0 + bb.x1) / 2, bcy = (bb.y0 + bb.y1) / 2, bw = r1(bb.x1 - bb.x0), bh = r1(bb.y1 - bb.y0);
+  bird.layers.forEach(L => Object.values(L.keys).forEach(K => K.objects.forEach(o => { o.x = r1(o.x - bcx); o.y = r1(o.y - bcy); })));
+  P.symbols = { [bird.id]: bird };
+  const birds = newLayer('Birds', 60);
+  const b1i = { id: 'bird1', type: 'clip', symbol: bird.id, name: 'bird', x: -60, y: 190, w: bw, h: bh, bw, bh, rotation: 0, alpha: 1 };
+  const b2i = { id: 'bird2', type: 'clip', symbol: bird.id, name: 'bird2', x: 440, y: 258, w: r1(bw * .6), h: r1(bh * .6), bw, bh, rotation: -8, alpha: 1 };
+  birds.keys[0] = { objects: [b2i, b1i], tween: true, ease: 'linear' };
+  birds.keys[59] = { objects: [MC.clone(b2i), { ...b1i, x: 700, y: 150 }], tween: false, ease: 'linear' };
+  P.layers = [ui, birds, ball, bg];
+  P.labels = { 0: 'start' };
+  P.actions = { 0: "// Runs each time the playhead enters frame 1\nvars.clicks = vars.clicks || 0;\n\nonEnterFrame(function () {\n  obj('spinner').rotation += 4;\n  // arrow keys nudge the spinner\n  if (isKeyDown('ArrowLeft'))  obj('spinner').x -= 4;\n  if (isKeyDown('ArrowRight')) obj('spinner').x += 4;\n});" };
+  return P;
+}
+
+/* ---------- boot ---------- */
+try { const s = localStorage.getItem('flicker.autosave'); if (s) project = JSON.parse(s); } catch (e) {}
+if (project && project.layers && !project.symbols) project.symbols = {};
+if (project && project.layers && !project.assets) project.assets = {};
+if (!project || !project.layers) project = demoProject();
+setTool('select'); syncSwatches();
+new ResizeObserver(() => resizeStage()).observe(wrap);
+resizeStage(); fitView(); changed(true);
+
+// Host bridge — the editor lives in this block scope, so a host page (MCEngine's
+// /flash route) reaches the open movie only through this object.
+window.FlickerStudio = {
+  onChange: null,
+  getProject: () => project,
+  loadProject(p) {
+    if (!p || !p.layers) throw new Error('not a Flicker project');
+    stopPreview(); closeModals(); pushUndo();
+    project = Object.assign(newProject(), MC.clone(p)); if (!project.symbols) project.symbols = {};
+    editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true);
+  },
+  newMovie() { $('#b-new').click(); },
+  toast
+};
+}
+</script>
+</body>
+</html>
