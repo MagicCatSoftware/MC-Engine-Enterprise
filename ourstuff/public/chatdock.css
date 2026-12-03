@@ -1,0 +1,75 @@
+/* our-stuff.ca chat dock — friends list + chat windows on every page (chatdock.js) */
+body.has-cd{padding-bottom:64px}
+.cd{position:fixed;right:16px;bottom:0;z-index:40;display:flex;align-items:flex-end;gap:10px;pointer-events:none;font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+.cd>*{pointer-events:auto}
+.cd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cd .av{width:34px;height:34px;font-size:13px}
+/* the bar */
+.cd-bar{position:fixed;right:16px;bottom:14px;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;border:0;background:#111;color:#fff;font:700 15px/1 Fredoka,"Baloo 2","Trebuchet MS",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.cd-bar:hover{background:#2a2a2a}
+.cd-bar svg{width:20px;height:20px}
+.cd-on{font:600 12px/1 Nunito,system-ui,sans-serif;color:#9be7b0}
+.cd-on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:5px;vertical-align:1px}
+.cd-n,.cd-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d92d20;color:#fff;font:800 11px/20px Nunito,system-ui,sans-serif;text-align:center}
+.cd-n[hidden],.cd-on[hidden]{display:none}
+/* friends panel */
+.cd-panel{position:fixed;right:16px;bottom:72px;width:320px;max-height:min(520px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e6e6e6;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.2);overflow:hidden}
+.cd-panel[hidden]{display:none}
+.cd-panel header{display:flex;align-items:center;gap:10px;padding:14px 14px 8px 16px}
+.cd-panel header b{font:700 20px Fredoka,"Baloo 2",system-ui,sans-serif;flex:1}
+.cd-all{font-size:13px;font-weight:700;color:#555}
+.cd-x{border:0;background:none;font-size:24px;line-height:1;color:#777;cursor:pointer;padding:0 4px}
+.cd-q{margin:0 12px 8px;height:38px;border:1px solid #e3e3e3;border-radius:999px;padding:0 14px;background:#f5f5f5;font-size:15px;outline:none}
+.cd-q:focus{background:#fff;border-color:#111}
+.cd-list{overflow-y:auto;padding:0 6px 8px}
+.cd-f{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:left;color:#111}
+.cd-f:hover{background:#f4f4f4}
+.cd-fm{flex:1;min-width:0;display:flex;flex-direction:column}
+.cd-fm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-fm span{font-size:13px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-f.unread .cd-fm span{color:#111;font-weight:700}
+.cd-empty{padding:18px 14px;color:#777;text-align:center;font-size:14px}
+/* windows */
+.cd-wins{position:fixed;right:350px;bottom:0;display:flex;align-items:flex-end;gap:10px;flex-direction:row-reverse}
+.cd:not(.cd-panel-open) .cd-wins{right:150px}
+.cd-win{width:310px;height:430px;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e3e3;border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 12px 40px rgba(0,0,0,.18);overflow:hidden}
+.cd-win.min{height:auto}
+.cd-win.min .cd-msgs,.cd-win.min .cd-compose,.cd-win.min .cd-note{display:none}
+.cd-wh{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 8px;border-bottom:1px solid #eee;background:#fff}
+.cd-who{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;text-align:left;padding:2px;color:#111}
+.cd-who span{display:flex;flex-direction:column;min-width:0}
+.cd-who b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-who small{font-size:12px;color:#777}
+.cd-who small.on{color:#16a34a;font-weight:700}
+.cd-ic{width:32px;height:32px;display:grid;place-items:center;border:0;background:none;border-radius:50%;color:#555;cursor:pointer;flex:none}
+.cd-ic:hover{background:#f1f1f1;color:#111}
+.cd-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:3px;background:#fafafa;outline:none}
+.cd-m{max-width:82%;padding:7px 12px;border-radius:18px;background:#fff;border:1px solid #e8e8e8;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;cursor:pointer}
+.cd-m.me{align-self:flex-end;background:#2f6bff;border-color:#2f6bff;color:#fff;cursor:default}
+.cd-day{align-self:center;font-size:11.5px;color:#999;margin:8px 0 4px}
+.cd-seen{align-self:flex-end;font-size:11px;color:#999}
+.cd-rep{align-self:flex-start;margin:0 0 4px 4px;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid #f1b9b3;background:#fff;color:#d92d20;font-weight:800;cursor:pointer}
+.cd-compose{display:flex;align-items:flex-end;gap:6px;padding:8px;border-top:1px solid #eee}
+.cd-compose textarea{flex:1;resize:none;border:1px solid #e3e3e3;border-radius:18px;padding:8px 12px;font:15px/1.4 Nunito,system-ui,sans-serif;outline:none;max-height:110px}
+.cd-compose textarea:focus{border-color:#111}
+.cd-send{width:38px;height:38px;border-radius:50%;border:0;background:#111;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.cd-send svg{fill:#fff;stroke:none;width:18px;height:18px}
+.cd-note{padding:12px;font-size:13.5px;color:#777;text-align:center;border-top:1px solid #eee}
+/* narrower screens: fewer windows side by side */
+@media (max-width:1100px){.cd-wins .cd-win:nth-child(n+3){display:none}}
+@media (max-width:860px){.cd-wins .cd-win:nth-child(n+2){display:none}.cd-wins{right:16px;bottom:70px}.cd:not(.cd-panel-open) .cd-wins{right:16px}.cd-win{border-bottom:1px solid #e3e3e3;border-radius:16px}}
+/* phones: the bar is a round button; the list and chats open full screen */
+@media (max-width:700px){
+  body.has-cd{padding-bottom:76px}
+  .cd-bar{right:14px;bottom:14px;width:56px;height:56px;padding:0;justify-content:center}
+  .cd-bar .cd-lbl,.cd-bar .cd-on{display:none}
+  .cd-bar .cd-n{position:absolute;top:-2px;right:-2px}
+  .cd-panel{inset:0;width:auto;max-height:none;border-radius:0;border:0;z-index:2}
+  .cd-wins{inset:auto 0 0 0;right:0}
+  .cd:not(.cd-panel-open) .cd-wins{right:0}
+  .cd-win:not(.min){position:fixed;inset:0;width:auto;height:auto;border-radius:0;border:0;z-index:3}
+  .cd-win.min{position:fixed;left:14px;right:84px;bottom:14px;width:auto;border-radius:999px;border:1px solid #e3e3e3}
+  .cd-win.min .cd-ic:not([data-act="close"]){display:none}
+  .cd.cd-full .cd-bar,.cd.cd-full .cd-win.min{display:none} /* a full-screen chat or list is open: keep its Send button clear */
+}
+@media (prefers-reduced-motion:no-preference){.cd-win,.cd-panel{animation:cdin .16s ease-out}@keyframes cdin{from{transform:translateY(12px);opacity:0}}}

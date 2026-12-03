@@ -208,6 +208,9 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 const GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const googleButton = (href, text) => `<a class="gsi" href="${esc(href)}">${GOOGLE_G}<span>${esc(text)}</span></a>`;
 
+// cache-buster for /chatdock.js and .css (static files are cached for 7 days)
+const ASSET_V = Date.now().toString(36);
+
 const ICON_SEARCH ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
 // Client helpers shared by every page
@@ -289,7 +292,8 @@ if (OS.me && OS.me.hasUsername && window.EventSource) {
   const es = new EventSource('/api/stream');
   ['message', 'friends', 'read', 'presence', 'contact'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
   OS.on('contact', c => { OS.badges(); OS.toast('New message from ' + c.name + ' via your profile'); });
-  OS.on('message', m => { if (m.to === OS.me.id && !location.pathname.startsWith('/messages/' + m.user.username)) { OS.badges(); OS.toast('New message from @' + m.user.username); } });
+  // (the chat dock, when present, shows new messages itself)
+  OS.on('message', m => { if (m.to === OS.me.id && !location.pathname.startsWith('/messages/' + m.user.username)) { OS.badges(); if (!OS.chatDock) OS.toast('New message from @' + m.user.username); } });
   OS.on('friends', f => { OS.badges(); if (f.type === 'request') OS.toast('@' + f.user.username + ' sent you a friend request'); if (f.type === 'accepted') OS.toast('@' + f.user.username + ' accepted your friend request'); });
   OS.on('read', () => OS.badges());
   OS.on('presence', p => document.querySelectorAll('[data-presence="' + p.id + '"] .dot').forEach(d => d.hidden = !p.online));
@@ -362,9 +366,9 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter }) {
     </div></div></nav>`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="ourstuff.ca — A Canadian Social Media Experience. Find people, add friends and chat — profiles built with Magic Cat Engine.">
-<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="alternate icon" href="/logo-96.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Roboto:wght@500&display=swap"><style>${CSS}</style></head>
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="alternate icon" href="/logo-96.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Roboto:wght@500&display=swap"><style>${CSS}</style>${viewer && viewer.hasUsername ? `<link rel="stylesheet" href="/chatdock.css?v=${ASSET_V}">` : ''}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>${nav}${body}${noFooter ? '' : FOOTER}<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.VIEWER = ${json(viewer)};${CLIENT}</script>${script ? `<script>${script}</script>` : ''}</body></html>`;
+<script>window.VIEWER = ${json(viewer)};${CLIENT}</script>${script ? `<script>${script}</script>` : ''}${viewer && viewer.hasUsername ? `<script src="/chatdock.js?v=${ASSET_V}"></script>` : ''}</body></html>`;
 }
 
 // Person cards (search, discover). Rendered client-side from /api/search results.
