@@ -77,6 +77,10 @@ passport.deserializeUser(async (id, done) => {
 
 app.use(passport.initialize());
 app.use(passport.session());
+// Bans from admin.our-stuff.ca apply here too (shared accounts): banned networks and
+// accounts are turned away, and the networks people use are recorded for staff
+const moderation = require('./lib/moderation');
+app.use(moderation.guard('magiccatengine'));
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 function requireAdmin(req, res, next) {
@@ -2558,7 +2562,14 @@ app.get('/:username', async (req, res, next) => {
   try {
     const slug = req.params.username.toLowerCase();
 
-    const owner = await User.findOne({ username: slug }, '_id name picture username');
+    const owner = await User.findOne({ username: slug }, '_id name picture username bannedUntil');
+    if (owner && moderation.isBanned(owner) && !moderation.isStaff(req.user)) return res.status(404).send(`
+      <html><body style="font:14px system-ui,sans-serif;padding:40px;background:#06060f;color:#e2e8f0">
+        <h2>This account is suspended</h2>
+        <p style="margin-top:12px"><a href="/" style="color:#a78bfa">&#8592; magiccatengine.com</a></p>
+      </body></html>`);
+    // direct visits count as profile views; inside our-stuff.ca's frame they were counted there
+    if (owner && req.get('sec-fetch-dest') !== 'iframe') require('./lib/profileViews').countView(req, owner).catch(() => {});
     if (!owner) return res.status(404).send(`
       <html><body style="font:14px monospace;padding:40px;background:#06060f;color:#ef4444">
         <h2>Profile not found</h2>

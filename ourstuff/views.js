@@ -70,6 +70,8 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 0 36px}
 .hero h1{font-size:60px;letter-spacing:-1px}
+.rules .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red)}
+.rules .eyebrow svg{width:18px;height:18px;fill:var(--red)}
 .hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-bottom:14px}
 .hero .eyebrow svg{width:18px;height:18px;fill:var(--red)}
 .hero p{font-size:20px;color:var(--dim);margin:16px 0 26px;max-width:540px}
@@ -149,6 +151,53 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 @media (max-width:480px){nav.in .logo .word{display:none}.logo .mark{width:42px;height:42px;border-radius:13px}.logo .mark svg{width:27px;height:27px}.nav{height:66px}.chat{height:calc(100vh - 66px)}.nav{gap:8px;padding:0 12px}.nl{padding:8px 7px}}
 @media (max-width:480px){.li{flex-wrap:wrap}.li .meta{flex:1 1 150px}.li .acts{margin-left:auto}}
 @media (max-width:360px){.hero .btn{white-space:normal;height:auto;min-height:44px;padding:10px 18px;text-align:center}.nav{gap:4px;padding:0 8px}.nl{padding:8px 4px}nav.out .logo .wm{font-size:20px}nav.out .btn{padding:0 14px}.logo{gap:8px}}
+.rules h1{margin:6px 0 8px}
+.rulesintro{font-size:18px;margin-bottom:22px}
+.rulesec{padding:22px 24px;margin-top:14px}
+.rulesec h2{font-size:22px;margin-bottom:10px}
+.rulesec ol{list-style:none;display:flex;flex-direction:column;gap:10px}
+.rulesec li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.rulesec li:target{background:#fff7e6;border-radius:10px;box-shadow:0 0 0 6px #fff7e6}
+.rn{flex:none;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-weight:700;font-size:14px;margin-top:-1px}
+.rulesend{background:#fafafa}
+.rulesend p{color:#333}
+@media (max-width:480px){.rulesec{padding:18px 16px}}
+.appeal h1{font-size:30px;margin:4px 0 12px}
+.appeal p{margin-bottom:10px}
+.aplist{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.aphist{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.aphist.overturned{border-color:#b7e6c8}
+.aphead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.apmsg{white-space:pre-wrap;color:#333;margin:8px 0 0}
+.apreply{margin-top:12px;background:#f6f6f6;border-radius:10px;padding:10px 12px}
+.apreply p{margin:4px 0 0;white-space:pre-wrap}
+.apform{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.apform h2{font-size:22px;margin-bottom:6px}
+.apform label{display:block;font-weight:700;margin-top:14px}
+.apform input,.apform textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;outline:none;font-weight:400}
+.apform input:focus,.apform textarea:focus{border-color:#111}
+.apform .btn{margin-top:12px}
+.apnote{margin-top:18px;padding:12px 14px;border-radius:12px;background:#f6f6f6;font-weight:600}
+.apnote.ok{background:#e9f8ef;color:#15803d}
+.pviews{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14.5px;color:var(--dim)}
+.pviews svg{width:18px;height:18px;fill:currentColor}
+.pviews b{color:var(--ink)}
+.pflag{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-top:18px;padding:14px 18px;border:1px dashed #d8d8d8;border-radius:var(--radius);color:var(--dim);font-size:14.5px}
+.flagbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid #f1b9b3;background:#fff;color:var(--danger);font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:inherit}
+.flagbtn:hover{background:#fdecea;border-color:var(--danger)}
+.osmodal{position:fixed;inset:0;z-index:60;background:rgba(17,17,17,.45);display:grid;place-items:center;padding:16px}
+.osbox{background:#fff;border-radius:var(--radius);padding:24px;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.osbox h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-size:24px;margin-bottom:6px}
+.osbox textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;outline:none;resize:vertical;font-size:16px}
+.rplist{display:flex;flex-direction:column;gap:4px;margin-top:14px}
+.rpopt{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600}
+.rpopt:has(input:checked){border-color:#111;background:#f6f6f6}
+.rpacts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.warnmsg{white-space:pre-wrap;background:#fff7e6;border:1px solid #f5d48a;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
+.linkbtn{background:none;border:0;padding:6px 4px;color:var(--dim);font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline}
+.linkbtn:hover{color:var(--danger)}
+.msgrep{align-self:flex-start;margin:-2px 0 4px 6px;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--danger);font-weight:700;cursor:pointer}
+.msg:not(.me){cursor:pointer}
 .foot{max-width:1100px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--dim);font-size:14.5px;border-top:1px solid var(--line)}
 .foot b{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-weight:600;color:#111;font-size:17px}
 .foot b span{color:var(--red)}
@@ -190,7 +239,11 @@ const OS = {
   async api(method, url, body) {
     const r = await fetch(url, { method, credentials: 'same-origin', headers: Object.assign({ 'X-OurStuff': '1' }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { if (j.code === 'LOGIN') location.href = '/login?return=' + encodeURIComponent(location.pathname); throw new Error(j.error || 'Request failed'); }
+    if (!r.ok) {
+      if (j.code === 'LOGIN') location.href = '/login?return=' + encodeURIComponent(location.pathname);
+      if (j.code === 'BANNED' || j.code === 'IP_BANNED') location.reload(); // shows the suspension page, with its appeal link
+      throw new Error(j.error || 'Request failed');
+    }
     return j;
   },
   av(u, cls) {
@@ -242,9 +295,53 @@ if (OS.me && OS.me.hasUsername && window.EventSource) {
   OS.on('presence', p => document.querySelectorAll('[data-presence="' + p.id + '"] .dot').forEach(d => d.hidden = !p.online));
 }
 OS.badges();
+
+// ── Reporting (flags go to admin.our-stuff.ca) ──
+OS.REASONS = [['spam', 'Spam or scam'], ['harassment', 'Harassment or bullying'], ['hate', 'Hate speech or symbols'], ['sexual', 'Nudity or sexual content'], ['violence', 'Violence or threats'], ['impersonation', 'Pretending to be someone else'], ['other', 'Something else']];
+OS.modal = function (html) {
+  const m = document.createElement('div'); m.className = 'osmodal'; m.innerHTML = '<div class="osbox" role="dialog" aria-modal="true">' + html + '</div>';
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  return { el: m, close };
+};
+// opts: { type: 'profile' | 'message', username, messageId, what }
+OS.report = function (opts) {
+  const d = OS.modal('<h2>Report ' + OS.esc(opts.what) + '</h2><p class="sub">Reports are private — the person won’t know who sent it. Our team reviews every report against our <a href="/rules" target="_blank">rules</a>.</p>' +
+    '<form id="rpf"><div class="rplist">' + OS.REASONS.map(r => '<label class="rpopt"><input type="radio" name="reason" value="' + r[0] + '"> ' + OS.esc(r[1]) + '</label>').join('') + '</div>' +
+    '<textarea name="note" rows="3" maxlength="1000" placeholder="Anything else we should know? (optional)"></textarea>' +
+    '<p class="hint bad" id="rperr"></p><div class="rpacts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Send report</button></div></form>');
+  d.el.querySelector('#rpf').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, reason = (f.querySelector('input[name=reason]:checked') || {}).value;
+    if (!reason) { d.el.querySelector('#rperr').textContent = 'Pick a reason.'; return; }
+    f.querySelector('.primary').disabled = true;
+    try { await OS.api('POST', '/api/reports', { type: opts.type, username: opts.username, messageId: opts.messageId, reason, note: f.note.value }); d.close(); OS.toast('Thanks — your report was sent to our team.'); }
+    catch (err) { d.el.querySelector('#rperr').textContent = err.message; f.querySelector('.primary').disabled = false; }
+  });
+};
+// Warnings from the team: shown until the person says they've read them
+if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/warnings').then(function show(list) {
+  if (!list.length) return;
+  const w = list[0], d = OS.modal('<h2>⚠️ A message from the our-stuff.ca team</h2><p class="warnmsg">' + OS.esc(w.message) + '</p>' +
+    '<p class="sub">Please keep our-stuff.ca friendly and safe — see our <a href="/rules" target="_blank">rules</a>. Repeated problems can lead to your account being suspended.</p><div class="rpacts"><a class="linkbtn" href="/appeal?w=' + w.id + '" target="_blank" rel="noopener" style="margin-right:auto">Think this is a mistake? Appeal</a><button class="btn primary" id="wack">I understand</button></div>');
+  d.el.addEventListener('click', e => { if (e.target === d.el) e.stopImmediatePropagation(); }, true); // must be acknowledged
+  d.el.querySelector('#wack').onclick = async () => { await OS.api('POST', '/api/warnings/' + w.id + '/ack').catch(() => {}); d.close(); show(list.slice(1)); };
+}).catch(() => {});
+// Appeal decisions: shown once, on the next visit after a moderator decides
+if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/appeals/updates').then(function show(list) {
+  if (!list.length) return;
+  const a = list[0], won = a.status === 'overturned';
+  const what = a.kind === 'warning' ? 'warning' : a.kind === 'ban' ? 'suspension' : 'network block';
+  const d = OS.modal('<h2>' + (won ? '✅ Your appeal was accepted' : 'Your appeal was reviewed') + '</h2>' +
+    '<p>' + (won ? 'Our moderators took another look and withdrew the ' + what + '. Thanks for explaining.' : 'Our moderators took another look, and the ' + what + ' stays in place.') + '</p>' +
+    (a.response ? '<p class="warnmsg" style="background:#f6f6f6;border-color:#e0e0e0;font-weight:600">' + OS.esc(a.response) + '</p>' : '') +
+    '<div class="rpacts"><a class="linkbtn" href="/rules" style="margin-right:auto">Our rules</a><button class="btn primary" id="apok">OK</button></div>');
+  d.el.querySelector('#apok').onclick = async () => { await OS.api('POST', '/api/appeals/' + a.id + '/seen').catch(() => {}); d.close(); show(list.slice(1)); };
+}).catch(() => {});
 `;
 
-const FOOTER = `<footer class="foot"><b>ourstuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span></footer>`;
+const FOOTER = `<footer class="foot"><b>ourstuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/rules">Rules</a></footer>`;
 
 function avatarHTML(u, cls) {
   const initial = esc(((u.name || u.username || '?').trim()[0] || '?').toUpperCase());
@@ -484,6 +581,14 @@ function messages({ viewer, with: withUser }) {
       (j.friends ? '<form class="compose" id="cf"><textarea id="tx" rows="1" maxlength="2000" placeholder="Message @' + OS.esc(other.username) + '" aria-label="Message"></textarea><button class="btn primary" id="sendb">Send</button></form>'
         : '<div class="compose" style="justify-content:center;color:var(--dim)">You can message @' + OS.esc(other.username) + ' once you\\'re friends.</div>');
     const box = document.getElementById('msgs'); box.scrollTop = box.scrollHeight; seenLine(shown);
+    // tap someone else's message to report it
+    box.addEventListener('click', e => {
+      const chip = e.target.closest('.msgrep');
+      if (chip) { OS.report({ type: 'message', messageId: chip.dataset.id, what: 'this message' }); return; }
+      const m = e.target.closest('.msg:not(.me)');
+      box.querySelectorAll('.msgrep').forEach(x => x.remove());
+      if (m && m.dataset.id) m.insertAdjacentHTML('afterend', '<button class="msgrep" data-id="' + m.dataset.id + '">⚑ Report message</button>');
+    });
     thread.querySelector('.back').addEventListener('click', e => { e.preventDefault(); open(null, true); });
     const older = document.getElementById('older'); if (older) older.onclick = loadOlder;
     const tx = document.getElementById('tx');
@@ -536,7 +641,8 @@ function profile({ viewer, user, mce }) {
   const body = `<main class="page">
     <div class="card phead">
       <span class="avwrap" data-presence="${esc(user.id)}">${avatarHTML(user, 'xl')}<span class="dot"${user.online ? '' : ' hidden'}></span></span>
-      <div class="who"><h1>${esc(user.name)}</h1><div class="sub">@${esc(user.username)}${user.relation === 'friends' ? ' · <span style="color:var(--ok);font-weight:600">Friends</span>' : ''}</div></div>
+      <div class="who"><h1>${esc(user.name)}</h1><div class="sub">@${esc(user.username)}${user.relation === 'friends' ? ' · <span style="color:var(--ok);font-weight:600">Friends</span>' : ''}</div>
+        <div class="pviews" title="People who visited this profile (each person counts once a day)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><b>${Number(user.views || 0).toLocaleString('en-CA')}</b> profile ${user.views === 1 ? 'view' : 'views'}</div></div>
       <div class="pacts" id="pacts"></div>
     </div>
     ${user.hasProfile
@@ -545,6 +651,10 @@ function profile({ viewer, user, mce }) {
       : `<div class="card cta" style="margin-top:18px">${self
         ? `<h2>Your profile page is empty</h2><p>Build it with Magic Cat Engine — drag-and-drop pages, apps and Flash2 movies. It shows up here for everyone who visits our-stuff.ca/${esc(user.username)}.</p><a class="btn primary" href="${esc(mce)}/develop/${esc(user.username)}" target="_blank" rel="noopener">Build my profile ↗</a>`
         : `<h2>${esc(user.name.split(' ')[0])} hasn't built a profile yet</h2><p>You can still add them as a friend and chat.</p>`}</div>`}
+    ${self ? '' : `<div class="pflag" id="report">
+      <span>See something on this profile that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
+      ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this profile</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent('/' + user.username + '#report')}">⚑ Sign in to report</a>`}
+    </div>`}
   </main>`;
   const script = `
   let rel = ${json(user.relation)}; const U = ${json({ username: user.username, customPicture: !!user.customPicture })}, MCE = ${json(mce)};
@@ -561,6 +671,9 @@ function profile({ viewer, user, mce }) {
       : '<button class="btn primary" data-act="request" data-u="' + u + '">Add friend</button>';
   }
   render();
+  // the report bar beneath the profile
+  const flag = document.getElementById('flagbtn');
+  if (flag) flag.addEventListener('click', () => OS.report({ type: 'profile', username: U.username, what: '@' + U.username + '’s profile' }));
   OS.wireFriendButtons(box, (u, r) => { rel = r; render(); });
   box.addEventListener('change', async e => {
     const f = e.target.closest('[data-photo]'); if (!f || !f.files[0]) return;
@@ -617,4 +730,118 @@ function notFound({ viewer, message }) {
   return layout({ title: 'Not found — ourstuff.ca', viewer, body: `<main class="page narrow"><div class="card cta" style="margin-top:40px"><h1>${esc(message ? 'Oops' : 'Nobody here')}</h1><p>${esc(message || "That page or username doesn't exist. Maybe search for them?")}</p><a class="btn primary" href="/search">Search people</a></div></main>` });
 }
 
-module.exports = { home, search, welcome, friends, messages, profile, inbox, notFound };
+// ── Community rules (our-stuff.ca/rules) ──────────────────────────────────────
+const RULES = [
+  ['The basics', [
+    'No breaking laws of the country you live in while using this application.',
+    'No bullying.',
+    'No racism.',
+    'No sexism.',
+    'No anti-semitism.',
+    'No homophobia.',
+    'No pornography.',
+  ]],
+  ['Safety & respect', [
+    'No threats of violence, and no encouraging others to commit violence.',
+    'No harassment, stalking, or repeatedly contacting someone who has asked you to stop.',
+    'No hate based on religion, ethnicity, nationality, disability, age, or gender identity.',
+    'No content that sexualizes minors in any way. Violations are reported to authorities.',
+    'No encouraging or glorifying self-harm or suicide.',
+  ]],
+  ['Privacy', [
+    'No posting other people’s private information (addresses, phone numbers, private photos) without their consent.',
+    'No sharing intimate images of anyone without their consent.',
+  ]],
+  ['Honesty & identity', [
+    'No impersonating another person, brand, or organization.',
+    'No fake accounts or using multiple accounts to dodge a ban.',
+    'No deliberately spreading false information meant to harm or mislead, such as fake emergencies or health hoaxes.',
+  ]],
+  ['Platform integrity', [
+    'No spam, scams, phishing, or pyramid schemes.',
+    'No posting malware or malicious links.',
+    'No bots or automated posting without permission.',
+    'No buying or selling followers, likes, or accounts.',
+    'No posting content you don’t own the rights to.',
+  ]],
+  ['Community conduct', [
+    'No graphic violence or gore without a content warning. Gore posted for shock value is not allowed at all.',
+    'No selling illegal goods, weapons, or drugs.',
+    'No brigading, which means organizing groups to pile on or mass-report a person.',
+    'Respect moderator decisions. If you disagree, use the appeal process instead of reposting removed content.',
+  ]],
+  ['A catch-all closer', [
+    'Treat others the way you’d want to be treated. Our moderators may remove content or accounts that go against the spirit of these rules, even when no specific rule covers it.',
+  ]],
+];
+
+function rules({ viewer }) {
+  let n = 0;
+  const sections = RULES.map(([title, items]) => `<section class="card rulesec">
+      <h2>${esc(title)}</h2>
+      <ol start="${n + 1}">${items.map(r => { n++; return `<li id="rule-${n}"><span class="rn">${n}</span><span>${esc(r).replace('the appeal process', '<a href="#appeals">the appeal process</a>')}</span></li>`; }).join('')}</ol>
+    </section>`).join('');
+  const body = `<main class="page narrow rules">
+    <div class="eyebrow"><svg viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> Community rules</div>
+    <h1>Rules</h1>
+    <p class="sub rulesintro">our-stuff.ca is a place to share what you make and connect with people. To keep it friendly and safe for everyone, these rules apply to your profile, your messages, and everything else you do here.</p>
+    ${sections}
+    <section class="card rulesec rulesend">
+      <h2>If someone breaks the rules</h2>
+      <p>Use <b>Report</b> on their profile, or tap a message they sent you and choose <b>⚑ Report message</b>. Reports are private, and our moderators review every one. Depending on what happened, moderators may remove content, send a warning, or suspend an account, for a while or permanently.</p>
+    </section>
+    <section class="card rulesec rulesend" id="appeals">
+      <h2>Appeals</h2>
+      <p>If you think a moderator got it wrong, you can appeal. Use the <b>Appeal</b> link on the warning message, or on the page you see if your account is suspended or your network is blocked. Tell us what happened, and a moderator will take another look and reply to you there. If your appeal is accepted, the warning or suspension is withdrawn straight away. You can appeal each decision up to three times.</p>
+    </section>
+  </main>`;
+  return layout({ title: 'Rules — our-stuff.ca', viewer, body });
+}
+
+// ── Appeal page (our-stuff.ca/appeal) ─────────────────────────────────────────
+function appeal({ viewer, state }) {
+  const fmt = d => new Date(d).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+  let inner;
+  if (state.error) {
+    inner = state.error === 'expired'
+      ? `<h1>This appeal link has expired</h1><p class="sub">Appeal links work for 14 days. Visit <a href="/">our-stuff.ca</a> again (or sign in) to get a new one from the suspension page.</p>`
+      : `<h1>Nothing to appeal</h1><p class="sub">We couldn’t find that decision. It may already have been withdrawn.</p>`;
+  } else {
+    const what = state.kind === 'warning' ? 'warning' : state.kind === 'ban' ? 'account suspension' : 'network block';
+    const until = state.context.until === 'permanent' ? 'permanently' : state.context.until ? 'until ' + fmt(state.context.until) : '';
+    const decision = state.kind === 'warning'
+      ? `<p>On ${esc(fmt(state.context.at))}, our moderators sent you this warning:</p><p class="warnmsg">${esc(state.context.text)}</p>`
+      : `<p>${state.kind === 'ban' ? 'Your account was suspended' : 'Access from your network was blocked'} ${esc(until)}${state.context.at ? ' on ' + esc(fmt(state.context.at)) : ''}.</p>${state.context.reason ? `<p class="warnmsg">Reason: ${esc(state.context.reason)}</p>` : ''}`;
+    const history = state.appeals.map(a => `<div class="aphist ${a.status}">
+        <div class="aphead"><b>Your appeal · ${esc(fmt(a.at))}</b><span class="pill ${a.status === 'open' ? '' : a.status === 'overturned' ? 'friend' : 'built'}">${a.status === 'open' ? 'Being reviewed' : a.status === 'overturned' ? 'Accepted' : 'Decision stands'}</span></div>
+        <p class="apmsg">${esc(a.message)}</p>
+        ${a.status !== 'open' ? `<div class="apreply"><b>Moderator’s reply${a.decidedAt ? ' · ' + esc(fmt(a.decidedAt)) : ''}</b><p>${esc(a.response || (a.status === 'overturned' ? 'We took another look and withdrew this decision.' : 'We took another look and the decision stands.'))}</p></div>` : ''}
+      </div>`).join('');
+    const form = state.canAppeal ? `<form id="apf" class="apform">
+        <h2>${state.appeals.length ? 'Appeal again' : 'Tell us what happened'}</h2>
+        <p class="sub">Explain why you think this ${esc(what)} is a mistake. Be specific — a moderator who wasn’t involved will read it. Please check <a href="/rules" target="_blank">our rules</a> first.</p>
+        ${state.kind === 'ip' ? `<label>Your email <span class="muted">(so we can reply)</span><input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+        <label>Your our-stuff.ca username, if you have one <span class="muted">(optional)</span><input name="username" maxlength="40" autocomplete="username"></label>` : ''}
+        <label>Your appeal<textarea name="message" rows="6" minlength="20" maxlength="2000" required placeholder="What happened, and why should we take another look?"></textarea></label>
+        <p class="hint bad" id="aperr"></p>
+        <button class="btn primary" id="apgo">Send appeal</button>
+      </form>`
+      : !state.active ? `<div class="apnote ok">✅ This ${esc(what)} has been withdrawn — there’s nothing more to do.</div>`
+      : state.appeals.some(a => a.status === 'open') ? `<div class="apnote">Our moderators are reviewing your appeal. Their reply will appear on this page${state.kind === 'warning' ? ', and you’ll see it next time you visit our-stuff.ca' : ''}.${state.token ? ' Bookmark this page to check back.' : ''}</div>`
+      : `<div class="apnote">You’ve used all ${state.appeals.length} appeals for this decision.</div>`;
+    inner = `<div class="eyebrow">Appeal</div><h1>Appeal your ${esc(what)}</h1>${decision}${history ? `<div class="aplist">${history}</div>` : ''}${form}`;
+  }
+  const body = `<main class="page narrow rules appeal"><div class="card rulesec">${inner}</div></main>`;
+  const script = `
+  const f = document.getElementById('apf');
+  if (f) f.addEventListener('submit', async e => {
+    e.preventDefault(); const err = document.getElementById('aperr'), b = document.getElementById('apgo'); err.textContent = ''; b.disabled = true;
+    try {
+      await OS.api('POST', '/api/appeals', { t: ${json(state.token || null)}, warningId: ${json(state.warningId || null)}, message: f.message.value, email: f.email ? f.email.value : '', username: f.username ? f.username.value : '' });
+      location.reload();
+    } catch (x) { err.textContent = x.message; b.disabled = false; }
+  });`;
+  return layout({ title: 'Appeal — our-stuff.ca', viewer, body, script });
+}
+
+module.exports = { home, search, welcome, friends, messages, profile, inbox, rules, appeal, notFound };

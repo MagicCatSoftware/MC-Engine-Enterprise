@@ -28,6 +28,10 @@ const crypto     = require('crypto');
 const { rateLimit } = require('../middleware/rateLimit');
 const { USERNAME_RE, usernameProblem } = require('../lib/usernames');
 const { saveAvatar, resetAvatar, isCustom } = require('../lib/avatar');
+const mod   = require('../lib/moderation');
+const { countView } = require('../lib/profileViews');
+const { Flag, Warning, Appeal, IpBan } = require('../models/Moderation');
+const admin = require('./admin');
 const views = require('./views');
 
 const PORT     = process.env.PORT || 3001;
@@ -38,6 +42,8 @@ const pairKey  = Friendship.pairKey;
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+// admin.our-stuff.ca is its own app (own session, own pages) — see admin.js
+app.use((req, res, next) => (req.hostname === admin.HOST ? admin.app(req, res, next) : next()));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false }));
 app.use(express.json({ limit: '64kb' }));
 app.use(session({
@@ -79,6 +85,9 @@ passport.serializeUser((user, done) => done(null, user._id.toString()));
 passport.deserializeUser(async (id, done) => { try { done(null, await User.findById(id)); } catch (e) { done(e); } });
 app.use(passport.initialize());
 app.use(passport.session());
+// banned networks / accounts are turned away (but can still appeal and read the rules);
+// also records the networks people use
+app.use(mod.guard('our-stuff', { exempt: ['/appeal', '/api/appeals', '/rules'] }));
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const safeReturn = r => (typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/');
@@ -217,12 +226,12 @@ app.get('/api/search', searchLimit, asyncH(async (req, res) => {
   let users;
   if (!q) {
     const built = await Project.find({ isProfile: true, data: { $ne: null } }, 'userId').sort('-updatedAt').limit(48).lean();
-    users = await User.find({ _id: { $in: built.map(p => p.userId) }, username: { $type: 'string' } }).lean();
+    users = await User.find({ _id: { $in: built.map(p => p.userId) }, username: { $type: 'string' }, ...mod.notBanned() }).lean();
     const order = new Map(built.map((p, i) => [String(p.userId), i]));
     users.sort((a, b) => order.get(String(a._id)) - order.get(String(b._id)));
   } else {
     const re = new RegExp(escRe(q), 'i');
-    users = await User.find({ username: { $type: 'string' }, $or: [{ username: re }, { name: re }] }).limit(40).lean();
+    users = await User.find({ username: { $type: 'string' }, $and: [{ $or: [{ username: re }, { name: re }] }, mod.notBanned()] }).limit(40).lean();
   }
   const out = await decorate(req.user, users);
   out.sort((a, b) => (b.hasProfile - a.hasProfile) || (q ? (a.username.startsWith(q.toLowerCase()) ? -1 : 0) - (b.username.startsWith(q.toLowerCase()) ? -1 : 0) : 0));
@@ -364,6 +373,130 @@ app.post('/internal/contact', (req, res) => {
   res.json({ ok: true });
 });
 
+// ── Reports and warnings (handled by staff at admin.our-stuff.ca) ─────────────
+const REPORT_REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'impersonation', 'other'];
+const reportLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'rp:' + req.user._id, message: 'You’ve sent a lot of reports — please try again later.' });
+app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
+  const type = req.body.type, reason = String(req.body.reason || ''), note = String(req.body.note || '').trim().slice(0, 1000);
+  if (!REPORT_REASONS.includes(reason)) return res.status(400).json({ error: 'Pick a reason' });
+  let target = null, snapshot = '', messageId = null;
+  if (type === 'profile') {
+    target = await byUsername(req.body.username);
+    if (target) snapshot = `${target.name || ''} (@${target.username}) — profile`;
+  } else if (type === 'message') {
+    const m = validId(req.body.messageId) ? await Message.findById(req.body.messageId).lean() : null;
+    if (m && String(m.to) === String(req.user._id)) { // only the person it was sent to can report a message
+      target = await User.findById(m.from); messageId = m._id; snapshot = m.body.slice(0, 2000);
+    }
+  } else return res.status(400).json({ error: 'Unknown report type' });
+  if (!target) return res.status(404).json({ error: 'That couldn’t be found' });
+  if (String(target._id) === String(req.user._id)) return res.status(400).json({ error: 'You can’t report yourself' });
+  // one open report per person per thing — reporting again just updates it
+  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, status: 'open' },
+    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId } }, { upsert: true });
+  res.json({ ok: true });
+}));
+app.get('/api/warnings', requireUser, asyncH(async (req, res) => {
+  const rows = await Warning.find({ userId: req.user._id, acknowledgedAt: null }).sort('createdAt').lean();
+  res.json(rows.map(w => ({ id: String(w._id), message: w.message, at: w.createdAt })));
+}));
+app.post('/api/warnings/:id/ack', requireUser, asyncH(async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ error: 'Not found' });
+  await Warning.updateOne({ _id: req.params.id, userId: req.user._id }, { acknowledgedAt: new Date() });
+  res.json({ ok: true });
+}));
+
+// ── Appeals: ask staff to reconsider a ban, a warning or a network block ───────
+// Bans and blocks are appealed with the signed link from the block page (no sign-in needed);
+// warnings by the signed-in person. One open appeal at a time, at most 3 per decision.
+const MAX_APPEALS = 3;
+const appealLimit = rateLimit({ windowMs: 60 * 60_000, max: 6, keyFn: req => 'ap:' + req.ip, message: 'Too many appeals from your network — please try again later.' });
+// What is being appealed -> { kind, user, warning, ipKey, context, active } or { error }
+async function appealSubject(req, src) {
+  if (src.w) {
+    if (!req.user) return { error: 'login' };
+    const w = validId(src.w) ? await Warning.findOne({ _id: src.w, userId: req.user._id }).lean() : null;
+    if (!w) return { error: 'missing' };
+    return { kind: 'warning', user: req.user, warning: w, active: !w.rescindedAt, context: { text: w.message, by: w.by, at: w.createdAt } };
+  }
+  const p = mod.readAppealToken(src.t);
+  if (!p) return { error: 'expired' };
+  if (p.u) {
+    const u = validId(p.u) ? await User.findById(p.u) : null;
+    if (!u) return { error: 'missing' };
+    return { kind: 'ban', user: u, active: mod.isBanned(u), since: u.bannedAt, context: { reason: u.banReason, until: u.bannedUntil, by: u.bannedBy, at: u.bannedAt } };
+  }
+  if (p.ip) {
+    const b = await IpBan.findOne({ key: p.ip }).lean();
+    return { kind: 'ip', ipKey: p.ip, active: !!(b && (!b.until || +b.until > Date.now())), since: b && b.createdAt, context: b ? { reason: b.reason, until: b.until, by: b.by, at: b.createdAt } : {} };
+  }
+  return { error: 'expired' };
+}
+function appealsAbout(s) {
+  const q = s.kind === 'warning' ? { kind: 'warning', warningId: s.warning._id } : s.kind === 'ban' ? { kind: 'ban', userId: s.user._id } : { kind: 'ip', ipKey: s.ipKey };
+  if (s.since && s.kind !== 'warning') q.createdAt = { $gte: s.since };
+  return Appeal.find(q).sort('createdAt').lean();
+}
+const appealOut = a => ({ id: String(a._id), status: a.status, message: a.message, response: a.response || '', at: a.createdAt, decidedAt: a.decidedAt || null });
+
+app.get('/appeal', asyncH(async (req, res) => {
+  const src = { t: req.query.t, w: req.query.w };
+  const s = await appealSubject(req, src);
+  if (s.error === 'login') return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
+  let state;
+  if (s.error) state = { error: s.error };
+  else {
+    const list = await appealsAbout(s);
+    state = {
+      kind: s.kind, active: s.active, token: src.t || null, warningId: src.w || null,
+      context: { reason: s.context.reason || '', text: s.context.text || '', at: s.context.at || null, until: s.context.until ? (+s.context.until >= +mod.FOREVER ? 'permanent' : s.context.until) : null },
+      appeals: list.map(appealOut),
+      canAppeal: s.active && !list.some(a => a.status === 'open') && list.length < MAX_APPEALS,
+      limitReached: list.length >= MAX_APPEALS,
+    };
+  }
+  send(res, views.appeal({ viewer: req.user && !mod.isBanned(req.user) ? viewerOf(req) : null, state }));
+}));
+
+app.post('/api/appeals', appealLimit, asyncH(async (req, res) => {
+  const src = { t: req.body.t, w: req.body.warningId };
+  const s = await appealSubject(req, src);
+  if (s.error) return res.status(s.error === 'login' ? 401 : 400).json({ error: s.error === 'expired' ? 'This appeal link has expired — open the site again to get a new one.' : 'That couldn’t be found.' });
+  if (!s.active) return res.status(400).json({ error: 'This decision has already been lifted.' });
+  const list = await appealsAbout(s);
+  if (list.some(a => a.status === 'open')) return res.status(400).json({ error: 'You already have an appeal waiting — our moderators will get to it.' });
+  if (list.length >= MAX_APPEALS) return res.status(400).json({ error: 'You’ve reached the limit of ' + MAX_APPEALS + ' appeals for this decision.' });
+  const message = String(req.body.message || '').trim().slice(0, 2000);
+  if (message.length < 20) return res.status(400).json({ error: 'Please explain a little more (at least 20 characters).' });
+  const email = String(req.body.email || '').trim().slice(0, 200);
+  if (s.kind === 'ip' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please give an email address so we can reach you.' });
+  const a = await Appeal.create({
+    kind: s.kind, userId: s.user && s.user._id, warningId: s.warning && s.warning._id, ipKey: s.ipKey,
+    email: email || (s.user && s.user.email) || '', username: String(req.body.username || '').trim().slice(0, 40),
+    message, context: s.context, fromIp: mod.networkKey(req.ip) || '',
+  });
+  res.json({ ok: true, appeal: appealOut(a) });
+}));
+
+// Decided appeals the person hasn't seen yet (shown once on their next visit)
+app.get('/api/appeals/updates', requireUser, asyncH(async (req, res) => {
+  // (a declined suspension appeal was already shown on the suspension page itself)
+  const rows = await Appeal.find({ userId: req.user._id, status: { $ne: 'open' }, seenAt: null, $or: [{ kind: 'warning' }, { status: 'overturned' }] }).sort('decidedAt').lean();
+  res.json(rows.map(a => ({ ...appealOut(a), kind: a.kind, context: { reason: a.context && a.context.reason, text: a.context && a.context.text } })));
+}));
+app.post('/api/appeals/:id/seen', requireUser, asyncH(async (req, res) => {
+  if (validId(req.params.id)) await Appeal.updateOne({ _id: req.params.id, userId: req.user._id }, { seenAt: new Date() });
+  res.json({ ok: true });
+}));
+
+// Staff sign in to admin.our-stuff.ca through here: Google sign-in on this site, then a
+// one-time token carries them over (no separate OAuth client for the admin host)
+app.get('/admin-login', (req, res) => {
+  if (!req.user) return res.redirect('/login?return=/admin-login');
+  if (!mod.isStaff(req.user)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This account doesn’t have access to the admin site.' }), 403);
+  res.redirect(admin.ADMIN_URL + '/auth/handoff?t=' + admin.issueToken(req.user._id));
+});
+
 app.get('/api/stream', requireUser, (req, res) => {
   const id = String(req.user._id);
   const set = streams.get(id) || new Set();
@@ -395,6 +528,7 @@ app.get('/welcome', (req, res) => {
   if (req.user.username) return res.redirect('/');
   send(res, views.welcome({ viewer: viewerOf(req), suggestion: String(req.user.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) }));
 });
+app.get('/rules', (req, res) => send(res, views.rules({ viewer: viewerOf(req) })));
 app.get('/friends', pageLogin, (req, res) => send(res, views.friends({ viewer: viewerOf(req), mce: MCE_URL })));
 app.get('/inbox', pageLogin, (req, res) => send(res, views.inbox({ viewer: viewerOf(req), mce: MCE_URL })));
 app.get('/messages', pageLogin, (req, res) => send(res, views.messages({ viewer: viewerOf(req), with: null })));
@@ -403,7 +537,10 @@ app.get('/messages/:username', pageLogin, (req, res) => send(res, views.messages
 app.get('/:username', asyncH(async (req, res, next) => {
   const u = await byUsername(req.params.username);
   if (!u) return next();
+  if (mod.isBanned(u) && !mod.isStaff(req.user)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This account is suspended.' }), 404);
+  const counted = await countView(req, u).catch(() => false);
   const [d] = await decorate(req.user, [u]);
+  d.views = (u.profileViews || 0) + (counted ? 1 : 0);
   if (d.relation === 'self') d.customPicture = isCustom(u);
   send(res, views.profile({ viewer: viewerOf(req), user: d, mce: MCE_URL }));
 }));
