@@ -1,0 +1,424 @@
+// our-stuff.ca — the social side of Magic Cat Engine.
+//
+// Profiles are built in MCEngine (magiccatengine.com/develop/<you>) and shown here at
+// our-stuff.ca/<you>. This app adds people search, friends and real-time chat on top.
+// It shares MCEngine's MongoDB and User accounts (one account, one username, both sites);
+// friendships and messages live in their own collections.
+//
+// Real-time updates use Server-Sent Events (/api/stream): one long-lived response per
+// open tab, fanned out from an in-memory map — fine for the single PM2 instance this runs as.
+
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });        // OURSTUFF_* (OAuth client, session secret)
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });  // MONGODB_URI shared with MCEngine
+
+const express  = require('express');
+const session  = require('express-session');
+const { MongoStore } = require('connect-mongo');
+const passport = require('passport');
+const { Strategy: GoogleStrategy } = require('passport-google-oauth20');
+
+const { connect: connectMongo, mongoose } = require('../db/mongoose');
+const User       = require('../models/User');
+const Project    = require('../models/Project');
+const Friendship = require('../models/Friendship');
+const Message    = require('../models/Message');
+const DbRecord   = require('../models/DbRecord'); // contact-form messages from MCEngine profiles
+const crypto     = require('crypto');
+const { rateLimit } = require('../middleware/rateLimit');
+const { USERNAME_RE, usernameProblem } = require('../lib/usernames');
+const { saveAvatar, resetAvatar, isCustom } = require('../lib/avatar');
+const views = require('./views');
+
+const PORT     = process.env.PORT || 3001;
+const BASE_URL = process.env.OURSTUFF_BASE_URL || `http://localhost:${PORT}`;
+const MCE_URL  = process.env.MCENGINE_URL || 'https://magiccatengine.com';
+const pairKey  = Friendship.pairKey;
+
+const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false }));
+app.use(express.json({ limit: '64kb' }));
+app.use(session({
+  name: 'os.sid',
+  secret: process.env.OURSTUFF_SESSION_SECRET || 'dev-only-our-stuff-secret',
+  resave: false,
+  saveUninitialized: false,
+  store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI, collectionName: 'ourstuff_sessions' }),
+  cookie: { maxAge: 30 * 24 * 60 * 60 * 1000, sameSite: 'lax', httpOnly: true, secure: process.env.NODE_ENV === 'production' },
+}));
+
+// ── Google sign-in, against the shared MCEngine user accounts ─────────────────
+// Google's account id is the same across OAuth clients, so someone who signed up on
+// magiccatengine.com lands in the same account here. New people get the same records
+// MCEngine creates on first sign-in (a User plus an empty profile project).
+passport.use(new GoogleStrategy(
+  {
+    clientID:     process.env.OURSTUFF_GOOGLE_CLIENT_ID,
+    clientSecret: process.env.OURSTUFF_GOOGLE_CLIENT_SECRET,
+    callbackURL:  BASE_URL + '/auth/google/callback',
+  },
+  async (accessToken, refreshToken, profile, done) => {
+    try {
+      const email = profile.emails && profile.emails[0] && profile.emails[0].value;
+      let user = await User.findOne({ googleId: profile.id });
+      if (!user && email && profile._json && profile._json.email_verified) {
+        user = await User.findOne({ email: { $in: [email, email.toLowerCase()] } });
+      }
+      if (!user) {
+        if (!email) return done(null, false);
+        user = await User.create({ googleId: profile.id, email, name: profile.displayName, picture: profile.photos && profile.photos[0] && profile.photos[0].value });
+        await Project.create({ userId: user._id, name: 'My Profile', data: null, isProfile: true });
+      }
+      done(null, user);
+    } catch (e) { done(e); }
+  }
+));
+passport.serializeUser((user, done) => done(null, user._id.toString()));
+passport.deserializeUser(async (id, done) => { try { done(null, await User.findById(id)); } catch (e) { done(e); } });
+app.use(passport.initialize());
+app.use(passport.session());
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const safeReturn = r => (typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/');
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const asyncH = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+function publicUser(u) {
+  return { id: String(u._id), username: u.username, name: u.name || u.username, picture: u.picture || '' };
+}
+// Users whose MCEngine profile has been built (the same rule magiccatengine.com/<name> uses)
+async function profileSet(ids) {
+  const rows = await Project.find({ userId: { $in: ids }, isProfile: true, data: { $ne: null } }, 'userId').lean();
+  return new Set(rows.map(r => String(r.userId)));
+}
+// How `viewer` relates to each of `ids`: self | friends | requested | incoming | none
+async function relations(viewer, ids) {
+  const out = {}; if (!viewer) return out;
+  const me = String(viewer._id);
+  const rows = await Friendship.find({ pair: { $in: ids.map(id => pairKey(me, id)) } }).lean();
+  rows.forEach(f => {
+    const other = String(f.requester) === me ? String(f.recipient) : String(f.requester);
+    out[other] = f.status === 'accepted' ? 'friends' : String(f.requester) === me ? 'requested' : 'incoming';
+  });
+  ids.forEach(id => { if (String(id) === me) out[String(id)] = 'self'; });
+  return out;
+}
+async function decorate(viewer, users) {
+  const ids = users.map(u => u._id), [prof, rel] = await Promise.all([profileSet(ids), relations(viewer, ids)]);
+  return users.map(u => ({ ...publicUser(u), hasProfile: prof.has(String(u._id)), relation: rel[String(u._id)] || 'none', online: streams.has(String(u._id)) }));
+}
+async function counts(user) {
+  const [unread, requests, inbox] = await Promise.all([
+    Message.countDocuments({ to: user._id, readAt: null }),
+    Friendship.countDocuments({ recipient: user._id, status: 'pending' }),
+    DbRecord.countDocuments({ userId: user._id, collection: 'contactMessages', 'data.readAt': { $exists: false } }),
+  ]);
+  return { unread, requests, inbox };
+}
+async function areFriends(a, b) {
+  return !!(await Friendship.exists({ pair: pairKey(a, b), status: 'accepted' }));
+}
+async function byUsername(name) {
+  const slug = String(name || '').toLowerCase();
+  return USERNAME_RE.test(slug) ? User.findOne({ username: slug }) : null;
+}
+
+// ── Live updates (Server-Sent Events) ────────────────────────────────────────
+const streams = new Map(); // userId -> Set<res>
+function push(userId, event, data) {
+  const set = streams.get(String(userId)); if (!set) return;
+  const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  set.forEach(res => res.write(msg));
+}
+function presence(userId, online) {
+  // tell this user's accepted friends they came online / went offline
+  Friendship.find({ status: 'accepted', $or: [{ requester: userId }, { recipient: userId }] }, 'requester recipient').lean()
+    .then(rows => rows.forEach(f => push(String(f.requester) === String(userId) ? f.recipient : f.requester, 'presence', { id: String(userId), online })))
+    .catch(() => {});
+}
+
+// ── Guards ────────────────────────────────────────────────────────────────────
+function requireUser(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: 'Sign in first', code: 'LOGIN' });
+  if (!req.user.username) return res.status(403).json({ error: 'Pick a username first', code: 'USERNAME' });
+  next();
+}
+// Mutating API calls must carry a custom header. Browsers can't add one cross-site
+// without a CORS preflight (which this app never allows), so this blocks CSRF.
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store'); // counts, friends and messages are always live
+  if (req.method !== 'GET' && req.get('X-OurStuff') !== '1') return res.status(403).json({ error: 'Bad request origin' });
+  next();
+});
+function pageLogin(req, res, next) {
+  if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
+  if (!req.user.username) return res.redirect('/welcome');
+  next();
+}
+const msgLimit    = rateLimit({ windowMs: 60_000, max: 40, keyFn: req => 'm:' + req.user._id, message: 'You are sending messages too fast — slow down a little.' });
+const friendLimit = rateLimit({ windowMs: 60 * 60_000, max: 60, keyFn: req => 'f:' + req.user._id, message: 'Too many friend requests — try again later.' });
+const searchLimit = rateLimit({ windowMs: 60_000, max: 90 });
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+app.get('/login', (req, res) => {
+  if (req.user) return res.redirect(safeReturn(req.query.return));
+  req.session.returnTo = safeReturn(req.query.return);
+  res.redirect('/auth/google');
+});
+app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'], prompt: 'select_account' }));
+app.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: '/?signin=failed', keepSessionInfo: true }), (req, res) => {
+  const to = safeReturn(req.session.returnTo); delete req.session.returnTo;
+  res.redirect(req.user.username ? to : '/welcome');
+});
+app.post('/api/logout', (req, res, next) => { req.logout(err => (err ? next(err) : res.json({ ok: true }))); });
+
+// ── Account ───────────────────────────────────────────────────────────────────
+app.get('/api/me', asyncH(async (req, res) => {
+  if (!req.user) return res.json({ user: null });
+  res.json({ user: { ...publicUser(req.user), hasUsername: !!req.user.username, customPicture: isCustom(req.user) }, ...(req.user.username ? await counts(req.user) : { unread: 0, requests: 0 }) });
+}));
+app.get('/api/username/check/:name', asyncH(async (req, res) => {
+  const slug = String(req.params.name).toLowerCase().trim(), problem = await usernameProblem(slug);
+  if (problem) return res.json({ ok: false, problem });
+  res.json(await User.exists({ username: slug }) ? { ok: false, problem: 'That username is taken' } : { ok: true });
+}));
+// Free — same as claiming one on magiccatengine.com
+app.post('/api/username', asyncH(async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'Sign in first' });
+  if (req.user.username) return res.status(400).json({ error: 'You already have the username ' + req.user.username });
+  const slug = String(req.body.username || '').toLowerCase().trim(), problem = await usernameProblem(slug);
+  if (problem) return res.status(400).json({ error: problem });
+  try {
+    await User.updateOne({ _id: req.user._id, username: null }, { username: slug }); // null also matches "not set"
+    res.json({ username: slug });
+  } catch (e) {
+    if (e.code === 11000) return res.status(409).json({ error: 'That username is taken' });
+    throw e;
+  }
+}));
+
+// ── Profile picture (shared with magiccatengine.com) ──────────────────────────
+const avatarLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'av:' + req.user._id, message: 'Too many photo changes — try again later.' });
+const avatarError = (res, e) => { if (e && e.status) return res.status(e.status).json({ error: e.message }); throw e; };
+app.post('/api/avatar', (req, res, next) => (req.user ? next() : res.status(401).json({ error: 'Sign in first', code: 'LOGIN' })), avatarLimit,
+  express.raw({ type: () => true, limit: '3mb' }), asyncH(async (req, res) => {
+    try { res.json(await saveAvatar(req.user, req.body)); } catch (e) { avatarError(res, e); }
+  }));
+app.delete('/api/avatar', (req, res, next) => (req.user ? next() : res.status(401).json({ error: 'Sign in first', code: 'LOGIN' })), asyncH(async (req, res) => {
+  try { res.json(await resetAvatar(req.user)); } catch (e) { avatarError(res, e); }
+}));
+
+// ── Search ────────────────────────────────────────────────────────────────────
+// Everyone with a username is searchable; people with a built MCEngine profile first.
+app.get('/api/search', searchLimit, asyncH(async (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 60);
+  let users;
+  if (!q) {
+    const built = await Project.find({ isProfile: true, data: { $ne: null } }, 'userId').sort('-updatedAt').limit(48).lean();
+    users = await User.find({ _id: { $in: built.map(p => p.userId) }, username: { $type: 'string' } }).lean();
+    const order = new Map(built.map((p, i) => [String(p.userId), i]));
+    users.sort((a, b) => order.get(String(a._id)) - order.get(String(b._id)));
+  } else {
+    const re = new RegExp(escRe(q), 'i');
+    users = await User.find({ username: { $type: 'string' }, $or: [{ username: re }, { name: re }] }).limit(40).lean();
+  }
+  const out = await decorate(req.user, users);
+  out.sort((a, b) => (b.hasProfile - a.hasProfile) || (q ? (a.username.startsWith(q.toLowerCase()) ? -1 : 0) - (b.username.startsWith(q.toLowerCase()) ? -1 : 0) : 0));
+  res.json({ q, results: out });
+}));
+
+// ── Friends ───────────────────────────────────────────────────────────────────
+app.get('/api/friends', requireUser, asyncH(async (req, res) => {
+  const me = req.user._id;
+  const rows = await Friendship.find({ $or: [{ requester: me }, { recipient: me }] }).sort('-updatedAt').lean();
+  const otherId = f => (String(f.requester) === String(me) ? f.recipient : f.requester);
+  const users = await User.find({ _id: { $in: rows.map(otherId) } }).lean();
+  const byId = new Map(users.map(u => [String(u._id), u])), prof = await profileSet(users.map(u => u._id));
+  const unread = await Message.aggregate([{ $match: { to: me, readAt: null } }, { $group: { _id: '$from', n: { $sum: 1 } } }]);
+  const unreadBy = new Map(unread.map(r => [String(r._id), r.n]));
+  const out = { friends: [], incoming: [], outgoing: [] };
+  rows.forEach(f => {
+    const u = byId.get(String(otherId(f))); if (!u || !u.username) return;
+    const item = { ...publicUser(u), hasProfile: prof.has(String(u._id)), online: streams.has(String(u._id)), unread: unreadBy.get(String(u._id)) || 0, since: f.acceptedAt || f.createdAt };
+    if (f.status === 'accepted') out.friends.push(item);
+    else (String(f.requester) === String(me) ? out.outgoing : out.incoming).push(item);
+  });
+  out.friends.sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
+  res.json(out);
+}));
+
+app.post('/api/friends/request', requireUser, friendLimit, asyncH(async (req, res) => {
+  const other = await byUsername(req.body.username);
+  if (!other) return res.status(404).json({ error: 'No one has that username' });
+  if (String(other._id) === String(req.user._id)) return res.status(400).json({ error: "That's you" });
+  const pair = pairKey(req.user._id, other._id), f = await Friendship.findOne({ pair });
+  if (f && f.status === 'accepted') return res.json({ relation: 'friends' });
+  if (f && String(f.recipient) === String(req.user._id)) {             // they already asked you: accept
+    f.status = 'accepted'; f.acceptedAt = new Date(); await f.save();
+    push(other._id, 'friends', { type: 'accepted', user: publicUser(req.user) });
+    return res.json({ relation: 'friends' });
+  }
+  if (!f) {
+    try { await Friendship.create({ pair, requester: req.user._id, recipient: other._id }); }
+    catch (e) { if (e.code !== 11000) throw e; }
+    push(other._id, 'friends', { type: 'request', user: publicUser(req.user) });
+  }
+  res.json({ relation: 'requested' });
+}));
+
+app.post('/api/friends/accept', requireUser, asyncH(async (req, res) => {
+  const other = await byUsername(req.body.username); if (!other) return res.status(404).json({ error: 'No such user' });
+  const f = await Friendship.findOneAndUpdate({ pair: pairKey(req.user._id, other._id), recipient: req.user._id, status: 'pending' },
+    { status: 'accepted', acceptedAt: new Date() }, { new: true });
+  if (!f) return res.status(404).json({ error: 'No friend request from them' });
+  push(other._id, 'friends', { type: 'accepted', user: publicUser(req.user) });
+  res.json({ relation: 'friends' });
+}));
+
+// Decline an incoming request, cancel an outgoing one, or unfriend — all remove the pair
+app.post('/api/friends/remove', requireUser, asyncH(async (req, res) => {
+  const other = await byUsername(req.body.username); if (!other) return res.status(404).json({ error: 'No such user' });
+  const f = await Friendship.findOneAndDelete({ pair: pairKey(req.user._id, other._id) });
+  if (f) push(other._id, 'friends', { type: 'removed', user: publicUser(req.user) });
+  res.json({ relation: 'none' });
+}));
+
+// ── Messages ──────────────────────────────────────────────────────────────────
+const msgOut = m => ({ id: String(m._id), from: String(m.from), to: String(m.to), body: m.body, at: m.createdAt, readAt: m.readAt || null });
+
+app.get('/api/conversations', requireUser, asyncH(async (req, res) => {
+  const me = req.user._id;
+  const rows = await Message.aggregate([
+    { $match: { $or: [{ from: me }, { to: me }] } },
+    { $sort: { createdAt: -1 } },
+    { $group: { _id: '$pair', last: { $first: '$$ROOT' }, unread: { $sum: { $cond: [{ $and: [{ $eq: ['$to', me] }, { $eq: ['$readAt', null] }] }, 1, 0] } } } },
+    { $sort: { 'last.createdAt': -1 } }, { $limit: 100 },
+  ]);
+  const ids = rows.map(r => (String(r.last.from) === String(me) ? r.last.to : r.last.from));
+  const users = new Map((await User.find({ _id: { $in: ids } }).lean()).map(u => [String(u._id), u]));
+  res.json(rows.map((r, i) => {
+    const u = users.get(String(ids[i])); if (!u || !u.username) return null;
+    return { user: { ...publicUser(u), online: streams.has(String(u._id)) }, last: msgOut(r.last), unread: r.unread };
+  }).filter(Boolean));
+}));
+
+app.get('/api/messages/:username', requireUser, asyncH(async (req, res) => {
+  const other = await byUsername(req.params.username); if (!other) return res.status(404).json({ error: 'No such user' });
+  const q = { pair: pairKey(req.user._id, other._id) };
+  if (req.query.before) { const d = new Date(req.query.before); if (!isNaN(d)) q.createdAt = { $lt: d }; }
+  const rows = await Message.find(q).sort('-createdAt').limit(50).lean();
+  res.json({ user: { ...publicUser(other), online: streams.has(String(other._id)) }, friends: await areFriends(req.user._id, other._id), messages: rows.reverse().map(msgOut), more: rows.length === 50 });
+}));
+
+app.post('/api/messages/:username', requireUser, msgLimit, asyncH(async (req, res) => {
+  const other = await byUsername(req.params.username); if (!other) return res.status(404).json({ error: 'No such user' });
+  if (!(await areFriends(req.user._id, other._id))) return res.status(403).json({ error: 'You can only message friends' });
+  const body = String(req.body.body || '').replace(/\r\n/g, '\n').trim();
+  if (!body) return res.status(400).json({ error: 'Message is empty' });
+  if (body.length > 2000) return res.status(400).json({ error: 'Messages can be up to 2000 characters' });
+  const m = await Message.create({ pair: pairKey(req.user._id, other._id), from: req.user._id, to: other._id, body });
+  const out = msgOut(m);
+  push(other._id, 'message', { ...out, user: publicUser(req.user) });
+  push(req.user._id, 'message', { ...out, user: publicUser(other) }); // your other tabs
+  res.json(out);
+}));
+
+app.post('/api/messages/:username/read', requireUser, asyncH(async (req, res) => {
+  const other = await byUsername(req.params.username); if (!other) return res.status(404).json({ error: 'No such user' });
+  const at = new Date();
+  const r = await Message.updateMany({ from: other._id, to: req.user._id, readAt: null }, { readAt: at });
+  if (r.modifiedCount) { push(other._id, 'read', { by: String(req.user._id), at }); push(req.user._id, 'read', { by: String(req.user._id), with: String(other._id), at }); }
+  res.json({ read: r.modifiedCount });
+}));
+
+// ── Inbox: messages sent through the contact form on your MCEngine profile ─────
+const inboxOut = r => ({ id: String(r._id), name: r.data.name || '', email: r.data.email || '', message: r.data.message || '', at: r.createdAt, read: !!r.data.readAt });
+const inboxQ = (req, extra) => Object.assign({ userId: req.user._id, collection: 'contactMessages' }, extra || {});
+const validId = id => mongoose.Types.ObjectId.isValid(String(id));
+app.get('/api/inbox', requireUser, asyncH(async (req, res) => {
+  const rows = await DbRecord.find(inboxQ(req)).sort('-createdAt').limit(200).lean();
+  res.json(rows.map(inboxOut));
+}));
+app.post('/api/inbox/read-all', requireUser, asyncH(async (req, res) => {
+  const r = await DbRecord.updateMany(inboxQ(req, { 'data.readAt': { $exists: false } }), { $set: { 'data.readAt': new Date() } });
+  res.json({ read: r.modifiedCount });
+}));
+app.post('/api/inbox/:id/read', requireUser, asyncH(async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ error: 'Not found' });
+  await DbRecord.updateOne(inboxQ(req, { _id: req.params.id, 'data.readAt': { $exists: false } }), { $set: { 'data.readAt': new Date() } });
+  res.json({ ok: true });
+}));
+app.delete('/api/inbox/:id', requireUser, asyncH(async (req, res) => {
+  if (!validId(req.params.id)) return res.status(404).json({ error: 'Not found' });
+  const r = await DbRecord.deleteOne(inboxQ(req, { _id: req.params.id }));
+  if (!r.deletedCount) return res.status(404).json({ error: 'Not found' });
+  res.json({ ok: true });
+}));
+// MCEngine's contact route calls this (localhost, shared key) so the owner sees it live
+app.post('/internal/contact', (req, res) => {
+  const key = process.env.INTERNAL_NOTIFY_KEY || '', got = String(req.get('X-Internal-Key') || '');
+  if (!key || got.length !== key.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(key))) return res.status(403).end();
+  push(String(req.body.userId || ''), 'contact', { name: String(req.body.name || '').slice(0, 100), preview: String(req.body.preview || '').slice(0, 140) });
+  res.json({ ok: true });
+});
+
+app.get('/api/stream', requireUser, (req, res) => {
+  const id = String(req.user._id);
+  const set = streams.get(id) || new Set();
+  if (set.size >= 12) return res.status(429).end(); // runaway tabs
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  res.flushHeaders();
+  res.write('retry: 3000\n\n');
+  const wasOnline = set.size > 0;
+  set.add(res); streams.set(id, set);
+  if (!wasOnline) presence(req.user._id, true);
+  const ping = setInterval(() => res.write(': ping\n\n'), 25000);
+  req.on('close', () => {
+    clearInterval(ping); set.delete(res);
+    if (!set.size) { streams.delete(id); presence(req.user._id, false); }
+  });
+});
+
+// ── Pages ─────────────────────────────────────────────────────────────────────
+const viewerOf = req => (req.user ? { ...publicUser(req.user), hasUsername: !!req.user.username } : null);
+const send = (res, html, status = 200) => { res.status(status).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-store').send(html); };
+
+app.get('/', (req, res) => {
+  if (req.user && !req.user.username) return res.redirect('/welcome');
+  send(res, views.home({ viewer: viewerOf(req), mce: MCE_URL, signinFailed: req.query.signin === 'failed' }));
+});
+app.get('/search', (req, res) => send(res, views.search({ viewer: viewerOf(req), q: String(req.query.q || '').slice(0, 60), mce: MCE_URL })));
+app.get('/welcome', (req, res) => {
+  if (!req.user) return res.redirect('/login?return=/welcome');
+  if (req.user.username) return res.redirect('/');
+  send(res, views.welcome({ viewer: viewerOf(req), suggestion: String(req.user.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) }));
+});
+app.get('/friends', pageLogin, (req, res) => send(res, views.friends({ viewer: viewerOf(req), mce: MCE_URL })));
+app.get('/inbox', pageLogin, (req, res) => send(res, views.inbox({ viewer: viewerOf(req), mce: MCE_URL })));
+app.get('/messages', pageLogin, (req, res) => send(res, views.messages({ viewer: viewerOf(req), with: null })));
+app.get('/messages/:username', pageLogin, (req, res) => send(res, views.messages({ viewer: viewerOf(req), with: String(req.params.username).toLowerCase() })));
+
+app.get('/:username', asyncH(async (req, res, next) => {
+  const u = await byUsername(req.params.username);
+  if (!u) return next();
+  const [d] = await decorate(req.user, [u]);
+  if (d.relation === 'self') d.customPicture = isCustom(u);
+  send(res, views.profile({ viewer: viewerOf(req), user: d, mce: MCE_URL }));
+}));
+
+app.use((req, res) => send(res, views.notFound({ viewer: viewerOf(req) }), 404));
+app.use((err, req, res, next) => {
+  console.error('[ourstuff]', err);
+  if (req.path.startsWith('/api/')) return res.status(500).json({ error: 'Something went wrong' });
+  send(res, views.notFound({ viewer: null, message: 'Something went wrong. Please try again.' }), 500);
+});
+
+(async () => {
+  await connectMongo();
+  await Promise.all([Friendship.init(), Message.init()]);
+  app.listen(PORT, () => console.log(`our-stuff.ca listening on ${BASE_URL} (port ${PORT})`));
+})().catch(e => { console.error(e); process.exit(1); });
+
+module.exports = { app, mongoose };

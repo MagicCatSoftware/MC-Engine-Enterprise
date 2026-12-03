@@ -8,7 +8,8 @@ router.get('/google', (req, res, next) => {
 });
 
 router.get('/google/callback',
-  passport.authenticate('google', { failureRedirect: '/?auth=failed' }),
+  // keepSessionInfo: passport 0.7 wipes the session on login; keep returnTo / aiPrompt across it
+  passport.authenticate('google', { failureRedirect: '/?auth=failed', keepSessionInfo: true }),
   (req, res) => {
     const returnTo = req.session.returnTo || '/';
     delete req.session.returnTo;

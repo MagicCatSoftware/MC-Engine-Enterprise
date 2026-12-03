@@ -2,7 +2,7 @@ const express  = require('express');
 const router   = express.Router();
 const Project  = require('../models/Project');
 const VarStore = require('../models/VarStore');
-const { requireLogin, requireSubscription } = require('../middleware/auth');
+const { requireLogin } = require('../middleware/auth');
 
 async function syncPublicVars(userId, vars) {
   if (!vars || typeof vars !== 'object') return;
@@ -16,22 +16,57 @@ async function syncPublicVars(userId, vars) {
   await VarStore.findOneAndUpdate({ userId }, { $set: setOps }, { upsert: true });
 }
 
-router.use(requireLogin, requireSubscription);
+// Make one saved project the live profile. Exactly one project per user is the profile:
+// the previous one goes back to being a saved version (keeping the gallery setting), and
+// the empty "My Profile" placeholder made at sign-up is dropped once something replaces it.
+async function makeProfile(userId, id) {
+  const p = await Project.findOne({ _id: id, userId });
+  if (!p) return { status: 404, error: 'Not found' };
+  if (!p.data) return { status: 400, error: 'That version is empty — build or save something in it first' };
+  const others = await Project.find({ userId, isProfile: true, _id: { $ne: p._id } }, 'public');
+  await Project.updateMany({ userId, isProfile: true, _id: { $ne: p._id } }, { isProfile: false });
+  await Project.deleteMany({ userId, _id: { $ne: p._id }, isProfile: false, data: null });
+  p.isProfile = true;
+  if (others.some(o => o.public)) p.public = true;
+  await p.save();
+  return { project: p };
+}
+
+// Only keep { url, name } pairs that point into /media/ — this is a record of what an AI build used
+function cleanMedia(m) {
+  if (!m || typeof m !== 'object') return undefined;
+  const item = x => (x && typeof x.url === 'string' && /\/media\/[a-f0-9]{24}\/[^/?#]+$/i.test(x.url) ? { url: x.url.slice(0, 500), name: String(x.name || '').slice(0, 120) } : null);
+  const list = (a, n) => (Array.isArray(a) ? a.slice(0, n).map(item).filter(Boolean) : []);
+  return { style: item(m.style), images: list(m.images, 8), audio: list(m.audio, 3) };
+}
+
+router.use(requireLogin);
 
 router.get('/', async (req, res) => {
-  const projects = await Project.find(
-    { userId: req.user._id },
-    'name isProfile public createdAt updatedAt'
-  ).sort('-updatedAt');
+  const [projects, empty] = await Promise.all([
+    Project.find({ userId: req.user._id }, 'name isProfile public source aiPrompt aiMedia createdAt updatedAt').sort('-updatedAt'),
+    Project.find({ userId: req.user._id, data: null }, '_id'),
+  ]);
+  const emptyIds = new Set(empty.map(p => String(p._id)));
 
   res.json(projects.map(p => ({
     id:         p._id,
     name:       p.name,
     isProfile:  p.isProfile,
     public:     p.public,
+    source:     p.source || 'hand',
+    aiPrompt:   p.aiPrompt || '',
+    aiMedia:    p.aiMedia || null,
+    empty:      emptyIds.has(String(p._id)),
     created_at: p.createdAt,
     updated_at: p.updatedAt,
   })));
+});
+
+router.post('/:id/make-profile', async (req, res) => {
+  const r = await makeProfile(req.user._id, req.params.id).catch(() => ({ status: 400, error: 'Bad project id' }));
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json({ ok: true, id: r.project._id, url: req.user.username ? '/' + req.user.username : null });
 });
 
 router.get('/:id', async (req, res) => {
@@ -41,9 +76,11 @@ router.get('/:id', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { name, data } = req.body;
+  const { name, data, source, aiPrompt, aiMedia } = req.body;
   if (!name || !data) return res.status(400).json({ error: 'name and data required' });
-  const p = await Project.create({ userId: req.user._id, name, data });
+  const ai = source === 'ai';
+  const p = await Project.create({ userId: req.user._id, name, data, source: ai ? 'ai' : 'hand',
+    aiPrompt: ai ? String(aiPrompt || '').slice(0, 2000) : undefined, aiMedia: ai ? cleanMedia(aiMedia) : undefined });
   syncPublicVars(req.user._id, data.vars).catch(() => {});
   res.status(201).json({ id: p._id, name: p.name, created_at: p.createdAt, updated_at: p.updatedAt });
 });
@@ -54,7 +91,7 @@ router.put('/:id', async (req, res) => {
   if (name !== undefined)      update.name      = name;
   if (data !== undefined)      update.data      = data;
   if (pub  !== undefined)      update.public    = pub;
-  if (isProfile !== undefined) update.isProfile = isProfile;
+  if (isProfile === false)     update.isProfile = false;
 
   const p = await Project.findOneAndUpdate(
     { _id: req.params.id, userId: req.user._id },
@@ -63,6 +100,10 @@ router.put('/:id', async (req, res) => {
   );
   if (!p) return res.status(404).json({ error: 'Not found' });
   if (data && data.vars) syncPublicVars(req.user._id, data.vars).catch(() => {});
+  if (isProfile === true) { // older clients set the profile this way
+    const r = await makeProfile(req.user._id, p._id);
+    if (r.error) return res.status(r.status).json({ error: r.error });
+  }
   res.json({ id: p._id, name: p.name, updated_at: p.updatedAt });
 });
 

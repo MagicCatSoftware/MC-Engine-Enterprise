@@ -11,17 +11,5 @@ function requireLogin(req, res, next) {
   next();
 }
 
-function hasPaidAccess(user) {
-  return !!(user && (user.isPermanent || user.manualPaid || user.subscriptionStatus === 'active'));
-}
-
-function requireSubscription(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'Login required' });
-  if (isAdmin(req.user)) return next();
-  if (!hasPaidAccess(req.user)) {
-    return res.status(403).json({ error: 'Active subscription required', code: 'NO_SUBSCRIPTION' });
-  }
-  next();
-}
-
-module.exports = { requireLogin, requireSubscription, isAdmin, hasPaidAccess };
+// Magic Cat Engine is free: signing in is all anyone needs to build and publish.
+module.exports = { requireLogin, isAdmin };

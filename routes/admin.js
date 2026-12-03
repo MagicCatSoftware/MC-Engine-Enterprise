@@ -19,10 +19,6 @@ function serializeUser(u) {
     email:                 u.email,
     name:                  u.name,
     username:              u.username,
-    subscriptionStatus:    u.subscriptionStatus,
-    subscriptionPeriodEnd: u.subscriptionPeriodEnd,
-    isPermanent:           u.isPermanent,
-    manualPaid:            u.manualPaid,
     isAdmin:               isAdmin(u),
     createdAt:             u.createdAt,
   };
@@ -50,23 +46,7 @@ router.get('/users', async (req, res) => {
   res.json({ users: users.map(serializeUser), total, page, limit });
 });
 
-// Grant/revoke permanent access (bypasses subscription requirement entirely)
-router.post('/users/:id/permanent', async (req, res) => {
-  const { value } = req.body;
-  const user = await User.findByIdAndUpdate(req.params.id, { isPermanent: !!value }, { new: true });
-  if (!user) return res.status(404).json({ error: 'User not found' });
-  res.json(serializeUser(user));
-});
-
-// Grant/revoke manually-marked-paid access (independent of Stripe)
-router.post('/users/:id/paid', async (req, res) => {
-  const { value } = req.body;
-  const user = await User.findByIdAndUpdate(req.params.id, { manualPaid: !!value }, { new: true });
-  if (!user) return res.status(404).json({ error: 'User not found' });
-  res.json(serializeUser(user));
-});
-
-// Force-set or clear a user's username (admin bypass — no subscription check)
+// Force-set or clear a user's username
 router.post('/users/:id/username', async (req, res) => {
   const raw = (req.body.username || '').toLowerCase().trim();
 
@@ -115,6 +95,64 @@ router.post('/reserved', async (req, res) => {
 // Release a reserved username
 router.delete('/reserved/:username', async (req, res) => {
   await ReservedUsername.deleteOne({ username: req.params.username.toLowerCase() });
+  res.json({ ok: true });
+});
+
+// ── AI design networks (IP limits — see lib/aiNetworks.js) ─────────────────────
+const AiNetwork  = require('../models/AiNetwork');
+const aiNetworks = require('../lib/aiNetworks');
+
+router.get('/ai-networks', async (req, res) => {
+  const since = Date.now() - aiNetworks.DAY_MS, now = Date.now();
+  const docs = await AiNetwork.find().sort('-updatedAt').limit(300).lean();
+  const ids = [...new Set(docs.flatMap(d => (d.builds || []).map(b => String(b.userId))))];
+  const users = await User.find({ _id: { $in: ids } }, 'username email').lean();
+  const who = Object.fromEntries(users.map(u => [String(u._id), u.username || u.email]));
+  res.json(docs.map(d => {
+    const recent = (d.builds || []).filter(b => +new Date(b.at) > since);
+    return {
+      key: d.key, trusted: !!d.trusted,
+      designs24h: recent.length, designsTotal: (d.builds || []).length,
+      accounts24h: [...new Set(recent.map(b => who[String(b.userId)] || 'deleted account'))],
+      lastAt: (d.builds || []).reduce((m, b) => Math.max(m, +new Date(b.at)), 0) || null,
+      blocked: !!(d.blockedUntil && +d.blockedUntil > now),
+      blockedUntil: d.blockedUntil && +d.blockedUntil >= +aiNetworks.FOREVER ? 'permanent' : d.blockedUntil,
+      blockedReason: d.blockedReason || '', blockedBy: d.blockedBy || '',
+    };
+  }));
+});
+
+// { ip | key, days (0 = until unblocked), reason }
+router.post('/ai-networks/block', async (req, res) => {
+  const key = req.body.key || aiNetworks.networkKey(req.body.ip);
+  if (!key) return res.status(400).json({ error: 'That doesn’t look like an IP address' });
+  const days = Number(req.body.days) || 0;
+  const until = days > 0 ? new Date(Date.now() + days * aiNetworks.DAY_MS) : aiNetworks.FOREVER;
+  await AiNetwork.updateOne({ key }, {
+    $set: { blockedUntil: until, blockedBy: req.user.email, blockedReason: String(req.body.reason || 'Blocked by an admin').slice(0, 200), trusted: false,
+      expiresAt: days > 0 ? new Date(+until + aiNetworks.KEEP_MS) : null },
+    $setOnInsert: { key, builds: [] },
+  }, { upsert: true });
+  res.json({ ok: true, key });
+});
+
+// Unblocking also clears the network's history, so it isn't re-blocked by the same old designs
+router.post('/ai-networks/unblock', async (req, res) => {
+  const r = await AiNetwork.updateOne({ key: req.body.key }, {
+    $set: { builds: [], expiresAt: new Date(Date.now() + aiNetworks.KEEP_MS) },
+    $unset: { blockedUntil: 1, blockedReason: 1, blockedBy: 1 },
+  });
+  if (!r.matchedCount) return res.status(404).json({ error: 'Not found' });
+  res.json({ ok: true });
+});
+
+// Trusted networks (a school, an office) skip the network limits; each account keeps its own 5 a day
+router.post('/ai-networks/trust', async (req, res) => {
+  const trusted = !!req.body.trusted;
+  const set = trusted ? { trusted, expiresAt: null } : { trusted, expiresAt: new Date(Date.now() + aiNetworks.KEEP_MS) };
+  const unset = trusted ? { blockedUntil: 1, blockedReason: 1, blockedBy: 1 } : {};
+  const r = await AiNetwork.updateOne({ key: req.body.key }, Object.keys(unset).length ? { $set: set, $unset: unset } : { $set: set });
+  if (!r.matchedCount) return res.status(404).json({ error: 'Not found' });
   res.json({ ok: true });
 });
 

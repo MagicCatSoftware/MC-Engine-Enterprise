@@ -1,0 +1,1824 @@
+{
+ "version": "1.0.0",
+ "project": {
+  "name": "Core Features Tour — Events, Pipes, Views, Vars, Code"
+ },
+ "_nextId": 41,
+ "rootOrder": [
+  "M1"
+ ],
+ "runtimeStyle": "graphite",
+ "dbCollections": [
+  {
+   "name": "notes",
+   "isArray": true,
+   "seed": [
+    {
+     "author": "Mara",
+     "text": "Shipped the search feature today.",
+     "mood": "happy"
+    },
+    {
+     "author": "Theo",
+     "text": "Debugging a race condition in the queue.",
+     "mood": "focused"
+    },
+    {
+     "author": "Priya",
+     "text": "Pair programming session went great.",
+     "mood": "happy"
+    },
+    {
+     "author": "Sam",
+     "text": "Need coffee. It's been a long sprint.",
+     "mood": "tired"
+    },
+    {
+     "author": "Lin",
+     "text": "Refactored the auth module, much cleaner now.",
+     "mood": "focused"
+    }
+   ]
+  }
+ ],
+ "events": {
+  "goHome": {
+   "name": "goHome",
+   "payload": "{} — navigate to Home view"
+  },
+  "goFeed": {
+   "name": "goFeed",
+   "payload": "{} — navigate to Live Feed view; view:feed auto pipeOut getNotes"
+  },
+  "goAbout": {
+   "name": "goAbout",
+   "payload": "{} — navigate to About view; view:about auto-runs the visits code port"
+  },
+  "nameTyped": {
+   "name": "nameTyped",
+   "payload": "{ value } — live name; consumed by greeting_display's code port"
+  },
+  "searchChanged": {
+   "name": "searchChanged",
+   "payload": "{ value } — fires pipeOut getNotes via root wire"
+  },
+  "addNoteClicked": {
+   "name": "addNoteClicked",
+   "payload": "{} — triggers add_note_engine code port"
+  },
+  "statsLoaded": {
+   "name": "statsLoaded",
+   "payload": "{ total, moods } — emitted by stats_engine code port, not a wire"
+  },
+  "validationFailed": {
+   "name": "validationFailed",
+   "payload": "{ value } — error message string"
+  }
+ },
+ "views": {
+  "home": {
+   "name": "home",
+   "title": "Home",
+   "description": "Events + Code: live greeting, random fact, event log"
+  },
+  "feed": {
+   "name": "feed",
+   "title": "Live Feed",
+   "description": "Pipes + Code: live searchable list, add via code port"
+  },
+  "about": {
+   "name": "about",
+   "title": "About",
+   "description": "Vars + Views + Code: session visit counter"
+  }
+ },
+ "pipes": {
+  "getNotes": {
+   "name": "getNotes",
+   "method": "GET",
+   "endpoint": "/api/db/notes",
+   "collection": "notes",
+   "queryTemplate": "{{value}}",
+   "schema": [
+    {
+     "key": "_id"
+    },
+    {
+     "key": "author"
+    },
+    {
+     "key": "text"
+    },
+    {
+     "key": "mood"
+    }
+   ],
+   "delay": 200,
+   "live": true,
+   "description": "GET all notes — {{value}} from pipeOut payload = live search term"
+  },
+  "postNote": {
+   "name": "postNote",
+   "method": "POST",
+   "endpoint": "/api/db/notes",
+   "collection": "notes",
+   "bodyTemplate": {
+    "author": "{{author}}",
+    "text": "{{text}}",
+    "mood": "{{mood}}"
+   },
+   "schema": [
+    {
+     "key": "author"
+    },
+    {
+     "key": "text"
+    },
+    {
+     "key": "mood"
+    }
+   ],
+   "delay": 250,
+   "live": true,
+   "description": "POST a new note — called directly from the add_note_engine code port, no logic block"
+  }
+ },
+ "loops": {
+  "notesList": {
+   "name": "notesList",
+   "description": "Renders getNotes results; stats_engine code port recomputes totals after every render",
+   "pipeName": "getNotes",
+   "targetId": "M26",
+   "dataField": "",
+   "clickEvent": "",
+   "clickValueField": "",
+   "pageSize": 5,
+   "paginationId": "M27",
+   "template": "<div class=\"note-row\" style=\"padding:12px 16px;border-bottom:1px solid #1a1a1a\"><div style=\"display:flex;align-items:center;justify-content:space-between;gap:10px\"><span style=\"font-weight:700\">{{author|TITLE}}</span><span class=\"mood-badge mood-{{mood}}\">{{mood|UPPER}}</span></div><div style=\"color:var(--txt2);font-size:13px;margin-top:3px\">{{text|DEFAULT:(no text)}}</div><div style=\"color:#555;font-size:10px;font-family:monospace;margin-top:4px\">{{_index}}/{{_total}}</div></div>"
+  }
+ },
+ "templates": {},
+ "vars": {
+  "username": {
+   "value": "",
+   "desc": "Last name typed on Home — read & written by greeting_display's code port",
+   "public": false
+  },
+  "noteCount": {
+   "value": "0",
+   "desc": "Live note count — written by stats_engine's code port",
+   "public": false
+  },
+  "visits": {
+   "value": "0",
+   "desc": "Session visit counter for the About view — read & written by visits_display's code port",
+   "public": false
+  }
+ },
+ "css": ".nav-btn{background:transparent;border:1px solid #2a2a35;color:#9fb3c8;padding:5px 14px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all .15s}.nav-btn:hover{border-color:#5d6873;color:#f3f5f7}.nav-btn.nav-active{background:#3a4753;border-color:#9fb3c8;color:#fff}.tag-label{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#9fb3c8;background:rgba(159,179,200,.12);border:1px solid rgba(159,179,200,.3);padding:3px 8px;border-radius:4px;display:inline-block;width:fit-content}.form-input{background:var(--bg2);border:1px solid var(--brd2);border-radius:6px;color:var(--txt1);padding:9px 12px;font-size:13px;outline:none;width:100%;box-sizing:border-box;font-family:inherit;transition:border-color .15s}.form-input:focus{border-color:var(--acc1)}.badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 8px;background:var(--bg2);border:1px solid var(--brd2);border-radius:11px;font-size:10px;font-weight:700;font-family:monospace;color:var(--txt3)}.action-btn{border:none;border-radius:6px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s}.action-btn:hover{opacity:.85}.btn-primary{background:var(--acc2);color:#fff}.mood-badge{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:3px}.mood-happy{background:rgba(74,222,128,.15);color:#4ade80}.mood-focused{background:rgba(56,189,248,.15);color:#38bdf8}.mood-tired{background:rgba(251,146,60,.15);color:#fb923c}.mce-pagination{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:8px 0}.mce-pagination button{background:var(--bg2);border:1px solid var(--brd2);color:var(--txt3);border-radius:4px;padding:3px 9px;cursor:pointer;font-size:11px;font-family:monospace}.mce-pagination button:hover{background:var(--bg3);color:var(--txt1)}.mce-pagination button[disabled]{opacity:.25;cursor:default}",
+ "logic": {},
+ "machines": {
+  "M1": {
+   "id": "M1",
+   "name": "app_root",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "min-height": "100vh",
+    "font-family": "var(--font)",
+    "background": "var(--bg0)",
+    "color": "var(--txt1)"
+   },
+   "attrs": {},
+   "children": [
+    "M2",
+    "M6",
+    "M7",
+    "M8",
+    "M20",
+    "M36"
+   ],
+   "parentId": null,
+   "wires": [
+    {
+     "eventName": "goHome",
+     "targetId": "",
+     "action": "navigate",
+     "actionArgs": "home"
+    },
+    {
+     "eventName": "goFeed",
+     "targetId": "",
+     "action": "navigate",
+     "actionArgs": "feed"
+    },
+    {
+     "eventName": "goAbout",
+     "targetId": "",
+     "action": "navigate",
+     "actionArgs": "about"
+    },
+    {
+     "eventName": "searchChanged",
+     "targetId": "",
+     "action": "pipeOut",
+     "actionArgs": "getNotes"
+    },
+    {
+     "eventName": "view:feed",
+     "targetId": "",
+     "action": "pipeOut",
+     "actionArgs": "getNotes"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M2": {
+   "id": "M2",
+   "name": "nav",
+   "tag": "nav",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "align-items": "center",
+    "gap": "6px",
+    "padding": "12px 20px",
+    "background": "var(--bg1)",
+    "border-bottom": "1px solid var(--brd)",
+    "flex-shrink": "0"
+   },
+   "attrs": {},
+   "children": [
+    "M3",
+    "M4",
+    "M5"
+   ],
+   "parentId": "M1",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M3": {
+   "id": "M3",
+   "name": "btn_home",
+   "tag": "button",
+   "text": "Home",
+   "css": {},
+   "attrs": {
+    "class": "nav-btn nav-active"
+   },
+   "children": [],
+   "parentId": "M2",
+   "wires": [
+    {
+     "eventName": "goHome",
+     "targetId": "",
+     "action": "addClass",
+     "actionArgs": "nav-active"
+    },
+    {
+     "eventName": "goFeed",
+     "targetId": "",
+     "action": "removeClass",
+     "actionArgs": "nav-active"
+    },
+    {
+     "eventName": "goAbout",
+     "targetId": "",
+     "action": "removeClass",
+     "actionArgs": "nav-active"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "goHome",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M4": {
+   "id": "M4",
+   "name": "btn_feed",
+   "tag": "button",
+   "text": "Live Feed (Pipes)",
+   "css": {},
+   "attrs": {
+    "class": "nav-btn"
+   },
+   "children": [],
+   "parentId": "M2",
+   "wires": [
+    {
+     "eventName": "goFeed",
+     "targetId": "",
+     "action": "addClass",
+     "actionArgs": "nav-active"
+    },
+    {
+     "eventName": "goHome",
+     "targetId": "",
+     "action": "removeClass",
+     "actionArgs": "nav-active"
+    },
+    {
+     "eventName": "goAbout",
+     "targetId": "",
+     "action": "removeClass",
+     "actionArgs": "nav-active"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "goFeed",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M5": {
+   "id": "M5",
+   "name": "btn_about",
+   "tag": "button",
+   "text": "About (Vars)",
+   "css": {},
+   "attrs": {
+    "class": "nav-btn"
+   },
+   "children": [],
+   "parentId": "M2",
+   "wires": [
+    {
+     "eventName": "goAbout",
+     "targetId": "",
+     "action": "addClass",
+     "actionArgs": "nav-active"
+    },
+    {
+     "eventName": "goHome",
+     "targetId": "",
+     "action": "removeClass",
+     "actionArgs": "nav-active"
+    },
+    {
+     "eventName": "goFeed",
+     "targetId": "",
+     "action": "removeClass",
+     "actionArgs": "nav-active"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "goAbout",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M6": {
+   "id": "M6",
+   "name": "toast",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "none",
+    "padding": "10px 20px",
+    "background": "#0e1f0e",
+    "border-bottom": "1px solid #1a4a1a",
+    "color": "#4ade80",
+    "font-size": "13px",
+    "font-family": "monospace",
+    "flex-shrink": "0"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M1",
+   "wires": [
+    {
+     "eventName": "pipe:postNote:written",
+     "targetId": "",
+     "action": "fadeIn",
+     "actionArgs": ""
+    },
+    {
+     "eventName": "pipe:postNote:written",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "✓ note added — pipe write triggered from a code port"
+    },
+    {
+     "eventName": "validationFailed",
+     "targetId": "",
+     "action": "fadeIn",
+     "actionArgs": ""
+    },
+    {
+     "eventName": "validationFailed",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "✗ {{value}}"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M7": {
+   "id": "M7",
+   "name": "refresh_trigger",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "none"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M1",
+   "wires": [
+    {
+     "eventName": "pipe:postNote:written",
+     "targetId": "",
+     "action": "pipeOut",
+     "actionArgs": "getNotes"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M8": {
+   "id": "M8",
+   "name": "view_home",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "20px",
+    "padding": "28px",
+    "max-width": "640px",
+    "width": "100%",
+    "margin": "0 auto",
+    "box-sizing": "border-box"
+   },
+   "attrs": {},
+   "children": [
+    "M9",
+    "M10",
+    "M11",
+    "M15",
+    "M18",
+    "M19"
+   ],
+   "parentId": "M1",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": "home",
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M9": {
+   "id": "M9",
+   "name": "hero_title",
+   "tag": "h1",
+   "text": "MCEngine Core Features Tour",
+   "css": {
+    "font-size": "26px",
+    "font-weight": "900",
+    "margin": "0"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M8",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M10": {
+   "id": "M10",
+   "name": "hero_sub",
+   "tag": "p",
+   "text": "One small app, five engine features: Events, Pipes, Views, Vars, and Code ports. Each widget below is labeled with the feature it demonstrates.",
+   "css": {
+    "color": "var(--txt3)",
+    "font-size": "13px",
+    "line-height": "1.6",
+    "margin": "0"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M8",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M11": {
+   "id": "M11",
+   "name": "greet_card",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "8px",
+    "padding": "16px",
+    "background": "var(--bg1)",
+    "border": "1px solid var(--brd)",
+    "border-radius": "8px"
+   },
+   "attrs": {},
+   "children": [
+    "M12",
+    "M13",
+    "M14"
+   ],
+   "parentId": "M8",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M12": {
+   "id": "M12",
+   "name": "greet_label",
+   "tag": "div",
+   "text": "EVENTS + CODE — type your name; a code port rebuilds the greeting on every keystroke",
+   "css": {},
+   "attrs": {
+    "class": "tag-label"
+   },
+   "children": [],
+   "parentId": "M11",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M13": {
+   "id": "M13",
+   "name": "name_input",
+   "tag": "input",
+   "text": "",
+   "css": {},
+   "attrs": {
+    "placeholder": "Type your name...",
+    "type": "text",
+    "class": "form-input",
+    "autocomplete": "off"
+   },
+   "children": [],
+   "parentId": "M11",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "nameTyped",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M14": {
+   "id": "M14",
+   "name": "greeting_display",
+   "tag": "div",
+   "text": "Type your name above to see a live greeting (built entirely in a code port).",
+   "css": {
+    "font-size": "15px",
+    "font-weight": "700",
+    "min-height": "20px"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M11",
+   "wires": [
+    {
+     "eventName": "nameTyped",
+     "targetId": "",
+     "action": "runCode",
+     "actionArgs": ""
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": "var name = ctx.value || vars['username'] || '';vars['username'] = name;var hour = new Date().getHours();var part = hour < 12 ? 'morning' : (hour < 18 ? 'afternoon' : 'evening');el.textContent = name ? ('Hello, ' + name + '! Good ' + part + '.') : 'Type your name above to see a live greeting (built entirely in a code port).';el.style.color = name ? '#4ade80' : '';"
+  },
+  "M15": {
+   "id": "M15",
+   "name": "fact_card",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "8px",
+    "padding": "16px",
+    "background": "var(--bg1)",
+    "border": "1px solid var(--brd)",
+    "border-radius": "8px"
+   },
+   "attrs": {},
+   "children": [
+    "M16",
+    "M17"
+   ],
+   "parentId": "M8",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M16": {
+   "id": "M16",
+   "name": "fact_label",
+   "tag": "div",
+   "text": "CODE — this widget has no wires at all; its code port just runs once when the app mounts",
+   "css": {},
+   "attrs": {
+    "class": "tag-label"
+   },
+   "children": [],
+   "parentId": "M15",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M17": {
+   "id": "M17",
+   "name": "random_fact_display",
+   "tag": "div",
+   "text": "—",
+   "css": {
+    "font-size": "13px",
+    "color": "var(--txt2)",
+    "font-style": "italic"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M15",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": "var facts = ['JavaScript was created in just 10 days in 1995.','The first ever computer bug was a real moth stuck in a relay in 1947.','\"Cascading\" in CSS just means later rules can override earlier ones — that\\'s the whole trick.','The @ symbol predates email by centuries — it was used in 16th-century trade ledgers.','\"Byte\" is spelled that way specifically so it would not be confused with \"bit\".','QWERTY was arranged to slow typists down on early mechanical typewriters.'];el.textContent = facts[Math.floor(Math.random() * facts.length)];"
+  },
+  "M18": {
+   "id": "M18",
+   "name": "log_title",
+   "tag": "h3",
+   "text": "Live Event Log",
+   "css": {
+    "font-size": "14px",
+    "font-weight": "800",
+    "margin": "4px 0 0",
+    "color": "var(--txt2)"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M8",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M19": {
+   "id": "M19",
+   "name": "event_log",
+   "tag": "div",
+   "text": "Waiting for events — type your name, or visit Live Feed / About.",
+   "css": {
+    "padding": "12px 14px",
+    "background": "var(--bg2)",
+    "border": "1px solid var(--brd)",
+    "border-radius": "6px",
+    "color": "#38bdf8",
+    "font-size": "12px",
+    "font-family": "monospace",
+    "min-height": "20px"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M8",
+   "wires": [
+    {
+     "eventName": "nameTyped",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "→ nameTyped — \"{{value}}\" (greeting code port re-ran)"
+    },
+    {
+     "eventName": "goFeed",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "→ goFeed — navigate('feed') + view:feed auto-fired pipeOut getNotes"
+    },
+    {
+     "eventName": "goAbout",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "→ goAbout — navigate('about') + view:about auto-ran the visits code port"
+    },
+    {
+     "eventName": "searchChanged",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "→ searchChanged — query \"{{value}}\" — pipeOut getNotes fired"
+    },
+    {
+     "eventName": "statsLoaded",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "✓ statsLoaded — {{total}} notes (emitted by a code port, not a wire)"
+    },
+    {
+     "eventName": "addNoteClicked",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "→ addNoteClicked — code port read the form and called PipeSystem.execute"
+    },
+    {
+     "eventName": "validationFailed",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "✗ validationFailed — {{value}}"
+    },
+    {
+     "eventName": "pipe:postNote:written",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "✓ pipe:postNote:written — note saved to the live collection"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M20": {
+   "id": "M20",
+   "name": "view_feed",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "16px",
+    "padding": "28px",
+    "max-width": "640px",
+    "width": "100%",
+    "margin": "0 auto",
+    "box-sizing": "border-box"
+   },
+   "attrs": {},
+   "children": [
+    "M21",
+    "M24",
+    "M25",
+    "M26",
+    "M27",
+    "M28",
+    "M29",
+    "M30",
+    "M35"
+   ],
+   "parentId": "M1",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": "feed",
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M21": {
+   "id": "M21",
+   "name": "feed_hdr",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "align-items": "center",
+    "gap": "10px"
+   },
+   "attrs": {},
+   "children": [
+    "M22",
+    "M23"
+   ],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M22": {
+   "id": "M22",
+   "name": "feed_title",
+   "tag": "h2",
+   "text": "Live Feed",
+   "css": {
+    "font-size": "20px",
+    "font-weight": "900",
+    "margin": "0"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M21",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M23": {
+   "id": "M23",
+   "name": "feed_count",
+   "tag": "span",
+   "text": "— notes",
+   "css": {},
+   "attrs": {
+    "class": "badge"
+   },
+   "children": [],
+   "parentId": "M21",
+   "wires": [
+    {
+     "eventName": "statsLoaded",
+     "targetId": "",
+     "action": "setText",
+     "actionArgs": "{{total}} notes"
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M24": {
+   "id": "M24",
+   "name": "feed_label",
+   "tag": "div",
+   "text": "PIPES — getNotes (GET, live) loads this list; typing searches it via queryTemplate {{value}}",
+   "css": {},
+   "attrs": {
+    "class": "tag-label"
+   },
+   "children": [],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M25": {
+   "id": "M25",
+   "name": "search_input",
+   "tag": "input",
+   "text": "",
+   "css": {},
+   "attrs": {
+    "placeholder": "Search notes...",
+    "type": "search",
+    "class": "form-input",
+    "autocomplete": "off"
+   },
+   "children": [],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "searchChanged",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M26": {
+   "id": "M26",
+   "name": "notes_gallery",
+   "tag": "div",
+   "text": "<p style=\"color:#666;font-size:12px;padding:12px 0\">Loading notes…</p>",
+   "css": {
+    "border": "1px solid var(--brd)",
+    "border-radius": "8px",
+    "overflow": "hidden",
+    "min-height": "60px"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [
+    {
+     "pipeName": "getNotes",
+     "action": "log"
+    }
+   ],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M27": {
+   "id": "M27",
+   "name": "pagination",
+   "tag": "div",
+   "text": "",
+   "css": {},
+   "attrs": {},
+   "children": [],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M28": {
+   "id": "M28",
+   "name": "stats_engine",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "none"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M20",
+   "wires": [
+    {
+     "eventName": "loop:notesList:rendered",
+     "targetId": "",
+     "action": "runCode",
+     "actionArgs": ""
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": "var items = (window._MCE_LOOP_DATA && window._MCE_LOOP_DATA['notesList']) || DB.find('notes', {});var total = items.length;var moodCounts = {};items.forEach(function(n){ if (n.mood) moodCounts[n.mood] = (moodCounts[n.mood]||0) + 1; });vars['noteCount'] = String(total);EventBus.emit('statsLoaded', { total: String(total), moods: JSON.stringify(moodCounts) });"
+  },
+  "M29": {
+   "id": "M29",
+   "name": "add_label",
+   "tag": "div",
+   "text": "CODE + PIPES — this code port reads the form fields itself and calls PipeSystem.execute('postNote', ...)",
+   "css": {},
+   "attrs": {
+    "class": "tag-label"
+   },
+   "children": [],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M30": {
+   "id": "M30",
+   "name": "add_panel",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "8px",
+    "padding": "14px",
+    "background": "var(--bg1)",
+    "border": "1px solid var(--brd)",
+    "border-radius": "8px"
+   },
+   "attrs": {},
+   "children": [
+    "M31",
+    "M32",
+    "M33",
+    "M34"
+   ],
+   "parentId": "M20",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M31": {
+   "id": "M31",
+   "name": "f_author",
+   "tag": "input",
+   "text": "",
+   "css": {},
+   "attrs": {
+    "placeholder": "Your name (optional)",
+    "type": "text",
+    "class": "form-input",
+    "autocomplete": "off"
+   },
+   "children": [],
+   "parentId": "M30",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M32": {
+   "id": "M32",
+   "name": "f_text",
+   "tag": "input",
+   "text": "",
+   "css": {},
+   "attrs": {
+    "placeholder": "Write a note...",
+    "type": "text",
+    "class": "form-input",
+    "autocomplete": "off"
+   },
+   "children": [],
+   "parentId": "M30",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M33": {
+   "id": "M33",
+   "name": "f_mood",
+   "tag": "input",
+   "text": "",
+   "css": {},
+   "attrs": {
+    "placeholder": "mood: happy / focused / tired",
+    "type": "text",
+    "class": "form-input",
+    "autocomplete": "off"
+   },
+   "children": [],
+   "parentId": "M30",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M34": {
+   "id": "M34",
+   "name": "add_btn",
+   "tag": "button",
+   "text": "Add Note",
+   "css": {},
+   "attrs": {
+    "class": "action-btn btn-primary"
+   },
+   "children": [],
+   "parentId": "M30",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "addNoteClicked",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M35": {
+   "id": "M35",
+   "name": "add_note_engine",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "none"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M20",
+   "wires": [
+    {
+     "eventName": "addNoteClicked",
+     "targetId": "",
+     "action": "runCode",
+     "actionArgs": ""
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": "var a = document.querySelector('[data-mce-id=\"M31\"]');var t = document.querySelector('[data-mce-id=\"M32\"]');var md = document.querySelector('[data-mce-id=\"M33\"]');var author = a ? a.value.trim() : '';var text = t ? t.value.trim() : '';var mood = md ? (md.value.trim() || 'focused') : 'focused';if (!text) { EventBus.emit('validationFailed', { value: 'Write something before adding a note' }); return; }PipeSystem.execute('postNote', {}, { author: author || 'Anonymous', text: text, mood: mood });if (a) a.value = ''; if (t) t.value = ''; if (md) md.value = '';"
+  },
+  "M36": {
+   "id": "M36",
+   "name": "view_about",
+   "tag": "div",
+   "text": "",
+   "css": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "16px",
+    "padding": "28px",
+    "max-width": "640px",
+    "width": "100%",
+    "margin": "0 auto",
+    "box-sizing": "border-box"
+   },
+   "attrs": {},
+   "children": [
+    "M37",
+    "M38",
+    "M39",
+    "M40"
+   ],
+   "parentId": "M1",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": "about",
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M37": {
+   "id": "M37",
+   "name": "about_title",
+   "tag": "h2",
+   "text": "About This Tour",
+   "css": {
+    "font-size": "20px",
+    "font-weight": "900",
+    "margin": "0"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M36",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M38": {
+   "id": "M38",
+   "name": "about_text",
+   "tag": "div",
+   "text": "<p><b>Events</b> — nav clicks, typing, and pipe writes all fire named events (see <code>goHome</code>, <code>nameTyped</code>, <code>statsLoaded</code>… in the Events tab). Watch them land on the Home view's event log.</p><p><b>Pipes</b> — Live Feed's list is a live GET pipe (<code>getNotes</code>) with search built in, and the Add Note form writes through a live POST pipe (<code>postNote</code>).</p><p><b>Views</b> — Home / Live Feed / About are separate views. Note this app uses the engine's own <code>view:&lt;name&gt;</code> event (fired automatically on every navigation) to auto-run things — no extra wiring needed.</p><p><b>Vars</b> — <code>username</code>, <code>noteCount</code>, and <code>visits</code> (below) are project vars read and written directly from code as <code>vars['name']</code>.</p><p><b>Code</b> — five widgets in this app are <em>code ports</em>: free JavaScript on a machine instead of wires or logic blocks. They can run once automatically when the app loads, or be re-triggered by any wire's action set to <code>Run Code</code>.</p>",
+   "css": {
+    "color": "var(--txt2)",
+    "font-size": "13px",
+    "line-height": "1.7"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M36",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M39": {
+   "id": "M39",
+   "name": "visits_label",
+   "tag": "div",
+   "text": "VARS + CODE + VIEWS — increments the vars['visits'] counter every time this view's view:about event fires",
+   "css": {},
+   "attrs": {
+    "class": "tag-label"
+   },
+   "children": [],
+   "parentId": "M36",
+   "wires": [],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": ""
+  },
+  "M40": {
+   "id": "M40",
+   "name": "visits_display",
+   "tag": "div",
+   "text": "—",
+   "css": {
+    "padding": "12px 14px",
+    "background": "var(--bg1)",
+    "border": "1px solid var(--brd)",
+    "border-radius": "6px",
+    "font-size": "13px",
+    "font-weight": "700"
+   },
+   "attrs": {},
+   "children": [],
+   "parentId": "M36",
+   "wires": [
+    {
+     "eventName": "view:about",
+     "targetId": "",
+     "action": "runCode",
+     "actionArgs": ""
+    }
+   ],
+   "varWires": [],
+   "pipeBindings": [],
+   "viewBinding": null,
+   "dbSource": null,
+   "emitOnInput": "",
+   "emitOnClick": "",
+   "transferOnClick": {
+    "fromId": "",
+    "eventName": ""
+   },
+   "inputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "outputTransform": {
+    "filter": "",
+    "arg": ""
+   },
+   "code": "var v = parseInt(vars['visits'] || '0', 10) + 1;vars['visits'] = String(v);el.textContent = 'You have viewed the About page ' + v + ' time' + (v === 1 ? '' : 's') + ' this session (note: every code port also runs once on initial load, so this starts at 1).';"
+  }
+ }
+}

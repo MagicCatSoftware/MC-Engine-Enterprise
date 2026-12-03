@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "project": { "name": "Adom — Magic Cat Engine" },
-  "_nextId": 53,
+  "_nextId": 62,
   "runtimeStyle": "clean",
   "rootOrder": ["M1"],
 
@@ -11,7 +11,8 @@
     "goContact":     { "name": "goContact",      "payload": "" },
     "typed":         { "name": "typed",          "payload": "{ value } — fires on every keystroke in the demo input" },
     "noteSaved":     { "name": "noteSaved",      "payload": "{ value } — transferred from note input on button click" },
-    "selectProject": { "name": "selectProject",  "payload": "{ value, title, type, year, description } — emitted on project row click" }
+    "selectProject": { "name": "selectProject",  "payload": "{ value, title, type, year, description } — emitted on project row click" },
+    "contactSubmit": { "name": "contactSubmit",  "payload": "" }
   },
 
   "pipes": {
@@ -24,6 +25,16 @@
       "live": false,
       "queryTemplate": "",
       "description": "Fetches all projects for the work-view loop"
+    },
+    "sendContact": {
+      "name": "sendContact",
+      "method": "POST",
+      "collection": "",
+      "endpoint": "/api/contact/adom",
+      "delay": 0,
+      "live": true,
+      "queryTemplate": "",
+      "description": "Public, unauthenticated contact-form submission. Hits the dedicated /api/contact/:username backend route (not /api/db, which requires login) — rate-limited and stored server-side as a contactMessages record on this account."
     }
   },
 
@@ -43,7 +54,7 @@
       "clickView": "",
       "clickValueField": "title",
       "description": "Renders one row per project. Click fires selectProject with full doc as payload.",
-      "template": "<div style=\"padding:24px 0;border-top:1px solid #1a1a1a;transition:padding-left .15s ease\" onmouseenter=\"this.style.paddingLeft='14px';this.style.borderTopColor='#333'\" onmouseleave=\"this.style.paddingLeft='0';this.style.borderTopColor='#1a1a1a'\"><div style=\"display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px\"><span style=\"font-size:9px;font-weight:700;letter-spacing:3px;color:#555;text-transform:uppercase\">{{type}}</span><span style=\"font-size:9px;letter-spacing:1px;color:#444\">{{year}}</span></div><h3 style=\"font-size:20px;font-weight:900;color:#fff;margin:0 0 8px 0;letter-spacing:-0.3px\">{{title}}</h3><p style=\"font-size:12px;color:#777;line-height:1.9;margin:0\">{{description}}</p></div>",
+      "template": "<div class=\"project-row\" style=\"padding:24px 0;border-top:1px solid #1a1a1a;transition:padding-left .15s ease\" onmouseenter=\"this.style.paddingLeft='14px';this.style.borderTopColor='#333'\" onmouseleave=\"this.style.paddingLeft='0';this.style.borderTopColor='#1a1a1a'\"><div style=\"display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px\"><span style=\"font-size:9px;font-weight:700;letter-spacing:3px;color:#555;text-transform:uppercase\">{{type}}</span><span style=\"font-size:9px;letter-spacing:1px;color:#444\">{{year}}</span></div><h3 style=\"font-size:20px;font-weight:900;color:#fff;margin:0 0 8px 0;letter-spacing:-0.3px\">{{title}}</h3><p style=\"font-size:12px;color:#777;line-height:1.9;margin:0\">{{description}}</p></div>",
       "pageSize": 0,
       "paginationId": ""
     }
@@ -53,34 +64,42 @@
   "logic": {},
   "templates": {},
 
+  "css": "@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}.view-fade{opacity:0;animation:fadeIn .5s ease both}.fade-up{opacity:0;animation:fadeInUp .6s cubic-bezier(.16,1,.3,1) both}.fade-up-1{animation-delay:.05s}.fade-up-2{animation-delay:.12s}.fade-up-3{animation-delay:.19s}.fade-up-4{animation-delay:.26s}.fade-up-5{animation-delay:.33s}.nav-link{transition:color .2s ease}.nav-link:hover{color:#fff!important}.email-link{transition:opacity .2s ease}.email-link:hover{opacity:.65}.project-row{opacity:0;animation:fadeInUp .5s ease forwards}.project-row:nth-child(1){animation-delay:.05s}.project-row:nth-child(2){animation-delay:.12s}.project-row:nth-child(3){animation-delay:.19s}.project-row:nth-child(4){animation-delay:.26s}.project-row:nth-child(5){animation-delay:.33s}.project-row:nth-child(6){animation-delay:.40s}.project-row:nth-child(7){animation-delay:.47s}.project-row:nth-child(8){animation-delay:.54s}html,body{overflow-x:hidden}@media (max-width:640px){[data-mce-id=\"M2\"]{padding:0 20px!important}[data-mce-id=\"M3\"]{font-size:9px!important;letter-spacing:2px!important}[data-mce-id=\"M4\"]{gap:0!important}[data-mce-id=\"M5\"],[data-mce-id=\"M6\"],[data-mce-id=\"M7\"]{padding:8px 10px!important;font-size:9px!important}[data-mce-id=\"M10\"],[data-mce-id=\"M30\"],[data-mce-id=\"M40\"]{padding:48px 20px 60px!important}[data-mce-id=\"M12\"]{flex-direction:column!important;align-items:flex-start!important;gap:24px!important}[data-mce-id=\"M13\"]{width:120px!important;height:120px!important}[data-mce-id=\"M27\"]{width:100%!important;margin-right:0!important;margin-bottom:12px!important}[data-mce-id=\"M28\"]{width:100%!important}[data-mce-id=\"M50\"]{flex-direction:column!important;gap:8px!important;text-align:center!important;padding:24px 20px!important}}",
+
   "dbCollections": [
     {
       "name": "projects",
       "isArray": true,
       "seed": [
         {
-          "title": "Magic Cat Engine",
-          "type": "Platform",
-          "year": "2026",
-          "description": "A visual IDE for assembling interactive web apps. Machines, events, pipes, loops, logic and templates — wired together in real time without leaving the browser."
+          "title": "Ministry of Education",
+          "type": "Contract Work",
+          "description": "Built Adobe Flash applications for students and teachers."
         },
         {
-          "title": "Expense Tracker",
-          "type": "App",
-          "year": "2026",
-          "description": "Full CRUD expense tracker. Add, categorise and delete entries using POST/DELETE pipes, DB collections and live loop rendering."
+          "title": "Self-Taught Developer",
+          "type": "Skills",
+          "description": "Self-taught JavaScript, PHP, Node.js and Express."
         },
         {
-          "title": "Photo Gallery",
-          "type": "App",
-          "year": "2026",
-          "description": "Paginated media gallery. Pulls from the media library, renders a responsive grid and navigates to a detail view on click."
+          "title": "Hospital Projects",
+          "type": "Personal",
+          "description": "Developed mock projects while in hospital — the work that eventually became Magic Cat Engine."
         },
         {
-          "title": "Reviews",
-          "type": "App",
-          "year": "2026",
-          "description": "Star-rating and comment system. Submit reviews via POST pipe; loop re-fetches and re-renders automatically on each submission."
+          "title": "Social Media App",
+          "type": "AI Collaboration",
+          "description": "Built a simple social media site working with AI."
+        },
+        {
+          "title": "Set Decoration App",
+          "type": "AI Collaboration",
+          "description": "Built an application for set decoration in the film industry, working with AI."
+        },
+        {
+          "title": "Magic Cat Software",
+          "type": "Founder",
+          "description": "Founded Magic Cat Software and directed Claude.ai on building the application Magic Cat Engine."
         }
       ]
     }
@@ -176,7 +195,7 @@
         "letterSpacing": "2px", "textTransform": "uppercase",
         "cursor": "pointer", "padding": "8px 16px"
       },
-      "attrs": {},
+      "attrs": { "class": "nav-link" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "goAbout", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -196,7 +215,7 @@
         "letterSpacing": "2px", "textTransform": "uppercase",
         "cursor": "pointer", "padding": "8px 16px"
       },
-      "attrs": {},
+      "attrs": { "class": "nav-link" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "goWork", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -216,7 +235,7 @@
         "letterSpacing": "2px", "textTransform": "uppercase",
         "cursor": "pointer", "padding": "8px 16px"
       },
-      "attrs": {},
+      "attrs": { "class": "nav-link" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "goContact", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -230,7 +249,7 @@
       "text": "",
       "parentId": "M1", "children": ["M11"],
       "css": { "width": "100%", "padding": "64px 48px 80px", "boxSizing": "border-box" },
-      "attrs": {},
+      "attrs": { "class": "view-fade" },
       "wires": [], "viewBinding": "about",
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -261,7 +280,7 @@
         "display": "flex", "gap": "48px",
         "alignItems": "flex-end", "marginBottom": "48px"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-1" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -351,7 +370,7 @@
       "text": "ADOM",
       "parentId": "M15", "children": [],
       "css": {
-        "fontSize": "72px", "fontWeight": "900",
+        "fontSize": "clamp(40px, 11vw, 72px)", "fontWeight": "900",
         "letterSpacing": "-3px", "margin": "0",
         "lineHeight": "1", "color": "#fff"
       },
@@ -369,7 +388,7 @@
       "text": "",
       "parentId": "M11", "children": [],
       "css": { "border": "none", "borderTop": "1px solid #1a1a1a", "margin": "0 0 40px 0" },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-2" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -387,7 +406,7 @@
         "letterSpacing": "4px", "color": "#555",
         "margin": "0 0 16px 0", "textTransform": "uppercase"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-3" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -398,13 +417,13 @@
 
     "M20": {
       "id": "M20", "name": "bio-text", "tag": "p",
-      "text": "Started coding as a kid — always drawn to the craft. HTML, Flash, JavaScript, PHP, Node, Express, MongoDB. Now building Magic Cat Engine: a visual runtime for assembling interactive web apps from machines, events and wires.",
+      "text": "Magic Cat Engine is a visual tool for crafting small to enterprise level applications. It revolves around the idea of making everything in the DOM Machine-like, based on objects that listen for events and use pipes to access the database, respond to views coming from the URL, and loop over database collections. The goal was to make it as little amount of code as possible. For years I dreamed of the possibility of combining all technology together into something I call Magic Cat Engine.",
       "parentId": "M11", "children": [],
       "css": {
         "fontSize": "15px", "lineHeight": "1.9",
         "color": "#bbb", "margin": "0 0 56px 0", "maxWidth": "600px"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-4" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -418,7 +437,7 @@
       "text": "",
       "parentId": "M11", "children": ["M22", "M23", "M24", "M25", "M26", "M27", "M28", "M29"],
       "css": { "borderTop": "1px solid #1a1a1a", "paddingTop": "40px" },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-5" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -587,7 +606,7 @@
       "text": "",
       "parentId": "M1", "children": ["M31"],
       "css": { "width": "100%", "padding": "64px 48px 80px", "boxSizing": "border-box" },
-      "attrs": {},
+      "attrs": { "class": "view-fade" },
       "wires": [], "viewBinding": "work",
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -619,7 +638,7 @@
         "letterSpacing": "4px", "color": "#555",
         "margin": "0 0 16px 0", "textTransform": "uppercase"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-1" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -633,11 +652,11 @@
       "text": "WORK.",
       "parentId": "M31", "children": [],
       "css": {
-        "fontSize": "72px", "fontWeight": "900",
+        "fontSize": "clamp(40px, 11vw, 72px)", "fontWeight": "900",
         "letterSpacing": "-3px", "margin": "0 0 40px 0",
         "lineHeight": "1", "color": "#fff"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-2" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -651,7 +670,7 @@
       "text": "",
       "parentId": "M31", "children": [],
       "css": { "border": "none", "borderTop": "1px solid #1a1a1a", "margin": "0" },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-3" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -686,7 +705,7 @@
       },
       "attrs": {},
       "wires": [
-        { "eventName": "selectProject", "targetId": "", "action": "show", "actionArgs": "" }
+        { "eventName": "selectProject", "targetId": "", "action": "fadeIn", "actionArgs": "" }
       ],
       "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
@@ -728,7 +747,7 @@
       },
       "attrs": {},
       "wires": [
-        { "eventName": "selectProject", "targetId": "", "action": "setText", "actionArgs": "{{type}} · {{year}}" }
+        { "eventName": "selectProject", "targetId": "", "action": "setText", "actionArgs": "{{type}}" }
       ],
       "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
@@ -760,7 +779,7 @@
       "text": "",
       "parentId": "M1", "children": ["M41"],
       "css": { "width": "100%", "padding": "64px 48px 80px", "boxSizing": "border-box" },
-      "attrs": {},
+      "attrs": { "class": "view-fade" },
       "wires": [], "viewBinding": "contact",
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -772,7 +791,7 @@
     "M41": {
       "id": "M41", "name": "contact-inner", "tag": "div",
       "text": "",
-      "parentId": "M40", "children": ["M42", "M43", "M44", "M45", "M46"],
+      "parentId": "M40", "children": ["M42", "M43", "M44", "M45", "M56"],
       "css": { "maxWidth": "800px", "margin": "0 auto" },
       "attrs": {},
       "wires": [], "viewBinding": null,
@@ -792,7 +811,7 @@
         "letterSpacing": "4px", "color": "#555",
         "margin": "0 0 16px 0", "textTransform": "uppercase"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-1" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -806,11 +825,11 @@
       "text": "CONTACT.",
       "parentId": "M41", "children": [],
       "css": {
-        "fontSize": "72px", "fontWeight": "900",
+        "fontSize": "clamp(40px, 11vw, 72px)", "fontWeight": "900",
         "letterSpacing": "-3px", "margin": "0 0 40px 0",
         "lineHeight": "1", "color": "#fff"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-2" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -824,7 +843,7 @@
       "text": "",
       "parentId": "M41", "children": [],
       "css": { "border": "none", "borderTop": "1px solid #1a1a1a", "margin": "0 0 40px 0" },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-3" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -841,7 +860,7 @@
         "fontSize": "15px", "lineHeight": "1.85",
         "color": "#bbb", "margin": "0 0 32px 0"
       },
-      "attrs": {},
+      "attrs": { "class": "fade-up fade-up-4" },
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],
@@ -850,19 +869,120 @@
       "outputTransform": { "filter": "", "arg": "" }
     },
 
-    "M46": {
-      "id": "M46", "name": "contact-email", "tag": "a",
-      "text": "adompatchett@gmail.com",
-      "parentId": "M41", "children": [],
+    "M56": {
+      "id": "M56", "name": "contact-form", "tag": "div",
+      "text": "",
+      "parentId": "M41", "children": ["M57", "M58", "M59", "M60", "M61"],
+      "css": { "marginTop": "8px" },
+      "attrs": { "class": "fade-up fade-up-5" },
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" }
+    },
+
+    "M57": {
+      "id": "M57", "name": "contact-name-input", "tag": "input",
+      "text": "",
+      "parentId": "M56", "children": [],
       "css": {
-        "display": "inline-block",
-        "color": "#fff", "fontSize": "20px",
-        "fontWeight": "700", "letterSpacing": "-0.3px",
-        "textDecoration": "none",
-        "borderBottom": "2px solid #fff",
-        "paddingBottom": "2px"
+        "display": "block",
+        "width": "100%", "maxWidth": "480px",
+        "padding": "12px 16px",
+        "background": "#080808", "border": "1px solid #2a2a2a",
+        "color": "#fff", "fontSize": "14px",
+        "fontFamily": "inherit", "boxSizing": "border-box",
+        "marginBottom": "12px"
       },
-      "attrs": { "href": "mailto:adompatchett@gmail.com" },
+      "attrs": { "type": "text", "placeholder": "Your name" },
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" }
+    },
+
+    "M58": {
+      "id": "M58", "name": "contact-email-input", "tag": "input",
+      "text": "",
+      "parentId": "M56", "children": [],
+      "css": {
+        "display": "block",
+        "width": "100%", "maxWidth": "480px",
+        "padding": "12px 16px",
+        "background": "#080808", "border": "1px solid #2a2a2a",
+        "color": "#fff", "fontSize": "14px",
+        "fontFamily": "inherit", "boxSizing": "border-box",
+        "marginBottom": "12px"
+      },
+      "attrs": { "type": "email", "placeholder": "Your email" },
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" }
+    },
+
+    "M59": {
+      "id": "M59", "name": "contact-message-input", "tag": "textarea",
+      "text": "",
+      "parentId": "M56", "children": [],
+      "css": {
+        "display": "block",
+        "width": "100%", "maxWidth": "480px",
+        "padding": "12px 16px",
+        "background": "#080808", "border": "1px solid #2a2a2a",
+        "color": "#fff", "fontSize": "14px",
+        "fontFamily": "inherit", "boxSizing": "border-box",
+        "marginBottom": "12px", "resize": "vertical"
+      },
+      "attrs": { "placeholder": "Your message", "rows": "5" },
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" }
+    },
+
+    "M60": {
+      "id": "M60", "name": "contact-send-btn", "tag": "button",
+      "text": "SEND →",
+      "parentId": "M56", "children": [],
+      "css": {
+        "background": "#fff", "color": "#000",
+        "border": "none", "fontSize": "10px",
+        "fontWeight": "700", "letterSpacing": "2px",
+        "textTransform": "uppercase", "cursor": "pointer",
+        "padding": "12px 24px", "fontFamily": "inherit",
+        "marginBottom": "12px"
+      },
+      "attrs": {},
+      "wires": [
+        { "eventName": "contactSubmit", "targetId": "", "action": "runCode", "actionArgs": "" }
+      ],
+      "viewBinding": null,
+      "emitOnClick": "contactSubmit", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "if (!window.__mceContactBooted) { window.__mceContactBooted = true; return; }\nvar nameEl = document.querySelector('[data-mce-id=\"M57\"]');\nvar emailEl = document.querySelector('[data-mce-id=\"M58\"]');\nvar msgEl = document.querySelector('[data-mce-id=\"M59\"]');\nvar statusEl = document.querySelector('[data-mce-id=\"M61\"]');\nvar name = nameEl ? nameEl.value.trim() : '';\nvar email = emailEl ? emailEl.value.trim() : '';\nvar message = msgEl ? msgEl.value.trim() : '';\nif (!name || !email || !message) {\n  if (statusEl) statusEl.textContent = 'Please fill in all fields.';\n  return;\n}\nif (statusEl) statusEl.textContent = 'Sending…';\nPipeSystem.execute('sendContact', { name: name, email: email, message: message }, {}).then(function(res) {\n  if (res && res.status === 201) {\n    if (statusEl) statusEl.textContent = 'Message sent — thank you!';\n    if (nameEl) nameEl.value = '';\n    if (emailEl) emailEl.value = '';\n    if (msgEl) msgEl.value = '';\n  } else {\n    if (statusEl) statusEl.textContent = (res && res.data && res.data.error) || 'Something went wrong — please try again.';\n  }\n});"
+    },
+
+    "M61": {
+      "id": "M61", "name": "contact-status", "tag": "p",
+      "text": "",
+      "parentId": "M56", "children": [],
+      "css": {
+        "fontSize": "12px", "fontFamily": "monospace",
+        "color": "#555", "margin": "0"
+      },
+      "attrs": {},
       "wires": [], "viewBinding": null,
       "emitOnClick": "", "emitOnInput": "",
       "pipeBindings": [], "varWires": [],

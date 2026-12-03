@@ -5,7 +5,9 @@ const userSchema = new mongoose.Schema({
   email:                { type: String, required: true },
   name:                 String,
   picture:              String,
+  googlePicture:        String, // the Google photo, kept when the user uploads their own picture
   username:             { type: String, unique: true, sparse: true, lowercase: true, trim: true },
+  aiBuilds:             [Date], // when this person's recent AI profile designs ran (daily limit)
   stripeCustomerId:         String,
   stripeSubscriptionId:     String,
   subscriptionStatus:       { type: String, default: 'inactive' },

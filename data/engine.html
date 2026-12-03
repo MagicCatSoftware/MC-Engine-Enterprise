@@ -5954,7 +5954,9 @@ const UI = {
           .catch(function(e) { _pLog('UPLOAD error: ' + e.message); return { status: 500, error: e.message }; });
       }
       if (pipe && pipe.live) {
-        if (_pubUser) {
+        // Public profile pages are read-only — except contact forms, which exist for visitors
+        // (/api/contact/:user is public and rate-limited on the server).
+        if (_pubUser && String(pipe.endpoint || '').indexOf('/api/contact/') !== 0) {
           console.warn('[LiveAPI] Write operations not available on public profile pages');
           return Promise.resolve({ status: 403, error: 'Read-only in public view' });
         }
@@ -6359,6 +6361,67 @@ const UI = {
       try { _renderTableLoop(ev.data.pipeName, ev.data.data); } catch(x) {}
     }
   });
+
+  // ---- Flash2 bridge: embedded Flash2 movies (iframes to /flash/play/:id) and this app ----
+  // Movie -> app: emit(name, payload) arrives on EventBus (wires, logic and code ports react);
+  //   pipe(name, params) runs this app's pipes; setMceVar(name, value) sets MCE_VARS.
+  // App -> movie: every EventBus event is forwarded (movie scripts listen with on(name, fn));
+  //   code ports / logic can drive a movie with Flash2.gotoAndPlay(machineId, label) etc.
+  // Events are open to any embedded movie; pipes and vars need the iframe to opt in with
+  // data-flash2="pipes vars" (set automatically for movies added from your own library).
+  (function() {
+    function movies() {
+      return Array.prototype.slice.call(document.querySelectorAll('iframe')).filter(function(f) {
+        return (f.getAttribute('src') || '').indexOf('/flash/play/') !== -1;
+      });
+    }
+    function frameOf(win) { return movies().filter(function(f) { return f.contentWindow === win; })[0] || null; }
+    function allows(f, what) { return (' ' + (f.getAttribute('data-flash2') || '') + ' ').indexOf(' ' + what + ' ') !== -1; }
+    function clean(v) { try { return JSON.parse(JSON.stringify(v === undefined ? null : v)); } catch(e) { return null; } }
+    function send(win, msg) { try { msg.mcengine = 1; win.postMessage(msg, '*'); } catch(e) {} }
+    var _from = null;
+    var _emit = EventBus.emit;
+    EventBus.emit = function(name, payload) {
+      _emit.call(EventBus, name, payload);
+      var vars = clean(MCE_VARS), p = clean(payload);
+      movies().forEach(function(f) { if (f.contentWindow && f.contentWindow !== _from) send(f.contentWindow, { type: 'event', name: name, payload: p, vars: allows(f, 'vars') ? vars : null }); });
+    };
+    window.addEventListener('message', function(ev) {
+      var d = ev.data; if (!d || d.flash2 !== 1) return;
+      var f = frameOf(ev.source); if (!f) return;
+      var id = f.getAttribute('data-mce-id') || '';
+      if (d.type === 'ready') {
+        send(ev.source, { type: 'hello', machine: id, vars: allows(f, 'vars') ? clean(MCE_VARS) : null, pipes: allows(f, 'pipes') ? Object.keys(PIPE_MAP) : [] });
+      } else if (d.type === 'emit') {
+        var pl = d.payload && typeof d.payload === 'object' && !Array.isArray(d.payload) ? d.payload : { value: d.payload };
+        pl.source = 'flash2'; pl.machine = id;
+        _from = ev.source; try { EventBus.emit(String(d.name), pl); } finally { _from = null; }
+      } else if (d.type === 'pipe') {
+        var name = String(d.name), pipe = PIPE_MAP[name], params = d.params || {};
+        var run = !allows(f, 'pipes') ? Promise.resolve({ status: 403, error: 'This movie is not allowed to use pipes (add data-flash2="pipes" to its iframe)' })
+          : !pipe ? Promise.resolve({ status: 404, error: 'No pipe named "' + name + '" in this app' })
+          : pipe.method === 'GET' ? PipeSystem.fetch(name, params, params) : PipeSystem.execute(name, params, params);
+        Promise.resolve(run).then(function(r) { send(ev.source, { type: 'pipe-result', id: d.id, result: clean(r) }); },
+          function(err) { send(ev.source, { type: 'pipe-result', id: d.id, result: { status: 500, error: String(err && err.message || err) } }); });
+      } else if (d.type === 'setVar' && allows(f, 'vars')) {
+        MCE_VARS[String(d.name)] = String(d.value);
+        if (typeof _applyVisibility === 'function') _applyVisibility(MCE_VARS);
+        _from = ev.source; try { EventBus.emit('var:changed', { name: String(d.name), value: String(d.value), source: 'flash2', machine: id }); } finally { _from = null; }
+      }
+    });
+    function command(target, cmd, arg) {
+      movies().forEach(function(f) { if (!target || target === '*' || f.getAttribute('data-mce-id') === target) send(f.contentWindow, { type: 'command', cmd: cmd, arg: clean(arg) }); });
+    }
+    window.Flash2 = {
+      movies: movies,
+      command: command,
+      gotoAndPlay: function(target, frame) { command(target, 'gotoAndPlay', frame); },
+      gotoAndStop: function(target, frame) { command(target, 'gotoAndStop', frame); },
+      play: function(target) { command(target, 'play'); },
+      stop: function(target) { command(target, 'stop'); },
+      setVar: function(target, name, value) { command(target, 'setVar', { name: name, value: value }); }
+    };
+  })();
 })();`;
   },
   exportHTML() {

@@ -1,0 +1,232 @@
+{
+  "version": "1.0.0",
+  "project": { "name": "CRM Demo — Deep Path Loops" },
+  "_nextId": 9,
+  "runtimeStyle": "clean",
+  "rootOrder": ["M1"],
+
+  "events": {
+    "refreshData": { "name": "refreshData", "payload": "" }
+  },
+
+  "pipes": {
+    "getCrmData": {
+      "name": "getCrmData",
+      "method": "GET",
+      "collection": "crmData",
+      "endpoint": "/api/db/crmData",
+      "delay": 0,
+      "live": false,
+      "queryTemplate": "",
+      "description": "Returns one envelope document: { data: { contacts: [...], tasks: [...], companies: [...] } }. Demonstrates deep dot-path dataField resolution — loops below read \"data.contacts\" and \"data.tasks\", not just a flat top-level field."
+    }
+  },
+
+  "views": {},
+
+  "loops": {
+    "contactsList": {
+      "name": "contactsList",
+      "pipeName": "getCrmData",
+      "targetId": "M6",
+      "dataField": "data.contacts",
+      "clickEvent": "",
+      "clickView": "",
+      "clickValueField": "",
+      "description": "Reads the nested \"contacts\" array two levels deep inside the fetched envelope.",
+      "template": "<div style=\"display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #2a2a2a;border-radius:6px;margin-bottom:6px;background:#111\"><div style=\"width:36px;height:36px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0\">{{avatar_initials}}</div><div style=\"flex:1;min-width:0\"><div style=\"color:#fff;font-size:13px;font-weight:700\">{{first_name}} {{last_name}} <span style=\"color:#666;font-weight:400\">— {{role}}</span></div><div style=\"color:#999;font-size:11px;margin-top:2px\">{{company}} &middot; {{email}}</div></div><span style=\"font-size:9px;padding:2px 7px;border-radius:3px;text-transform:uppercase;font-weight:700;color:#fff;background:#333;flex-shrink:0\">{{status}}</span></div>",
+      "pageSize": 0,
+      "paginationId": ""
+    },
+    "tasksList": {
+      "name": "tasksList",
+      "pipeName": "getCrmData",
+      "targetId": "M8",
+      "dataField": "data.tasks",
+      "clickEvent": "",
+      "clickView": "",
+      "clickValueField": "",
+      "description": "Reads the nested \"tasks\" array two levels deep inside the fetched envelope.",
+      "template": "<div style=\"padding:10px 12px;border:1px solid #2a2a2a;border-radius:6px;margin-bottom:6px;background:#111\"><div style=\"display:flex;justify-content:space-between;gap:8px\"><span style=\"color:#fff;font-size:13px;font-weight:700\">{{title}}</span><span style=\"font-size:9px;padding:2px 7px;border-radius:3px;text-transform:uppercase;font-weight:700;color:#fff;background:#444;flex-shrink:0\">{{priority}}</span></div><div style=\"color:#999;font-size:11px;margin-top:4px\">{{description}}</div><div style=\"color:#666;font-size:10px;margin-top:6px\">Assigned: {{assigned_to}} &middot; Due {{due_date}} &middot; {{status}}</div></div>",
+      "pageSize": 0,
+      "paginationId": ""
+    }
+  },
+
+  "vars": {},
+  "logic": {},
+  "templates": {},
+
+  "css": "",
+
+  "dbCollections": [
+    {
+      "name": "crmData",
+      "isArray": false,
+      "seed": [
+        {
+          "data": {
+            "contacts": [
+              { "id": 1, "first_name": "Avery", "last_name": "Sinclair", "email": "avery.sinclair@example.com", "phone": "902-555-0141", "company": "Northfield Studio", "role": "Designer", "status": "active", "avatar_initials": "AS" },
+              { "id": 2, "first_name": "Marcus", "last_name": "Bellamy", "email": "marcus.bellamy@example.com", "phone": "902-555-0278", "company": "Ironwork Labs", "role": "Developer", "status": "active", "avatar_initials": "MB" },
+              { "id": 3, "first_name": "Priya", "last_name": "Nair", "email": "priya.nair@example.com", "phone": "902-555-0364", "company": "Clearwave Co.", "role": "Project Manager", "status": "active", "avatar_initials": "PN" },
+              { "id": 4, "first_name": "Cole", "last_name": "Whitmore", "email": "cole.whitmore@example.com", "phone": "902-555-0492", "company": "Northfield Studio", "role": "Copywriter", "status": "inactive", "avatar_initials": "CW" },
+              { "id": 5, "first_name": "Dana", "last_name": "Okafor", "email": "dana.okafor@example.com", "phone": "902-555-0531", "company": "Clearwave Co.", "role": "Marketing Lead", "status": "active", "avatar_initials": "DO" },
+              { "id": 6, "first_name": "Theo", "last_name": "Larsson", "email": "theo.larsson@example.com", "phone": "902-555-0617", "company": "Ironwork Labs", "role": "QA Engineer", "status": "active", "avatar_initials": "TL" },
+              { "id": 7, "first_name": "Simone", "last_name": "Hargrove", "email": "simone.hargrove@example.com", "phone": "902-555-0789", "company": "Apex Bridge", "role": "Sales Rep", "status": "active", "avatar_initials": "SH" },
+              { "id": 8, "first_name": "Owen", "last_name": "Brandt", "email": "owen.brandt@example.com", "phone": "902-555-0823", "company": "Apex Bridge", "role": "Developer", "status": "inactive", "avatar_initials": "OB" },
+              { "id": 9, "first_name": "Leila", "last_name": "Farooqi", "email": "leila.farooqi@example.com", "phone": "902-555-0945", "company": "Clearwave Co.", "role": "Designer", "status": "active", "avatar_initials": "LF" },
+              { "id": 10, "first_name": "Jude", "last_name": "Castellano", "email": "jude.castellano@example.com", "phone": "902-555-0102", "company": "Northfield Studio", "role": "Operations", "status": "active", "avatar_initials": "JC" }
+            ],
+            "tasks": [
+              { "id": 101, "title": "Design homepage wireframe", "description": "Create low-fidelity wireframes for the new landing page layout.", "assigned_to_id": 1, "assigned_to": "Avery Sinclair", "due_date": "2026-07-05", "priority": "high", "status": "in_progress", "category": "Design" },
+              { "id": 102, "title": "Fix login redirect bug", "description": "Users are being sent to a 404 after OAuth login on mobile.", "assigned_to_id": 2, "assigned_to": "Marcus Bellamy", "due_date": "2026-07-02", "priority": "urgent", "status": "in_progress", "category": "Development" },
+              { "id": 103, "title": "Q3 campaign brief", "description": "Write the strategic brief for the Q3 marketing push.", "assigned_to_id": 5, "assigned_to": "Dana Okafor", "due_date": "2026-07-10", "priority": "medium", "status": "not_started", "category": "Marketing" },
+              { "id": 104, "title": "Onboard Clearwave client", "description": "Complete the welcome call and send the onboarding package.", "assigned_to_id": 7, "assigned_to": "Simone Hargrove", "due_date": "2026-07-01", "priority": "high", "status": "complete", "category": "Sales" },
+              { "id": 105, "title": "Write API documentation", "description": "Document all public endpoints in the developer portal.", "assigned_to_id": 2, "assigned_to": "Marcus Bellamy", "due_date": "2026-07-15", "priority": "medium", "status": "not_started", "category": "Development" },
+              { "id": 106, "title": "Accessibility audit", "description": "Run a WCAG 2.1 audit across all core app screens.", "assigned_to_id": 6, "assigned_to": "Theo Larsson", "due_date": "2026-07-08", "priority": "medium", "status": "in_progress", "category": "QA" },
+              { "id": 107, "title": "Update brand style guide", "description": "Revise typography and colour tokens to match the new brand refresh.", "assigned_to_id": 9, "assigned_to": "Leila Farooqi", "due_date": "2026-07-12", "priority": "low", "status": "not_started", "category": "Design" },
+              { "id": 108, "title": "Draft email newsletter", "description": "Write July's customer newsletter including the product update section.", "assigned_to_id": 4, "assigned_to": "Cole Whitmore", "due_date": "2026-07-06", "priority": "medium", "status": "complete", "category": "Marketing" },
+              { "id": 109, "title": "Project kickoff — Apex Bridge", "description": "Facilitate the internal kickoff meeting and publish the project charter.", "assigned_to_id": 3, "assigned_to": "Priya Nair", "due_date": "2026-07-03", "priority": "high", "status": "complete", "category": "Management" },
+              { "id": 110, "title": "Inventory vendor contracts", "description": "Compile and tag all active vendor agreements in the shared drive.", "assigned_to_id": 10, "assigned_to": "Jude Castellano", "due_date": "2026-07-20", "priority": "low", "status": "not_started", "category": "Operations" },
+              { "id": 111, "title": "Regression test — v2.4 release", "description": "Run the full regression suite before the v2.4 production deploy.", "assigned_to_id": 6, "assigned_to": "Theo Larsson", "due_date": "2026-07-09", "priority": "urgent", "status": "in_progress", "category": "QA" },
+              { "id": 112, "title": "Sales pipeline review", "description": "Review and update all open opportunities in the CRM before end of month.", "assigned_to_id": 7, "assigned_to": "Simone Hargrove", "due_date": "2026-07-31", "priority": "medium", "status": "not_started", "category": "Sales" }
+            ],
+            "companies": [
+              { "id": 1, "name": "Northfield Studio", "industry": "Creative Agency", "country": "Canada" },
+              { "id": 2, "name": "Ironwork Labs", "industry": "Software", "country": "Canada" },
+              { "id": 3, "name": "Clearwave Co.", "industry": "Telecommunications", "country": "Canada" },
+              { "id": 4, "name": "Apex Bridge", "industry": "Consulting", "country": "Canada" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+
+  "machines": {
+    "M1": {
+      "id": "M1", "name": "root", "tag": "div",
+      "text": "",
+      "parentId": null, "children": ["M2", "M3", "M4", "M5", "M6", "M7", "M8"],
+      "css": { "background": "#000", "color": "#fff", "minHeight": "100vh", "padding": "32px 40px", "fontFamily": "'Inter','Helvetica Neue',Arial,sans-serif", "boxSizing": "border-box" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M2": {
+      "id": "M2", "name": "title", "tag": "h1",
+      "text": "CRM Demo — Deep Path Loops",
+      "parentId": "M1", "children": [],
+      "css": { "fontSize": "26px", "fontWeight": "900", "margin": "0 0 6px 0" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M3": {
+      "id": "M3", "name": "subtitle", "tag": "p",
+      "text": "Both lists below are loops reading a nested path — \"data.contacts\" and \"data.tasks\" — out of one fetched envelope object, not a flat top-level field.",
+      "parentId": "M1", "children": [],
+      "css": { "fontSize": "12px", "color": "#888", "margin": "0 0 20px 0", "maxWidth": "640px", "lineHeight": "1.6" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M4": {
+      "id": "M4", "name": "refresh-btn", "tag": "button",
+      "text": "&#8635; Refresh",
+      "parentId": "M1", "children": [],
+      "css": { "background": "#fff", "color": "#000", "border": "none", "fontSize": "11px", "fontWeight": "700", "letterSpacing": "1px", "textTransform": "uppercase", "cursor": "pointer", "padding": "8px 16px", "borderRadius": "4px", "marginBottom": "24px" },
+      "attrs": {},
+      "wires": [
+        { "eventName": "refreshData", "targetId": "", "action": "pipeOut", "actionArgs": "getCrmData" }
+      ],
+      "viewBinding": null,
+      "emitOnClick": "refreshData", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M5": {
+      "id": "M5", "name": "contacts-heading", "tag": "h3",
+      "text": "Contacts (data.contacts)",
+      "parentId": "M1", "children": [],
+      "css": { "fontSize": "13px", "fontWeight": "700", "color": "#a78bfa", "textTransform": "uppercase", "letterSpacing": "1px", "margin": "0 0 10px 0" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M6": {
+      "id": "M6", "name": "contacts-list", "tag": "div",
+      "text": "",
+      "parentId": "M1", "children": [],
+      "css": { "marginBottom": "28px", "maxWidth": "640px" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M7": {
+      "id": "M7", "name": "tasks-heading", "tag": "h3",
+      "text": "Tasks (data.tasks)",
+      "parentId": "M1", "children": [],
+      "css": { "fontSize": "13px", "fontWeight": "700", "color": "#a78bfa", "textTransform": "uppercase", "letterSpacing": "1px", "margin": "0 0 10px 0" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    },
+    "M8": {
+      "id": "M8", "name": "tasks-list", "tag": "div",
+      "text": "",
+      "parentId": "M1", "children": [],
+      "css": { "maxWidth": "640px" },
+      "attrs": {},
+      "wires": [], "viewBinding": null,
+      "emitOnClick": "", "emitOnInput": "",
+      "pipeBindings": [], "varWires": [],
+      "transferOnClick": { "fromId": "", "eventName": "" },
+      "inputTransform": { "filter": "", "arg": "" },
+      "outputTransform": { "filter": "", "arg": "" },
+      "code": "",
+      "timeline": { "duration": 1000, "loop": false, "autoplay": false, "keyframes": [] }
+    }
+  }
+}

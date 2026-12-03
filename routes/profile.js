@@ -3,13 +3,28 @@ const router           = express.Router();
 const User             = require('../models/User');
 const Project          = require('../models/Project');
 const ReservedUsername = require('../models/ReservedUsername');
-const { requireLogin, requireSubscription } = require('../middleware/auth');
+const { requireLogin } = require('../middleware/auth');
+const { rateLimit } = require('../middleware/rateLimit');
+const { saveAvatar, resetAvatar } = require('../lib/avatar');
 
-const RESERVED = new Set(['api', 'auth', 'stripe', 'admin', 'static', 'public', 'health', 'demo', 'gallery', 'examples', 'board', 'develop', 'flash', 'studio']);
-const USERNAME_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
+const avatarLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 20, keyFn: req => 'av:' + req.user._id, message: 'Too many photo changes — try again later.' });
+const avatarError = (res, e) => { if (e && e.status) return res.status(e.status).json({ error: e.message }); throw e; };
 
-// Claim a username (requires active subscription, admins bypass)
-router.post('/claim', requireLogin, requireSubscription, async (req, res) => {
+// Change your profile picture (shared with our-stuff.ca). Body: the image bytes,
+// already square-cropped and resized in the browser.
+router.post('/avatar', requireLogin, avatarLimit, express.raw({ type: () => true, limit: '3mb' }), async (req, res) => {
+  try { res.json(await saveAvatar(req.user, req.body)); } catch (e) { avatarError(res, e); }
+});
+// Go back to the Google photo
+router.delete('/avatar', requireLogin, async (req, res) => {
+  try { res.json(await resetAvatar(req.user)); } catch (e) { avatarError(res, e); }
+});
+
+// Shared with our-stuff.ca — one username namespace for both sites
+const { RESERVED, USERNAME_RE } = require('../lib/usernames');
+
+// Claim a username — free for anyone signed in
+router.post('/claim', requireLogin, async (req, res) => {
   const { username } = req.body;
   if (!username) return res.status(400).json({ error: 'username required' });
 

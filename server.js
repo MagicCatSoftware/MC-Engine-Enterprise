@@ -14,19 +14,18 @@ const { connect: connectMongo, mongoose } = require('./db/mongoose');
 const User            = require('./models/User');
 const Project         = require('./models/Project');
 const VarStore        = require('./models/VarStore');
-const { handleWebhook } = require('./routes/stripe');
 const EXAMPLES        = require('./data/examples');
 const BOARD_PROJECT   = require('./data/board-project');
 
 const app    = express();
+// nginx on the same machine forwards the visitor's address in X-Forwarded-For; trust only
+// that local hop so req.ip is the real visitor (rate limits and AI network limits rely on it)
+app.set('trust proxy', 'loopback');
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
 const ADMIN_KEY = process.env.ADMIN_KEY || 'changeme';
 const PORT      = process.env.PORT || 3000;
 const BASE_URL  = process.env.BASE_URL || `http://localhost:${PORT}`;
-
-// ── Stripe webhook (raw body, BEFORE json middleware) ──────────────────────────
-app.post('/stripe/webhook', express.raw({ type: 'application/json' }), handleWebhook);
 
 // ── Public file storage (served before auth middleware) ───────────────────────
 fs.mkdirSync(path.join(__dirname, 'public', 'media'), { recursive: true });
@@ -100,22 +99,21 @@ app.use('/api/components', require('./routes/components'));
 app.use('/api/ai',         require('./routes/ai'));
 app.use('/api/board',      require('./routes/board'));
 app.use('/api/flash',      require('./routes/flash'));
-app.use('/stripe',       require('./routes/stripe').router);
 
 app.get('/api/me', (req, res) => {
   if (!req.user) return res.json({ user: null });
   const u = req.user;
-  const { isAdmin, hasPaidAccess } = require('./middleware/auth');
+  const { isAdmin } = require('./middleware/auth');
+  const { isCustom } = require('./lib/avatar');
   res.json({
     user: {
       id:                 u._id,
       name:               u.name,
       email:              u.email,
       picture:            u.picture,
+      customPicture:      isCustom(u),
       username:           u.username,
-      subscriptionStatus: u.subscriptionStatus,
       isAdmin:            isAdmin(u),
-      hasPaidAccess:      hasPaidAccess(u) || isAdmin(u),
     },
   });
 });
@@ -268,7 +266,7 @@ function libraryPanelHTML() {
     MCE.machines[id] = {
       id: id, tag: 'iframe', name: 'Flash: ' + mv.name, text: '',
       css: { width: w + 'px', maxWidth: '100%', height: 'auto', aspectRatio: w + ' / ' + h, border: '0', display: 'block', margin: '24px 0' },
-      attrs: { src: location.origin + '/flash/play/' + mv.id, title: mv.name, allowfullscreen: 'true' },
+      attrs: { src: location.origin + '/flash/play/' + mv.id, title: mv.name, allow: 'autoplay; fullscreen', allowfullscreen: 'true', 'data-flash2': 'events pipes vars' }, // your own movie: full Flash2 bridge access
       children: [], parentId: null, wires: [], varWires: [], pipeBindings: [],
       viewBinding: null, dbSource: null, emitOnInput: '', emitOnClick: '',
       transferOnClick: { fromId: '', eventName: '' },
@@ -498,19 +496,14 @@ function cloudPanelHTML() {
   <div id="mcec-user-bar" style="display:none" class="mcec-user-bar">
     <img id="mcec-avatar" class="mcec-avatar" src="" alt="">
     <span id="mcec-user-name" class="mcec-user-name"></span>
-    <span id="mcec-sub-badge" class="mcec-sub-badge" style="display:none">Active</span>
+    <label class="mcec-btn" style="padding:2px 7px;font-size:10px;cursor:pointer" title="Change your profile picture (magiccatengine.com + our-stuff.ca)">Photo<input type="file" accept="image/*" hidden onchange="MCE_CLOUD.changePhoto(this)"></label>
+    <button class="mcec-btn" id="mcec-photo-reset" style="padding:2px 7px;font-size:10px;display:none" title="Switch back to your Google photo" onclick="MCE_CLOUD.resetPhoto()">Google photo</button>
     <button class="mcec-btn" style="padding:2px 7px;font-size:10px" onclick="MCE_CLOUD.logout()">Sign out</button>
   </div>
   <div id="mcec-gate-login" class="mcec-gate" style="display:none">
     <h3>Save your work to the cloud</h3>
     <p>Sign in with Google to save projects and build your profile page.</p>
     <button class="mcec-btn primary" onclick="MCE_CLOUD.loginGoogle()">Sign in with Google</button>
-  </div>
-  <div id="mcec-gate-subscribe" class="mcec-gate" style="display:none">
-    <h3>Get your profile page</h3>
-    <p>Subscribe to save unlimited projects and claim your own<br><strong>magiccatengine.com/username</strong></p>
-    <button class="mcec-btn green" onclick="MCE_CLOUD.subscribe()">Subscribe — $5/mo</button>
-    <button class="mcec-btn" onclick="MCE_CLOUD.logout()" style="font-size:10px;padding:2px 8px">Sign out</button>
   </div>
   <div id="mcec-gate-claim" class="mcec-gate" style="display:none">
     <h3>Claim your profile URL</h3>
@@ -528,15 +521,15 @@ function cloudPanelHTML() {
         <input type="checkbox" id="mcec-public-toggle" style="vertical-align:middle;accent-color:#a78bfa" onchange="MCE_CLOUD.setPublic(this.checked)">
         Public gallery
       </label>
-      &nbsp;·&nbsp;
-      <span style="color:#888;cursor:pointer" onclick="MCE_CLOUD.manageSubscription()">Manage subscription</span>
     </div>
     <div class="mcec-actions">
-      <button class="mcec-btn green" onclick="MCE_CLOUD.publish()" title="Publish to your public profile">&#128640; Publish</button>
+      <button class="mcec-btn green" onclick="MCE_CLOUD.publish()" title="Save what's in the editor and make it your live profile">&#128640; Publish</button>
       <button class="mcec-btn primary" onclick="MCE_CLOUD.save()">Save</button>
-      <button class="mcec-btn" onclick="MCE_CLOUD.saveAs()">Save As…</button>
+      <button class="mcec-btn" onclick="MCE_CLOUD.saveAs()" title="Save as a new version">Save As…</button>
       <button class="mcec-btn" onclick="MCE_CLOUD.newProject()">New</button>
       <button class="mcec-btn" onclick="MCE_CLOUD.refresh()" title="Refresh">&#8635;</button>
+      <button class="mcec-btn" onclick="MCE_CLOUD.openAI()" title="Build a profile with AI — saved as a new version">&#10024; AI</button>
+      <button class="mcec-btn" onclick="MCE_CLOUD.versions()" title="All your saved versions — choose which one is your live profile">Versions</button>
     </div>
     <div class="mcec-list" id="mcec-list"><div class="mcec-empty">Loading…</div></div>
   </div>
@@ -546,6 +539,7 @@ function cloudPanelHTML() {
 (function() {
   var _id      = null;
   var _user    = null;
+  var _pristine = null; // the editor's starter demo as first shown — autosave leaves it alone until it's edited
   var _statusEl = document.getElementById('mcec-status');
   var _listEl   = document.getElementById('mcec-list');
   var _nameEl   = document.getElementById('mcec-proj-name');
@@ -567,7 +561,7 @@ function cloudPanelHTML() {
   }
 
   function showPanel(id) {
-    ['mcec-gate-login','mcec-gate-subscribe','mcec-gate-claim','mcec-panel-main']
+    ['mcec-gate-login','mcec-gate-claim','mcec-panel-main']
       .forEach(function(x){ document.getElementById(x).style.display='none'; });
     var el = document.getElementById(id);
     if (el) el.style.display = id === 'mcec-panel-main' ? 'flex' : '';
@@ -578,8 +572,7 @@ function cloudPanelHTML() {
     document.getElementById('mcec-user-bar').style.display='flex';
     document.getElementById('mcec-avatar').src   = user.picture || '';
     document.getElementById('mcec-user-name').textContent = user.name || user.email;
-    var badge = document.getElementById('mcec-sub-badge');
-    badge.style.display = user.hasPaidAccess ? '' : 'none';
+    document.getElementById('mcec-photo-reset').style.display = user.customPicture ? '' : 'none';
   }
 
   function renderProfileBar(user) {
@@ -604,7 +597,6 @@ function cloudPanelHTML() {
     renderUserBar(_user);
 
     if (!_user) { showPanel('mcec-gate-login'); return; }
-    if (!_user.isAdmin && !_user.hasPaidAccess) { showPanel('mcec-gate-subscribe'); return; }
     if (!_user.username) { showPanel('mcec-gate-claim'); return; }
 
     renderProfileBar(_user);
@@ -650,8 +642,44 @@ function cloudPanelHTML() {
     _nameEl.textContent = n || '';
   }
 
+function mceSquarePhoto(file, size) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h), c = document.createElement('canvas');
+      c.width = c.height = size;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.imageSmoothingQuality = 'high';
+      // portrait photos: crop a little above centre, where faces usually are
+      x.drawImage(img, (w - s) / 2, h > w ? (h - s) * 0.3 : (h - s) / 2, s, s, 0, 0, size, size);
+      c.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not read that image')); }, 'image/jpeg', 0.88);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file isn't an image this browser can open")); };
+    img.src = url;
+  });
+}
+function mceUploadPhoto(url, file, headers) {
+  return mceSquarePhoto(file, 512).then(function (blob) {
+    return fetch(url, { method: 'POST', credentials: 'include', headers: Object.assign({ 'Content-Type': 'image/jpeg' }, headers || {}), body: blob });
+  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Upload failed'); return j; }); });
+}
   window.MCE_CLOUD = {
     loginGoogle: function() { window.location.href = '/auth/google'; },
+
+    changePhoto: function(input) {
+      if (!input.files[0]) return;
+      status('Uploading photo…');
+      mceUploadPhoto('/api/profile/avatar', input.files[0]).then(function(j) {
+        document.getElementById('mcec-avatar').src = j.picture; input.value = ''; status('Photo updated', true);
+        if (_user) { _user.picture = j.picture; _user.customPicture = true; renderUserBar(_user); } else loadUser();
+      }, function(e) { status(e.message, false); input.value = ''; });
+    },
+    resetPhoto: function() {
+      apiFetch('/api/profile/avatar', { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(j) {
+        document.getElementById('mcec-avatar').src = j.picture || ''; status('Back to your Google photo', true);
+        if (_user) { _user.picture = j.picture; _user.customPicture = false; renderUserBar(_user); } else loadUser();
+      });
+    },
 
     async logout() {
       await apiFetch('/auth/logout', { method: 'POST' });
@@ -660,30 +688,12 @@ function cloudPanelHTML() {
       showPanel('mcec-gate-login');
     },
 
-    async subscribe() {
-      status('Redirecting to checkout…');
-      try {
-        var res = await apiFetch('/stripe/create-checkout', { method: 'POST' });
-        var j = await res.json();
-        if (j.url) window.location.href = j.url;
-        else status('Error: ' + (j.error || 'unknown'), false);
-      } catch(e) { status('Error: ' + e.message, false); }
-    },
-
     async setPublic(isPublic) {
       if (!_id) return status('Save a profile first', false);
       try {
         await apiFetch('/api/projects/' + _id, { method: 'PUT', body: JSON.stringify({ public: isPublic }) });
         status(isPublic ? 'Profile added to community gallery ✓' : 'Profile removed from gallery ✓', true);
       } catch(e) { status('Could not update', false); }
-    },
-
-    async manageSubscription() {
-      try {
-        var res = await apiFetch('/stripe/portal', { method: 'POST' });
-        var j = await res.json();
-        if (j.url) window.open(j.url, '_blank');
-      } catch(e) { status('Could not open portal', false); }
     },
 
     _checkTimer: null,
@@ -719,29 +729,37 @@ function cloudPanelHTML() {
       } catch(e) { status('Error: ' + e.message, false); }
     },
 
+    // Save what's in the editor (to the version that's open, or a new one) and make it live.
+    // The previously live version stays in My profile versions.
     async publish() {
-      var data = mceData();
-      if (!data) return status('MCE not ready', false);
-      var name = (MCE && MCE.project && MCE.project.name) || 'My Profile';
+      if (typeof MCE === 'undefined' || !(MCE.rootOrder || []).length) return status('Nothing to publish yet — build something first', false);
       status('Publishing…');
+      if (!(await MCE_CLOUD.save(true)) || !_id) return status('Could not save — please try again', false);
       try {
-        var res = await apiFetch('/api/projects/publish', {
-          method: 'POST',
-          body: { name: name, data: data }
-        });
-        if (!res.ok) { var e = await res.json(); throw new Error(e.error || res.statusText); }
-        var j = await res.json();
-        if (j.url) {
-          status('Live at magiccatengine.com' + j.url, true);
-        } else {
-          status('Published!', true);
-        }
+        var j = await makeLive(_id);
+        status(j.url ? 'Live at magiccatengine.com' + j.url : 'Published!', true);
       } catch(e) { status('Error: ' + e.message, false); }
     },
 
+    openAI: function() {
+      document.getElementById('mce-cloud-panel').classList.remove('open');
+      listProjects().then(function(list) {
+        var ai = list.filter(function(p) { return p.source === 'ai' && p.aiPrompt; })[0];
+        openAIBuilder(ai ? ai.aiPrompt : aiTemplate(), false, ai && ai.aiMedia);
+      }, function() { openAIBuilder(aiTemplate(), false); });
+    },
+    versions: function() {
+      document.getElementById('mce-cloud-panel').classList.remove('open');
+      openVersions();
+    },
+
+    _hold: false, // set while a new version is being created, so autosave can't write into the old one
     async save(silent) {
       var data = mceData();
       if (!data) return silent ? null : status('MCE not ready', false);
+      if (silent && MCE_CLOUD._hold) return false;
+      if (silent && !_id && _pristine && _pristine === JSON.stringify([data.rootOrder, data.machines])) return false; // untouched starter demo
+      if (!_id && !data.rootOrder.length) return silent ? false : status('Nothing to save yet', false); // don't create empty projects
       var name = (MCE.project && MCE.project.name) || 'Untitled';
       var ind = document.getElementById('autosave-status');
       if (!silent) status('Saving…');
@@ -757,9 +775,11 @@ function cloudPanelHTML() {
         syncName();
         if (!silent) { status('Saved: ' + name, true); MCE_CLOUD.refresh(); }
         if (ind) { ind.textContent = 'Saved'; setTimeout(function() { if (ind.textContent === 'Saved') ind.textContent = ''; }, 2500); }
+        return true;
       } catch(e) {
         if (!silent) status('Error: ' + e.message, false);
         if (ind) ind.textContent = '⚠ save failed';
+        return false;
       }
     },
 
@@ -809,12 +829,10 @@ function cloudPanelHTML() {
     },
 
     async setProfile(id, name) {
-      if (!confirm('Set "' + name + '" as your public profile page?')) return;
+      if (!confirm('Make "' + name + '" your live profile page? Your current one stays saved in Versions.')) return;
       try {
-        var res = await apiFetch('/api/projects/' + id, { method: 'PUT', body: { isProfile: true } });
-        if (!res.ok) throw new Error('Failed');
-        status('Profile updated', true);
-        MCE_CLOUD.refresh();
+        await makeLive(id);
+        status('Live profile updated', true);
       } catch(e) { status('Error: ' + e.message, false); }
     },
 
@@ -833,14 +851,14 @@ function cloudPanelHTML() {
         if (tog && profileProj) tog.checked = !!profileProj.public;
         _listEl.innerHTML = list.map(function(p) {
           var d = p.updated_at ? new Date(p.updated_at).toLocaleDateString() : '';
-          var safeName = String(p.name).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,"\\\\'");
-          var profileStar = p.isProfile ? '<span title="Profile page" style="color:#a78bfa;font-size:10px">&#9733;</span>' : '';
-          return '<div class="mcec-item">' +
-            profileStar +
-            '<span class="mcec-item-name" onclick="MCE_CLOUD.load(\\'' + p.id + '\\')">' + p.name + '</span>' +
+          return '<div class="mcec-item" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' +
+            (p.source === 'ai' ? '<span title="Built with AI">&#10024;</span>' : '') +
+            '<span class="mcec-item-name" data-act="load" title="Open in the editor">' + esc(p.name) + '</span>' +
+            (p.isProfile
+              ? '<span title="This is your live profile" style="font-size:9px;font-weight:800;letter-spacing:1px;color:#4ade80;border:1px solid #16a34a;border-radius:3px;padding:1px 4px">LIVE</span>'
+              : '<button class="mcec-btn" style="padding:2px 5px;font-size:9px" data-act="profile" title="Make this your live profile"' + (p.empty ? ' disabled' : '') + '>Use as profile</button>') +
             '<span class="mcec-item-date">' + d + '</span>' +
-            '<button class="mcec-btn" style="padding:2px 5px;font-size:9px" title="Set as profile page" onclick="MCE_CLOUD.setProfile(\\'' + p.id + '\\',\\'' + safeName + '\\')">&#9733;</button>' +
-            '<button class="mcec-btn danger" style="padding:2px 6px;font-size:10px" onclick="MCE_CLOUD.delete(\\'' + p.id + '\\',\\'' + safeName + '\\')">&#215;</button>' +
+            (p.isProfile ? '' : '<button class="mcec-btn danger" style="padding:2px 6px;font-size:10px" data-act="delete" title="Delete">&#215;</button>') +
           '</div>';
         }).join('');
       } catch(e) {
@@ -848,6 +866,14 @@ function cloudPanelHTML() {
       }
     }
   };
+
+  _listEl.addEventListener('click', function(e) {
+    var t = e.target.closest('[data-act]'), row = t && t.closest('[data-id]');
+    if (!row || t.disabled) return;
+    if (t.dataset.act === 'load') MCE_CLOUD.load(row.dataset.id);
+    else if (t.dataset.act === 'profile') MCE_CLOUD.setProfile(row.dataset.id, row.dataset.name);
+    else if (t.dataset.act === 'delete') MCE_CLOUD.delete(row.dataset.id, row.dataset.name);
+  });
 
   document.getElementById('mce-cloud-toggle').addEventListener('click', function() {
     var panel = document.getElementById('mce-cloud-panel');
@@ -858,9 +884,9 @@ function cloudPanelHTML() {
     }
   });
 
-  // Handle post-OAuth/checkout redirects
+  // Handle post-OAuth redirects
   var params = new URLSearchParams(window.location.search);
-  if (params.get('auth') === 'success' || params.get('checkout') === 'success') {
+  if (params.get('auth') === 'success') {
     history.replaceState({}, '', window.location.pathname);
     document.getElementById('mce-cloud-panel').classList.add('open');
     loadUser();
@@ -872,6 +898,323 @@ function cloudPanelHTML() {
   // It used to PUT whatever was in memory the instant a tab closed/refreshed,
   // which repeatedly clobbered published profiles with stale/partial in-memory
   // state from old tabs. Saving is explicit now — the Save button only.
+
+  // ── Profile versions + "Build your profile with AI" ─────────────────────────
+  // Every AI build is saved as its own project (source 'ai'); work built by hand is saved
+  // with Save / Save As / "Save the editor as a new version". Any saved version can be made
+  // the live profile (POST /api/projects/:id/make-profile). Nothing is ever overwritten.
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var BTN = 'padding:10px 18px;border-radius:999px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;border:1px solid #2a2a44;background:transparent;color:#cbd5e1;';
+  var BTN_MAIN = BTN + 'background:#a78bfa;color:#0b0b18;border-color:#a78bfa;';
+  var ROW = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px';
+  var TITLE = 'font-size:22px;font-weight:700;margin-bottom:6px';
+  var SUB = 'color:#94a3b8;margin:0 0 14px;line-height:1.5';
+  function when(d) { return new Date(d || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function username() { return (_user && _user.username) || (window.MCE_PROFILE && window.MCE_PROFILE.username) || ''; }
+  function aiTemplate() {
+    var n = (_user && _user.name) || (window.MCE_PROFILE && window.MCE_PROFILE.name) || '[your name]';
+    return ['Build me a profile page for our-stuff.ca.', '', 'My name: ' + n, 'What I do: [e.g. wedding photographer in Halifax]',
+      'About me: [2–3 sentences about you, in your own words]', 'Show off: [projects, hobbies, favourite things, links]',
+      'Style: [e.g. dark and minimal · bright and playful · cozy cabin · retro arcade]'].join(String.fromCharCode(10));
+  }
+  function overlay(id, width) {
+    var old = document.getElementById(id); if (old) old.remove();
+    var ov = document.createElement('div'); ov.id = id;
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(6,6,15,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;font:14px system-ui,sans-serif;color:#e2e8f0';
+    ov.innerHTML = '<div style="width:min(' + (width || 640) + 'px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:#0f0f1e;border:1px solid #2a2a44;border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)"></div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov && !ov.dataset.busy) ov.remove(); });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  function listProjects() {
+    return apiFetch('/api/projects').then(function (r) { if (!r.ok) throw new Error('Please sign in again.'); return r.json(); });
+  }
+  function makeLive(id) {
+    return apiFetch('/api/projects/' + id + '/make-profile', { method: 'POST' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not change your profile.'); MCE_CLOUD.refresh(); return j; });
+    });
+  }
+  function profileLinks() {
+    var u = encodeURIComponent(username());
+    return '<a target="_blank" rel="noopener" href="https://our-stuff.ca/' + u + '" style="' + BTN_MAIN + '">View on our-stuff.ca ↗</a>' +
+      '<a target="_blank" rel="noopener" href="/' + u + '" style="' + BTN + '">magiccatengine.com/' + u + ' ↗</a>';
+  }
+
+  // Attachments are uploaded to the person's media as soon as they're picked (photos are
+  // shrunk first, so phone pictures upload fast), then passed to the AI by URL.
+  var ATT_MAX = { style: 1, images: 8, audio: 3 };
+  function shrinkImage(file, max) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not read that image.')); }, 'image/jpeg', 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t an image this browser can open — try a JPG or PNG.')); };
+      img.src = url;
+    });
+  }
+  function prepFile(kind, f) {
+    if (kind === 'audio') {
+      if (f.size > 25 * 1024 * 1024) return Promise.reject(new Error('“' + f.name + '” is over 25 MB.'));
+      return Promise.resolve({ blob: f, name: f.name });
+    }
+    if (/gif$/i.test(f.type) && f.size < 4 * 1024 * 1024) return Promise.resolve({ blob: f, name: f.name }); // keep animation
+    return shrinkImage(f, kind === 'style' ? 1280 : 1600).then(function (b) { return { blob: b, name: f.name.replace(/[.][^.]*$/, '') + '.jpg' }; });
+  }
+
+  function openAIBuilder(prompt, autorun, media) {
+    var ov = overlay('mce-ai-profile', 800), box = ov.firstChild, name = '', timer = null, uploading = 0, lastQuota = null;
+    var att = { style: (media && media.style) || null, images: ((media && media.images) || []).slice(), audio: ((media && media.audio) || []).slice() };
+    var q = function (s) { return box.querySelector(s); };
+    var slot = function (kind, title, help, btn, accept) {
+      return '<div data-slot="' + kind + '" style="flex:1 1 210px;min-width:0;border:1px dashed #33335a;border-radius:12px;padding:12px;background:#0b0b18">' +
+        '<div style="font-weight:700;font-size:13px;color:#e2e8f0">' + title + ' <span style="font-weight:400;color:#64748b">· optional</span></div>' +
+        '<p style="margin:4px 0 8px;font-size:12px;color:#94a3b8;line-height:1.4">' + help + '</p>' +
+        '<div class="mai-items" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>' +
+        '<label style="' + BTN + 'padding:6px 12px;font-size:12px">' + btn + '<input type="file" accept="' + accept + '"' + (kind === 'style' ? '' : ' multiple') + ' hidden></label>' +
+        '<div class="mai-up" style="font-size:12px;color:#94a3b8;margin-top:6px"></div></div>';
+    };
+    box.innerHTML = '<div style="' + TITLE + '">✨ Build your profile with AI</div>' +
+      '<p style="' + SUB + '">Describe yourself, add photos, music, or a picture whose style you love — and the AI builds a whole page. Every build is saved as a new version: your first one goes live, and after that you choose which version is your profile.</p>' +
+      '<textarea class="mai-prompt" rows="7" maxlength="2000" style="width:100%;box-sizing:border-box;background:#06060f;color:#e2e8f0;border:1px solid #2a2a44;border-radius:10px;padding:12px;font:13px/1.5 system-ui,sans-serif;resize:vertical"></textarea>' +
+      '<div class="mai-att" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
+        slot('style', '🎨 Style inspiration', 'A phone photo of a painting, a poster, fabric, a room… The AI takes its colours and mood.', 'Add a picture', 'image/*') +
+        slot('images', '🖼 Photos', 'Up to 8. The AI places them on your page and writes captions.', 'Add photos', 'image/*') +
+        slot('audio', '🎵 Music & audio', 'Up to 3 tracks (MP3, M4A, WAV, OGG), added as players.', 'Add audio', 'audio/*') +
+      '</div>' +
+      '<div class="mai-progress" hidden style="margin-top:14px"><div style="height:6px;border-radius:3px;background:#1e1e36;overflow:hidden"><div class="mai-bar" style="height:100%;width:3%;background:linear-gradient(90deg,#a78bfa,#f472b6);transition:width .8s"></div></div><p class="mai-step" style="color:#cbd5e1;margin:10px 0 0"></p></div>' +
+      '<p class="mai-err" style="color:#f87171;margin:10px 0 0"></p>' +
+      '<div class="mai-acts" style="' + ROW + ';justify-content:flex-end">' +
+        '<button class="mai-versions" style="' + BTN + '">My profile versions</button>' +
+        '<span class="mai-quota" style="margin-right:auto;align-self:center;font-size:12px;color:#94a3b8"></span>' +
+        '<button class="mai-cancel" style="' + BTN + '">Cancel</button>' +
+        '<button class="mai-go" style="' + BTN_MAIN + '">✨ Build it</button></div>';
+    q('.mai-prompt').value = prompt;
+    q('.mai-cancel').onclick = function () { ov.remove(); };
+    q('.mai-versions').onclick = function () { ov.remove(); openVersions(); };
+    q('.mai-go').onclick = run;
+
+    function upMsg(kind, t, bad) { var m = box.querySelector('[data-slot="' + kind + '"] .mai-up'); m.textContent = t; m.style.color = bad ? '#f87171' : '#94a3b8'; }
+    function renderAtt() {
+      ['style', 'images', 'audio'].forEach(function (k) {
+        var list = k === 'style' ? (att.style ? [att.style] : []) : att[k], s = box.querySelector('[data-slot="' + k + '"]');
+        s.querySelector('.mai-items').innerHTML = list.map(function (a, i) {
+          var rm = '<button data-rm="' + k + ':' + i + '" title="Remove" style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-size:13px;line-height:20px;padding:0">×</button>';
+          return k === 'audio'
+            ? '<div style="position:relative;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;padding:6px 30px 6px 8px;border:1px solid #2a2a44;border-radius:8px;font-size:12px"><span>🎵</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(a.name) + '</span>' + rm + '</div>'
+            : '<div style="position:relative;' + (k === 'style' ? 'width:100%;height:120px' : 'width:62px;height:62px') + ';border-radius:8px;overflow:hidden;border:1px solid #2a2a44"><img src="' + esc(a.url) + '" alt="' + esc(a.name) + '" title="' + esc(a.name) + '" style="width:100%;height:100%;object-fit:cover;display:block">' + rm + '</div>';
+        }).join('');
+        s.querySelector('label').style.display = list.length >= ATT_MAX[k] ? 'none' : '';
+      });
+    }
+    box.querySelector('.mai-att').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rm]'); if (!b) return;
+      var p = b.dataset.rm.split(':');
+      if (p[0] === 'style') att.style = null; else att[p[0]].splice(+p[1], 1);
+      renderAtt();
+    });
+    box.querySelectorAll('[data-slot] input[type=file]').forEach(function (inp) {
+      inp.onchange = function () {
+        var k = inp.closest('[data-slot]').dataset.slot, files = Array.prototype.slice.call(inp.files || []);
+        var room = ATT_MAX[k] - (k === 'style' ? (att.style ? 1 : 0) : att[k].length);
+        inp.value = '';
+        if (files.length > room) { files = files.slice(0, room); }
+        if (!files.length) return;
+        uploading++; upMsg(k, 'Uploading ' + files.length + (files.length > 1 ? ' files…' : ' file…'));
+        Promise.all(files.map(function (f) { return prepFile(k, f); }))
+          .then(function (ready) {
+            var fd = new FormData();
+            ready.forEach(function (r) { fd.append('files', r.blob, r.name); });
+            return apiFetch('/api/files/upload', { method: 'POST', body: fd });
+          })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Upload failed.'); return j.uploaded || []; }); })
+          .then(function (up) {
+            if (!up.length) throw new Error('That file type isn’t supported.');
+            up.forEach(function (u, i) {
+              var item = { url: u.url, name: up.length === files.length ? files[i].name : u.name };
+              if (k === 'style') att.style = item; else att[k].push(item);
+            });
+            upMsg(k, up.length < files.length ? 'Some files were skipped (unsupported type).' : '', up.length < files.length);
+            renderAtt();
+          })
+          .catch(function (e) { upMsg(k, e.message, true); })
+          .then(function () { uploading--; });
+      };
+    });
+    renderAtt();
+    showQuota();
+    if (autorun) run();
+
+    // "3 of 5 AI designs left today" — and no Build button once they're used up
+    function showQuota(qt) {
+      (qt ? Promise.resolve(qt) : apiFetch('/api/ai/quota').then(function (r) { return r.ok ? r.json() : null; })).then(function (qt) {
+        var el = q('.mai-quota'), go = q('.mai-go');
+        if (!qt || !el) return;
+        if (qt.unlimited) { el.textContent = 'Unlimited AI designs (admin)'; return; }
+        if (qt.blocked) { el.textContent = 'AI designs are paused for your network'; q('.mai-err').textContent = qt.notice; }
+        else el.textContent = qt.remaining
+          ? qt.remaining + (qt.network ? ' AI designs left today on your network' : ' of ' + qt.limit + ' AI designs left today')
+          : (qt.network ? 'Your network’s daily limit is reached' : 'Daily limit reached') + ' — next design in ' + qt.nextIn;
+        el.style.color = qt.remaining ? '#94a3b8' : '#fbbf24';
+        go.disabled = !qt.remaining; go.style.opacity = qt.remaining ? '' : '.45'; go.style.cursor = qt.remaining ? 'pointer' : 'not-allowed';
+      }, function () {});
+    }
+
+    function run() {
+      var text = q('.mai-prompt').value.trim();
+      if (!text || q('.mai-go').disabled) return;
+      if (uploading) { q('.mai-err').textContent = 'Just a moment — your files are still uploading.'; return; }
+      var steps = ['Reading your description…', 'Choosing colours and fonts…', 'Writing your About section…', 'Laying out your page…', 'Making it look good on phones…', 'Adding your contact form…', 'Almost there…'];
+      if (att.style) steps.unshift('Studying your style picture…');
+      if (att.images.length) steps.splice(3, 0, 'Placing your photos…');
+      if (att.audio.length) steps.splice(steps.length - 2, 0, 'Adding your music…');
+      var hadLive = true;
+      name = 'AI profile · ' + when();
+      ov.dataset.busy = '1';
+      q('.mai-err').textContent = ''; q('.mai-acts').style.display = 'none'; q('.mai-prompt').disabled = true; q('.mai-progress').hidden = false;
+      q('.mai-att').style.cssText += ';opacity:.5;pointer-events:none';
+      var t0 = Date.now();
+      timer = setInterval(function () {
+        var s = (Date.now() - t0) / 1000;
+        q('.mai-bar').style.width = Math.min(92, 3 + s * 1.2) + '%';
+        q('.mai-step').textContent = steps[Math.min(steps.length - 1, Math.floor(s / 10))];
+      }, 500);
+      listProjects().then(function (list) {
+          hadLive = list.some(function (p) { return p.isProfile && !p.empty; });
+          // number AI builds so versions made the same minute are easy to tell apart
+          var n = list.reduce(function (m, p) { var x = /^AI profile ([0-9]+)/.exec(p.name); return x ? Math.max(m, +x[1]) : m; }, 0);
+          name = 'AI profile ' + (n + 1) + ' · ' + when();
+        }, function () {})
+        .then(function () {
+          return fetch('/api/ai/generate', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, mode: 'profile', media: att }) });
+        })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'The AI builder is unavailable right now.'); return j; }); })
+        .then(function (j) {
+          lastQuota = j.quota || null;
+          // the new page is a new version: detach from whatever was open, and keep autosave out until it has its own id
+          MCE_CLOUD._hold = true; _id = null;
+          UI._loadJSON({ version: '1.0.0', project: { name: name }, rootOrder: [j.rootId], machines: j.machines, events: j.events || {}, pipes: j.pipes || {},
+            views: j.views || {}, loops: j.loops || {}, vars: j.vars || {}, logic: {}, css: j.css || '', dbCollections: [], _nextId: 1 });
+          return apiFetch('/api/projects', { method: 'POST', body: { name: name, data: mceData(), source: 'ai', aiPrompt: text, aiMedia: j.media || att } });
+        })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error('Your page was built but could not be saved (' + (j.error || r.status) + '). Press Save in the ☁ panel to keep it.'); return j; }); })
+        .then(function (j) {
+          _id = j.id; MCE_CLOUD._hold = false; syncName(); MCE_CLOUD.refresh();
+          return hadLive ? 'draft' : makeLive(j.id).then(function () { return 'live'; });
+        })
+        .then(function (state) { clearInterval(timer); delete ov.dataset.busy; done(state, _id, text); })
+        .catch(function (e) {
+          clearInterval(timer); delete ov.dataset.busy; MCE_CLOUD._hold = false;
+          q('.mai-progress').hidden = true; q('.mai-acts').style.display = 'flex'; q('.mai-prompt').disabled = false;
+          q('.mai-att').style.opacity = ''; q('.mai-att').style.pointerEvents = '';
+          q('.mai-err').textContent = e.message; q('.mai-go').textContent = 'Try again';
+          showQuota();
+        });
+    }
+    function done(state, id, text) {
+      box.innerHTML = (state === 'live'
+        ? '<div style="' + TITLE + '">🎉 Your profile is live</div><p style="' + SUB + '">Saved as <b>' + esc(name) + '</b> and set as your profile. Build more versions any time and pick the one you like best.</p><div style="' + ROW + '">' + profileLinks() + '</div>'
+        : '<div style="' + TITLE + '">✨ New version saved</div><p style="' + SUB + '"><b>' + esc(name) + '</b> is open in the editor. Your live profile hasn’t changed — make this one live if you like it better.</p>' +
+          '<div style="' + ROW + '"><button class="mai-live" style="' + BTN_MAIN + '">Use as my profile</button></div>') +
+        '<div style="' + ROW + '"><button class="mai-again" style="' + BTN + '">✨ Build another version</button><button class="mai-versions" style="' + BTN + '">My profile versions</button><button class="mai-edit" style="' + BTN + '">Keep editing</button></div>' +
+        '<p class="mai-err" style="color:#f87171;margin:10px 0 0"></p>';
+      q('.mai-again').onclick = function () { openAIBuilder(text, false, att); };
+      if (lastQuota && !lastQuota.unlimited) {
+        var left = lastQuota.remaining;
+        q('.mai-err').style.color = left ? '#94a3b8' : '#fbbf24';
+        q('.mai-err').textContent = lastQuota.blocked ? lastQuota.notice
+          : left ? left + (lastQuota.network ? ' AI designs left today on your network.' : ' of ' + lastQuota.limit + ' AI designs left today.')
+          : 'That was your last AI design for today — you can build another in ' + lastQuota.nextIn + '. You can still edit any version by hand.';
+        if (!left) { q('.mai-again').disabled = true; q('.mai-again').style.opacity = '.45'; q('.mai-again').style.cursor = 'not-allowed'; }
+      }
+      q('.mai-versions').onclick = function () { ov.remove(); openVersions(); };
+      q('.mai-edit').onclick = function () { ov.remove(); };
+      if (q('.mai-live')) q('.mai-live').onclick = function () {
+        this.disabled = true;
+        makeLive(id).then(function () { done('live', id, text); }, function (e) { q('.mai-err').textContent = e.message; q('.mai-live').disabled = false; });
+      };
+    }
+  }
+
+  function openVersions() {
+    var ov = overlay('mce-versions'), box = ov.firstChild, lastPrompt = '', lastMedia = null;
+    box.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="' + TITLE + ';margin:0;flex:1">My profile versions</div><button class="mv-close" style="' + BTN + 'padding:6px 14px">Close</button></div>' +
+      '<p style="' + SUB + '">Everything you’ve saved — pages the AI built and pages you made yourself. The <b style="color:#4ade80">LIVE</b> one is what people see at our-stuff.ca/' + esc(username()) + '.</p>' +
+      '<div class="mv-list" style="display:flex;flex-direction:column;gap:8px"><p style="color:#64748b">Loading…</p></div>' +
+      '<div style="' + ROW + ';margin-top:16px"><button class="mv-ai" style="' + BTN_MAIN + '">✨ Build a new version with AI</button><button class="mv-save" style="' + BTN + '">Save the editor as a new version</button></div>' +
+      '<p class="mv-msg" style="color:#94a3b8;margin:10px 0 0;min-height:18px"></p>';
+    var listEl = box.querySelector('.mv-list');
+    function msg(t, bad) { var m = box.querySelector('.mv-msg'); m.textContent = t; m.style.color = bad ? '#f87171' : '#94a3b8'; }
+    function render() {
+      listProjects().then(function (list) {
+        var ai = list.filter(function (p) { return p.source === 'ai' && p.aiPrompt; })[0];
+        lastPrompt = ai ? ai.aiPrompt : ''; lastMedia = ai ? ai.aiMedia : null;
+        if (!list.length) { listEl.innerHTML = '<p style="color:#64748b">Nothing saved yet — build one with AI, or make a page in the editor and save it.</p>'; return; }
+        listEl.innerHTML = list.map(function (p) {
+          var small = BTN + 'padding:6px 12px;font-size:13px;';
+          return '<div data-id="' + esc(p.id) + '" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border:1px solid ' + (p.isProfile ? '#16a34a' : '#2a2a44') + ';border-radius:12px;background:' + (p.isProfile ? '#0d1a12' : '#0b0b18') + '">' +
+            '<div style="flex:1;min-width:190px"><div class="mv-name" style="font-weight:600;color:#e2e8f0">' + esc(p.name) + '</div>' +
+            '<div style="font-size:12px;color:#64748b;margin-top:2px"' + (p.aiPrompt ? ' title="' + esc(p.aiPrompt) + '"' : '') + '>' +
+              (p.source === 'ai' ? '✨ Built with AI' : '✋ Built by hand') + ' · ' + when(p.updated_at) + (p.empty ? ' · empty' : '') + (String(p.id) === String(_id) ? ' · <span style="color:#a78bfa">open now</span>' : '') + '</div></div>' +
+            (p.isProfile ? '<span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#4ade80;padding:5px 11px;border:1px solid #16a34a;border-radius:999px">LIVE</span>' : '') +
+            '<button data-act="open" style="' + small + '"' + (p.empty ? ' disabled' : '') + '>Open</button>' +
+            (p.isProfile ? '' :
+              '<button data-act="live" style="' + small + 'border-color:#16a34a;color:#4ade80"' + (p.empty ? ' disabled' : '') + '>Use as my profile</button>' +
+              '<button data-act="del" style="' + small + 'color:#f87171;border-color:#7f1d1d">Delete</button>') +
+            '</div>';
+        }).join('');
+      }).catch(function (e) { listEl.innerHTML = '<p style="color:#f87171">' + esc(e.message) + '</p>'; });
+    }
+    listEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b || b.disabled) return;
+      var row = b.closest('[data-id]'), id = row.dataset.id, nm = row.querySelector('.mv-name').textContent;
+      if (b.dataset.act === 'open') { ov.remove(); MCE_CLOUD.load(id); }
+      else if (b.dataset.act === 'live') {
+        b.disabled = true;
+        makeLive(id).then(function () { msg('“' + nm + '” is now your live profile.'); render(); }, function (err) { msg(err.message, true); b.disabled = false; });
+      } else if (b.dataset.act === 'del') {
+        if (!b.dataset.sure) {
+          b.dataset.sure = '1'; b.textContent = 'Really delete?';
+          setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 4000);
+          return;
+        }
+        apiFetch('/api/projects/' + id, { method: 'DELETE' }).then(function (r) {
+          if (!r.ok) throw new Error('Could not delete that version.');
+          if (String(_id) === String(id)) _id = null;
+          msg('Deleted “' + nm + '”.'); render(); MCE_CLOUD.refresh();
+        }).catch(function (err) { msg(err.message, true); });
+      }
+    });
+    box.querySelector('.mv-close').onclick = function () { ov.remove(); };
+    box.querySelector('.mv-ai').onclick = function () { ov.remove(); openAIBuilder(lastPrompt || aiTemplate(), false, lastMedia); };
+    box.querySelector('.mv-save').onclick = function () {
+      if (typeof MCE === 'undefined' || !(MCE.rootOrder || []).length) return msg('The editor is empty — build something first.', true);
+      var nm = 'My page · ' + when(), prevName = MCE.project && MCE.project.name;
+      if (MCE.project) MCE.project.name = nm;
+      MCE_CLOUD._hold = true;
+      apiFetch('/api/projects', { method: 'POST', body: { name: nm, data: mceData() } }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.error || 'Could not save.');
+          _id = j.id; MCE_CLOUD._hold = false; syncName(); msg('Saved as “' + nm + '”.'); render(); MCE_CLOUD.refresh();
+        });
+      }).catch(function (err) { MCE_CLOUD._hold = false; if (MCE.project) MCE.project.name = prevName; msg(err.message, true); });
+    };
+    render();
+  }
+
+  // engine.html's own DOMContentLoaded handler (registered earlier) has loaded the starter demo by now
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!_id && typeof MCE !== 'undefined') _pristine = JSON.stringify([MCE.rootOrder, MCE.machines]);
+  });
+
+  // Arriving from the our-stuff.ca front page with a prompt (see /ai-profile): open the builder
+  // with it filled in, so they can add photos / music / a style picture before building
+  if (window.MCE_AI_PROFILE) window.addEventListener('load', function () { setTimeout(function () { openAIBuilder(window.MCE_AI_PROFILE.prompt, false); }, 400); });
 
   // Auto-restore last saved project on page load
   if (window.MCE_PROFILE && window.MCE_PROFILE.isOwner && window.MCE_PROFILE.data && window.MCE_PROFILE.projectId) {
@@ -905,8 +1248,8 @@ function landingPageHTML(user) {
   const userData = user ? {
     name: user.name || '',
     picture: user.picture || '',
+    customPicture: require('./lib/avatar').isCustom(user),
     username: user.username || '',
-    subscriptionStatus: user.subscriptionStatus || '',
   } : null;
 
   return `<!DOCTYPE html>
@@ -1010,6 +1353,8 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
     <span class="nav-user" id="nav-user-info" style="display:none">
       <img id="nav-avatar" src="" alt="">
       <span id="nav-name"></span>
+      <label class="btn-ghost" style="cursor:pointer" title="Upload a new profile picture — it shows on magiccatengine.com and our-stuff.ca">Change photo<input type="file" accept="image/*" hidden onchange="MCELanding.changePhoto(this)"></label>
+      <a href="#" class="btn-ghost" id="nav-photo-reset" style="display:none" onclick="MCELanding.resetPhoto(); return false;">Use Google photo</a>
     </span>
     <a id="nav-editor-btn" href="#" class="btn btn-primary btn-sm" style="display:none">Open Editor →</a>
     <a id="nav-signin-btn" href="/auth/google" class="btn btn-outline btn-sm">Sign in with Google</a>
@@ -1022,7 +1367,7 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
   <h1>Build your profile<br>with a visual engine</h1>
   <div class="url-demo"><span>magiccatengine.com/</span>yourname</div><br>
   <div id="hero-cta">
-    <a href="/auth/google" class="btn btn-primary">Sign in with Google — free to start</a>
+    <a href="/auth/google" class="btn btn-primary">Sign in with Google — it's free</a>
     <a href="/demo" class="btn btn-outline" style="margin-left:10px">Try the demo →</a>
     <a href="/gallery" class="btn btn-outline" style="margin-left:10px">Community →</a>
     <a href="/examples" class="btn btn-outline" style="margin-left:10px">100 Examples →</a>
@@ -1111,15 +1456,17 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
 </div>
 
 <div class="pricing" id="pricing">
-  <h2>Simple pricing</h2>
-  <p class="sub">One plan. Everything included.</p>
+  <h2>Free for everyone</h2>
+  <p class="sub">No subscription, no credit card. Sign in and start building.</p>
   <div class="price-box featured">
-    <div class="price-num">$5</div>
-    <div class="price-per">per month</div>
+    <div class="price-num">Free</div>
+    <div class="price-per">everything included</div>
     <ul class="price-list">
       <li>Your own profile URL</li>
       <li>Full visual IDE access</li>
       <li>Instant publishing</li>
+      <li>Flash2 animation studio</li>
+      <li>Your profile on our-stuff.ca</li>
     </ul>
     <div id="pricing-cta" style="width:100%">
       <a href="/auth/google" class="btn btn-primary" style="width:100%;justify-content:center">Get started →</a>
@@ -1167,6 +1514,7 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
     var info = document.getElementById('nav-user-info');
     info.style.display = 'flex';
     if (USER.picture) document.getElementById('nav-avatar').src = USER.picture;
+    if (USER.customPicture) document.getElementById('nav-photo-reset').style.display = '';
     document.getElementById('nav-name').textContent = USER.name || '';
     var btn = document.getElementById('nav-editor-btn');
     if (USER.username) {
@@ -1205,19 +1553,38 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
     }
   }
 
+function mceSquarePhoto(file, size) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h), c = document.createElement('canvas');
+      c.width = c.height = size;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.imageSmoothingQuality = 'high';
+      // portrait photos: crop a little above centre, where faces usually are
+      x.drawImage(img, (w - s) / 2, h > w ? (h - s) * 0.3 : (h - s) / 2, s, s, 0, 0, size, size);
+      c.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not read that image')); }, 'image/jpeg', 0.88);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file isn't an image this browser can open")); };
+    img.src = url;
+  });
+}
+function mceUploadPhoto(url, file, headers) {
+  return mceSquarePhoto(file, 512).then(function (blob) {
+    return fetch(url, { method: 'POST', credentials: 'include', headers: Object.assign({ 'Content-Type': 'image/jpeg' }, headers || {}), body: blob });
+  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Upload failed'); return j; }); });
+}
   window.MCELanding = {
+    changePhoto: function(input) {
+      if (!input.files[0]) return;
+      mceUploadPhoto('/api/profile/avatar', input.files[0]).then(function() { location.reload(); }, function(e) { alert(e.message); input.value = ''; });
+    },
+    resetPhoto: function() {
+      fetch('/api/profile/avatar', { method: 'DELETE', credentials: 'include' }).then(function() { location.reload(); });
+    },
     logout: async function() {
       await apiFetch('/auth/logout', { method: 'POST' });
       location.href = '/';
-    },
-
-    subscribe: async function() {
-      try {
-        var res = await apiFetch('/stripe/create-checkout', { method: 'POST' });
-        var j = await res.json();
-        if (j.url) location.href = j.url;
-        else alert('Error: ' + (j.error || 'unknown'));
-      } catch(e) { alert('Error: ' + e.message); }
     },
 
     showClaim: function() {
@@ -1294,16 +1661,6 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
   renderHeroCTA();
   renderPricingCTA();
 
-  // Handle post-checkout redirect
-  var params = new URLSearchParams(location.search);
-  if (params.get('checkout') === 'success' && USER) {
-    history.replaceState({}, '', '/');
-    if (USER.username) {
-      location.href = '/develop/' + encodeURIComponent(USER.username);
-    } else {
-      MCELanding.showClaim();
-    }
-  }
 })();
 </script>
 </body>
@@ -1636,7 +1993,7 @@ function flashCloudBarHTML() {
     return fetch(url, { method: method, credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
   }
-  function canSave() { return me && me.hasPaidAccess; }
+  function canSave() { return !!me; }
   function status(t) { $('#mcf-status').textContent = t; $('#mcf-save').title = 'Save to your Magic Cat Engine account (Ctrl+S)' + (t ? ' · ' + t : ''); }
   function setMovie(id, isPub) {
     movieId = id; published = !!isPub;
@@ -1661,9 +2018,26 @@ function flashCloudBarHTML() {
 
   FS.onChange = function () { if (movieId) { dirty = true; status('Unsaved changes'); } };
 
+  // Video/audio is too big to live inside the movie: when signed in it goes to the
+  // account's MCEngine media storage (/api/files, 1 GB quota) and the movie keeps the URL.
+  // Resolves null when signed out so the studio falls back to embedding small files.
+  FS.storeMedia = function (file) {
+    if (!me || !/^(video|audio)[/]/.test(file.type)) return Promise.resolve(null);
+    var fd = new FormData(); fd.append('files', file, file.name);
+    status('Uploading ' + file.name + '…');
+    return fetch('/api/files/upload', { method: 'POST', credentials: 'include', body: fd }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error((j && j.error) || ('Upload of ' + file.name + ' failed (HTTP ' + r.status + ')'));
+        var u = j.uploaded && j.uploaded[0];
+        if (!u) throw new Error(file.name + ': this file type is not accepted for upload');
+        status('Uploaded ' + file.name);
+        return location.origin + u.url;
+      });
+    });
+  };
+
   function needAccount() {
     if (!me) { location.href = '/auth/google?return=' + encodeURIComponent(location.pathname + location.search); return true; }
-    if (!canSave()) { FS.toast('Cloud saving needs an active Magic Cat Engine subscription'); setTimeout(function () { location.href = '/'; }, 1600); return true; }
     return false;
   }
 
@@ -1710,7 +2084,7 @@ function flashCloudBarHTML() {
     var link = location.origin + '/flash/play/' + m.id, p = FS.getProject();
     $('#mcf-pub-title').textContent = 'Published · ' + m.name;
     $('#mcf-link').value = link; $('#mcf-open').href = link;
-    $('#mcf-iframe').value = '<iframe src="' + link + '" width="' + p.width + '" height="' + p.height + '" style="border:0;max-width:100%;aspect-ratio:' + p.width + ' / ' + p.height + ';height:auto" allowfullscreen></iframe>';
+    $('#mcf-iframe').value = '<iframe src="' + link + '" width="' + p.width + '" height="' + p.height + '" style="border:0;max-width:100%;aspect-ratio:' + p.width + ' / ' + p.height + ';height:auto" allow="autoplay; fullscreen" allowfullscreen></iframe>';
     closeAll(); $('#mcf-publish').classList.add('open');
   }
 
@@ -1748,9 +2122,10 @@ function flashCloudBarHTML() {
 function flashPlayerHTML(movie, runtime) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${htmlEsc(movie.name)} — Flash2 · Magic Cat Engine</title>
-<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}body{display:grid;place-items:center}canvas{display:block}</style>
+<style>html,body{margin:0;height:100%;background:${/^#[0-9a-f]{3,8}$/i.test((movie.data && movie.data.bg) || '') ? movie.data.bg : '#111'};overflow:hidden}body{display:grid;place-items:center}canvas{display:block${movie.data && movie.data.captureTouch ? ';touch-action:none' : ''}}</style>
 </head><body>
 <canvas id="movie" tabindex="0"></canvas>
+<button id="snd" hidden style="position:fixed;right:10px;bottom:10px;z-index:2;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(17,17,17,.82);border:1px solid #444;border-radius:16px;padding:6px 12px;cursor:pointer">🔇 Click for sound</button>
 <script>
 ${runtime}
 </script>
@@ -1762,6 +2137,11 @@ var player = Flicker.embed('#movie', ${scriptJSON(movie.data)}, { fit: true });
 var cv = document.getElementById('movie');
 if (window.top === window) cv.focus();
 else cv.addEventListener('pointerdown', function () { cv.focus({ preventScroll: true }); });
+// Browsers keep sound off until the viewer interacts; offer a button when the movie has any
+var snd = document.getElementById('snd');
+if ((player.hasAutoMedia ? player.hasAutoMedia() : player.hasMedia()) && !player.audioOk) snd.hidden = false;
+player.options.onAudioUnlock = function () { snd.hidden = true; };
+snd.addEventListener('click', function () { player.unlockAudio(); });
 </script>
 </body></html>`;
 }
@@ -1824,6 +2204,17 @@ app.get('/demo', (req, res) => {
   res.send(html);
 });
 
+// ── "Build your profile with AI" (from the our-stuff.ca front page) ──────────
+// Holds the prompt in the session through Google sign-in and username claiming,
+// then the editor picks it up and runs the AI builder.
+app.get('/ai-profile', (req, res) => {
+  const prompt = String(req.query.prompt || '').trim().slice(0, 2000);
+  if (prompt) req.session.aiPrompt = prompt;
+  if (!req.user) return res.redirect('/auth/google?return=' + encodeURIComponent('/ai-profile'));
+  if (!req.user.username) return res.redirect('/');   // claim a username; that lands in /develop/<name>
+  res.redirect('/develop/' + req.user.username);
+});
+
 // ── Editor route (/develop/:username) ────────────────────────────────────────
 app.get('/develop/:username', async (req, res, next) => {
   try {
@@ -1851,7 +2242,14 @@ app.get('/develop/:username', async (req, res, next) => {
 
     const lastProject = await Project.findOne({ userId: req.user._id }, '_id name data').sort({ updatedAt: -1 });
 
+    let aiProfile = null;
+    if (req.session.aiPrompt) {
+      aiProfile = { prompt: req.session.aiPrompt };
+      delete req.session.aiPrompt;
+    }
+
     const inject = `<script>
+window.MCE_AI_PROFILE = ${scriptJSON(aiProfile)};
 window.MCE_PROFILE = {
   username:    ${JSON.stringify(req.user.username)},
   name:        ${JSON.stringify(req.user.name || '')},
@@ -1921,7 +2319,7 @@ tr:hover td{background:#0d0d1a}
 <table>
   <thead>
     <tr>
-      <th>Email</th><th>Name</th><th>Username</th><th>Status</th><th>Period ends</th><th>Permanent</th><th>Paid</th><th>Joined</th><th>Actions</th>
+      <th>Email</th><th>Name</th><th>Username</th><th>Joined</th><th>Actions</th>
     </tr>
   </thead>
   <tbody id="rows"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
@@ -1943,6 +2341,21 @@ tr:hover td{background:#0d0d1a}
   <table>
     <thead><tr><th>Username</th><th>Reason</th><th>Reserved by</th><th>Date</th><th></th></tr></thead>
     <tbody id="reserved-rows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h1 style="font-size:16px">AI design networks</h1>
+  <p class="muted" style="margin-bottom:10px">Each network (IP address) gets 10 AI profile designs a day, shared by everyone on it. A network where more than 3 accounts use AI designs within 24 hours is blocked automatically for 7 days. Blocks only stop AI designs — the rest of the site still works. Trusted networks (schools, offices) skip these limits; each account still has its own 5 a day. Records are forgotten 30 days after the last activity.</p>
+  <div class="reserve-form">
+    <input type="text" id="net-ip" placeholder="IP address to block">
+    <input type="text" id="net-reason" placeholder="reason (optional)">
+    <button onclick="Admin.blockNet(null, 7)">Block 7 days</button>
+    <button class="danger" onclick="Admin.blockNet(null, 0)">Block permanently</button>
+  </div>
+  <table>
+    <thead><tr><th>Network</th><th>Designs (24 h)</th><th>Accounts (24 h)</th><th>Last design</th><th>Status</th><th></th></tr></thead>
+    <tbody id="net-rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
   </table>
 </div>
 
@@ -1977,31 +2390,6 @@ tr:hover td{background:#0d0d1a}
     tr.appendChild(td(u.name || '—'));
     tr.appendChild(td(u.username || '—'));
 
-    var statusTd = document.createElement('td');
-    var badge = document.createElement('span');
-    badge.className = 'badge ' + (u.subscriptionStatus === 'active' ? 'active' : 'inactive');
-    badge.textContent = u.subscriptionStatus;
-    statusTd.appendChild(badge);
-    tr.appendChild(statusTd);
-
-    tr.appendChild(td(fmtDate(u.subscriptionPeriodEnd)));
-
-    var permTd = document.createElement('td');
-    var permBtn = document.createElement('button');
-    permBtn.textContent = u.isPermanent ? 'Yes ✕' : 'No';
-    if (u.isPermanent) permBtn.classList.add('danger');
-    permBtn.onclick = function() { Admin.togglePermanent(u.id, !u.isPermanent); };
-    permTd.appendChild(permBtn);
-    tr.appendChild(permTd);
-
-    var paidTd = document.createElement('td');
-    var paidBtn = document.createElement('button');
-    paidBtn.textContent = u.manualPaid ? 'Yes ✕' : 'No';
-    if (u.manualPaid) paidBtn.classList.add('danger');
-    paidBtn.onclick = function() { Admin.togglePaid(u.id, !u.manualPaid); };
-    paidTd.appendChild(paidBtn);
-    tr.appendChild(paidTd);
-
     tr.appendChild(td(fmtDate(u.createdAt)));
 
     var actionsTd = document.createElement('td');
@@ -2027,7 +2415,7 @@ tr:hover td{background:#0d0d1a}
         tbody.innerHTML = '';
         if (!j.users.length) {
           var tr = document.createElement('tr');
-          var c = document.createElement('td'); c.colSpan = 9; c.className = 'muted'; c.textContent = 'No users found.';
+          var c = document.createElement('td'); c.colSpan = 5; c.className = 'muted'; c.textContent = 'No users found.';
           tr.appendChild(c); tbody.appendChild(tr);
         } else {
           j.users.forEach(function(u) { tbody.appendChild(userRow(u)); });
@@ -2040,16 +2428,6 @@ tr:hover td{background:#0d0d1a}
     search() { state.q = document.getElementById('q').value.trim(); state.page = 1; Admin.load(); },
     nextPage() { state.page++; Admin.load(); },
     prevPage() { if (state.page > 1) { state.page--; Admin.load(); } },
-
-    async togglePermanent(id, value) {
-      try { await api('/api/admin/users/' + id + '/permanent', { method: 'POST', body: { value: value } }); Admin.load(); }
-      catch (e) { status('Error: ' + e.message, false); }
-    },
-
-    async togglePaid(id, value) {
-      try { await api('/api/admin/users/' + id + '/paid', { method: 'POST', body: { value: value } }); Admin.load(); }
-      catch (e) { status('Error: ' + e.message, false); }
-    },
 
     async setUsername(id, current) {
       var val = prompt('Set username (blank to clear):', current || '');
@@ -2102,12 +2480,64 @@ tr:hover td{background:#0d0d1a}
     async releaseReserved(username) {
       try { await api('/api/admin/reserved/' + encodeURIComponent(username), { method: 'DELETE' }); Admin.loadReserved(); }
       catch (e) { status('Error: ' + e.message, false); }
+    },
+
+    async loadNets() {
+      try {
+        var list = await api('/api/admin/ai-networks');
+        var tbody = document.getElementById('net-rows');
+        tbody.innerHTML = '';
+        if (!list.length) {
+          var tr0 = document.createElement('tr'), c0 = document.createElement('td');
+          c0.colSpan = 6; c0.className = 'muted'; c0.textContent = 'No AI designs from any network yet.';
+          tr0.appendChild(c0); tbody.appendChild(tr0); return;
+        }
+        list.forEach(function(n) {
+          var tr = document.createElement('tr');
+          var st = n.trusted ? 'Trusted'
+            : n.blocked ? 'Blocked ' + (n.blockedUntil === 'permanent' ? 'permanently' : 'until ' + new Date(n.blockedUntil).toLocaleString()) + ' — ' + (n.blockedBy === 'auto' ? 'automatic: ' : 'by ' + n.blockedBy + ': ') + n.blockedReason
+            : 'OK';
+          [n.key, String(n.designs24h), n.accounts24h.join(', ') || '—', n.lastAt ? new Date(n.lastAt).toLocaleString() : '—', st].forEach(function(text, i) {
+            var td = document.createElement('td'); td.textContent = text;
+            if (i === 2 || i === 4) td.style.whiteSpace = 'normal';
+            if (i === 4) td.style.color = n.trusted ? '#a78bfa' : n.blocked ? '#ef4444' : '#4ade80';
+            tr.appendChild(td);
+          });
+          var act = document.createElement('td'), box = document.createElement('div');
+          box.className = 'row-actions';
+          function b(label, fn, cls) { var x = document.createElement('button'); x.textContent = label; if (cls) x.className = cls; x.onclick = fn; box.appendChild(x); }
+          if (n.blocked) b('Unblock', function() { Admin.netAction('unblock', { key: n.key }); });
+          else {
+            b('Block 7 days', function() { Admin.blockNet(n.key, 7); });
+            b('Block permanently', function() { Admin.blockNet(n.key, 0); }, 'danger');
+          }
+          b(n.trusted ? 'Untrust' : 'Trust', function() { Admin.netAction('trust', { key: n.key, trusted: !n.trusted }); });
+          act.appendChild(box); tr.appendChild(act);
+          tbody.appendChild(tr);
+        });
+      } catch (e) { status('Error: ' + e.message, false); }
+    },
+
+    async blockNet(key, days) {
+      var body = { days: days, reason: document.getElementById('net-reason').value.trim() };
+      if (key) body.key = key; else { body.ip = document.getElementById('net-ip').value.trim(); if (!body.ip) return; }
+      try {
+        await api('/api/admin/ai-networks/block', { method: 'POST', body: body });
+        document.getElementById('net-ip').value = ''; document.getElementById('net-reason').value = '';
+        status('Network blocked', true); Admin.loadNets();
+      } catch (e) { status('Error: ' + e.message, false); }
+    },
+
+    async netAction(kind, body) {
+      try { await api('/api/admin/ai-networks/' + kind, { method: 'POST', body: body }); status('Done', true); Admin.loadNets(); }
+      catch (e) { status('Error: ' + e.message, false); }
     }
   };
 
   document.getElementById('q').addEventListener('keydown', function(e) { if (e.key === 'Enter') Admin.search(); });
   Admin.load();
   Admin.loadReserved();
+  Admin.loadNets();
 })();
 </script>
 </body>

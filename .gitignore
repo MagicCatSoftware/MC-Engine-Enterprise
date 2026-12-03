@@ -15,4 +15,10 @@ check_*.py
 cleanup_*.py
 patch_*.py
 run_*.py
+compare_*.py
+sync_*.py
+get_*.py
+list_remote.py
 adom-profile.json
+# local scratch files
+_full_preview.html

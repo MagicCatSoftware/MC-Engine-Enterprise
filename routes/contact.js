@@ -3,6 +3,17 @@ const router   = express.Router();
 const User     = require('../models/User');
 const DbRecord = require('../models/DbRecord');
 const { rateLimit } = require('../middleware/rateLimit');
+const http     = require('http');
+
+// Let our-stuff.ca (a separate process on this server) know, so the owner sees the
+// message arrive live in their our-stuff.ca inbox. Fire-and-forget; storage is the record.
+function notifyOurStuff(userId, info) {
+  const key = process.env.INTERNAL_NOTIFY_KEY; if (!key) return;
+  const body = JSON.stringify(Object.assign({ userId: String(userId) }, info));
+  const req = http.request({ host: '127.0.0.1', port: process.env.OURSTUFF_PORT || 3001, path: '/internal/contact', method: 'POST', timeout: 3000,
+    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'X-Internal-Key': key } });
+  req.on('error', () => {}); req.on('timeout', () => req.destroy()); req.end(body);
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +35,7 @@ router.post('/:username', contactLimit, async (req, res) => {
     if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address' });
 
     await DbRecord.create({ userId: owner._id, collection: 'contactMessages', data: { name, email, message } });
+    notifyOurStuff(owner._id, { name, preview: message.slice(0, 140) });
     res.status(201).json({ ok: true });
   } catch (e) { res.status(500).json({ error: 'Something went wrong — please try again.' }); }
 });

@@ -1,12 +1,10 @@
 const express    = require('express');
 const router     = express.Router();
 const FlashMovie = require('../models/FlashMovie');
-const { requireLogin, requireSubscription } = require('../middleware/auth');
+const { requireLogin } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/rateLimit');
 
-// Cloud storage for Flash2 (/flash) movies. Same gating as MCEngine
-// cloud projects: the studio itself is free, saving to an account is a paid
-// feature. Public playback lives in server.js (/flash/play/:id, /flash/embed/:id.js).
+// Cloud storage for Flash2 (/flash) movies — free for anyone signed in. Public playback lives in server.js (/flash/play/:id, /flash/embed/:id.js).
 
 // Imported JPG/PNGs are stored inside the movie as data URLs; MongoDB caps a
 // document at 16 MB, so leave headroom below that.
@@ -23,7 +21,7 @@ function validData(data) {
 
 const summary = m => ({ id: m._id, name: m.name, published: m.published, createdAt: m.createdAt, updatedAt: m.updatedAt });
 
-router.use(requireLogin, requireSubscription);
+router.use(requireLogin);
 
 router.get('/', async (req, res) => {
   const movies = await FlashMovie.find({ userId: req.user._id }, 'name published createdAt updatedAt').sort('-updatedAt');

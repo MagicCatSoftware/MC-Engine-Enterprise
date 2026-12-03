@@ -19,13 +19,15 @@ const ALLOWED_MIME = new Set([
   'image/jpeg','image/png','image/gif','image/webp','image/svg+xml','image/avif',
   'video/mp4','video/webm','video/ogg','video/quicktime',
   'audio/mpeg','audio/ogg','audio/wav','audio/mp4','audio/webm','audio/aac',
+  // what browsers actually report for .wav / .m4a / .mp3 on some platforms
+  'audio/x-wav','audio/wave','audio/vnd.wave','audio/x-m4a','audio/mp3','audio/x-aac','audio/flac','audio/x-flac',
 ]);
 
 function typeFromExt(ext) {
   const e = ext.replace('.', '').toLowerCase();
   if (['jpg','jpeg','png','gif','webp','svg','avif'].includes(e)) return 'image';
   if (['mp4','webm','ogv','mov'].includes(e))                      return 'video';
-  if (['mp3','ogg','wav','m4a','aac'].includes(e))                 return 'audio';
+  if (['mp3','ogg','wav','m4a','aac','flac'].includes(e))          return 'audio';
   return 'file';
 }
 
