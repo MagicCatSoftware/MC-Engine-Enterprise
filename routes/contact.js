@@ -22,6 +22,28 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // readable by the owner the same way any other live DB collection is (Live DB panel / GET /api/db/contactMessages while logged in).
 const contactLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: 'Too many messages sent — please try again later.' });
 
+// Same, for an our-stuff.ca page or business — used by Flash2 movies shown on the page
+// (they run on this site, so they can't post to our-stuff.ca). Lands in the owner's inbox.
+router.post('/page/:id', contactLimit, async (req, res) => {
+  try {
+    const { Page } = require('../models/Page');
+    const { urlOf } = require('../lib/pages');
+    const p = /^[a-f0-9]{24}$/i.test(req.params.id) ? await Page.findById(req.params.id) : null;
+    const owner = p && !p.hidden && await User.findById(p.ownerId, '_id bannedUntil');
+    if (!owner || (owner.bannedUntil && owner.bannedUntil > new Date())) return res.status(404).json({ error: 'Page not found' });
+
+    const name    = String(req.body.name    || '').trim().slice(0, 100);
+    const email   = String(req.body.email   || '').trim().slice(0, 200);
+    const message = String(req.body.message || '').trim().slice(0, 4000);
+    if (!name || !email || !message) return res.status(400).json({ error: 'Name, email, and message are required' });
+    if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address' });
+
+    await DbRecord.create({ userId: owner._id, collection: 'contactMessages', data: { name, email, message, via: p.name + ' (our-stuff.ca' + urlOf(p) + ')' } });
+    notifyOurStuff(owner._id, { name, preview: message.slice(0, 140) });
+    res.status(201).json({ ok: true });
+  } catch (e) { res.status(500).json({ error: 'Something went wrong — please try again.' }); }
+});
+
 router.post('/:username', contactLimit, async (req, res) => {
   try {
     const owner = await User.findOne({ username: req.params.username.toLowerCase() }, '_id');

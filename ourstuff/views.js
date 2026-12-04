@@ -58,6 +58,19 @@ nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-f
 .aispark{flex:none;width:52px;height:52px;border-radius:16px;background:var(--red);display:grid;place-items:center;font-size:26px;transform:rotate(-6deg);box-shadow:0 4px 0 var(--red-dark)}
 #ai-prompt{width:100%;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:16px/1.6 Nunito, system-ui, sans-serif;background:#fff;resize:vertical;outline:none;min-height:200px}
 #ai-prompt:focus{border-color:#b9c9ff;box-shadow:0 0 0 4px var(--soft)}
+.peditor .aibuild{margin-top:18px}.peditor .aibuild .aihead h2{font-size:23px}.peditor .aibuild .aispark{width:44px;height:44px;font-size:22px}
+.peditor #aiPrompt{width:100%;min-height:150px;font:15.5px/1.6 Nunito, system-ui, sans-serif}
+.aiatt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.aislot{border:1px dashed #e6c2bd;border-radius:12px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.aislot>span{color:var(--dim);line-height:1.4}.aislot .btn{align-self:flex-start;margin-top:auto}
+.btn.small{padding:6px 14px;font-size:13.5px;min-height:0}
+.aiitems{display:flex;flex-wrap:wrap;gap:6px}.aiitems:empty{display:none}
+.aithumb{position:relative;width:58px;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.aithumb img{width:100%;height:100%;object-fit:cover;display:block}
+.aislot[data-k=style] .aithumb{width:100%;height:96px}
+.aitrack{position:relative;width:100%;padding:6px 28px 6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.airm{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
+@media (max-width:640px){.aiatt{grid-template-columns:1fr}}
+.aiprog{height:8px;margin-top:12px;border-radius:4px;background:#f3d4d0;overflow:hidden}.aiprog i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
 .aiacts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .aiacts .hint{margin:0;min-height:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -109,6 +122,9 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 .pframe{margin-top:18px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#fff}
 .pframe iframe{display:block;width:100%;height:calc(100vh - 120px);min-height:520px;border:0}
 .pframe .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.pframe.isflash{background:#111}.pframe.isflash .bar{background:#fff}
+.pframe .pf-phone{display:none!important}
+@media (max-width:760px){.pframe .pf-wide{display:none!important}.pframe a.pf-phone{display:inline!important}.pframe iframe.pf-phone{display:block!important}}
 .cta{padding:40px 24px;text-align:center}
 .cta p{color:var(--dim);margin:8px auto 18px;max-width:440px}
 /* chat */
@@ -185,6 +201,57 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 .pflag{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-top:18px;padding:14px 18px;border:1px dashed #d8d8d8;border-radius:var(--radius);color:var(--dim);font-size:14.5px}
 .flagbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid #f1b9b3;background:#fff;color:var(--danger);font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:inherit}
 .flagbtn:hover{background:#fdecea;border-color:var(--danger)}
+/* pages & businesses */
+.dirhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid #d8d8d8;background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px;cursor:pointer;color:#333}
+.chip.on{background:#111;border-color:#111;color:#fff}
+.plogo{width:48px;height:48px;border-radius:14px;background:#111;color:#fff;display:inline-grid;place-items:center;font-family:Fredoka, "Baloo 2", system-ui, sans-serif;font-weight:700;font-size:20px;flex:none;overflow:hidden;object-fit:cover}
+.plogo img{width:100%;height:100%;object-fit:cover}
+.plogo.lg{width:72px;height:72px;font-size:28px;border-radius:18px}
+.plogo.xl{width:96px;height:96px;font-size:38px;border-radius:24px}
+.pcard{display:flex;flex-direction:column;gap:10px;text-decoration:none;padding:18px}
+.pcard:hover{border-color:#bbb}
+.pdesc{color:#555;font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pmeta{display:flex;gap:12px;color:var(--faint);font-size:13px;font-weight:700;margin-top:auto}
+.kindtag{font-size:12.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--red)}
+.pview .pviews{gap:6px}
+.pagedesc{margin-top:16px;font-size:17px}
+.hiddenbox{padding:14px 18px;margin-bottom:14px;background:#fdecea;border-color:#f7c1bb;color:#7a1a12}
+.bizinfo{margin-top:16px;padding:20px 22px}
+.bdesc{font-size:17px;margin-bottom:14px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px}
+.bgrid>div{display:flex;flex-direction:column;gap:2px}
+.bgrid b{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--faint)}
+.bhours table{border-collapse:collapse;font-size:14.5px}
+.bhours th{text-align:left;font-weight:700;padding:1px 14px 1px 0}
+.bizcontact{margin-top:18px;padding:20px 22px}
+.bizcontact h2{font-size:22px}
+.bizcontact label,.peditor label{display:block;font-weight:700;margin-top:12px}
+.bizcontact input,.bizcontact textarea,.peditor input:not([type=radio]):not([type=checkbox]):not([type=file]),.peditor textarea,.peditor select{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;outline:none;background:#fff;font-weight:400}
+.bizcontact .btn{margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.peditor h1{margin:6px 0 8px}
+.esec{padding:20px 22px;margin-top:16px}
+.esec h2{font-size:21px}
+.slugrow{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.slugrow span{padding:0 4px 0 12px;color:var(--dim);font-weight:600;white-space:nowrap}
+.peditor .slugrow input{border:0;margin:0;padding-left:0;border-radius:0}
+.srcopts{display:grid;gap:8px;margin-top:12px}
+.srcopt{display:grid!important;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;margin:0!important}
+.srcopt span{grid-column:2;color:var(--dim);font-weight:400;font-size:14px}
+.srcopt:has(input:checked){border-color:#111;background:#f6f6f6}
+.picker{margin-top:12px}
+.picker a{display:inline-block;margin-top:6px;font-size:14px;font-weight:700}
+.logorow{display:flex;align-items:center;gap:14px;margin-top:12px}
+.hours{display:grid;gap:6px;margin-top:6px}
+.hrow{display:grid;grid-template-columns:96px 1fr auto 1fr auto;gap:8px;align-items:center;font-size:14.5px}
+.peditor .hrow input[type=time]{margin:0;padding:6px 8px}
+.hrow label{margin:0;font-weight:600;display:flex;gap:4px;align-items:center}
+.eacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.linkbtn.danger{color:var(--danger);margin-left:auto}
+.addr{margin-top:8px}
+@media (max-width:560px){.two{grid-template-columns:1fr}.hrow{grid-template-columns:1fr 1fr;}.hrow>span:first-child{grid-column:1/-1;font-weight:800}.hrow>span:nth-child(3){display:none}}
 .osmodal{position:fixed;inset:0;z-index:60;background:rgba(17,17,17,.45);display:grid;place-items:center;padding:16px}
 .osbox{background:#fff;border-radius:var(--radius);padding:24px;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .osbox h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-size:24px;margin-bottom:6px}
@@ -345,7 +412,7 @@ if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/appeals/updates').then(funct
 }).catch(() => {});
 `;
 
-const FOOTER = `<footer class="foot"><b>ourstuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/rules">Rules</a></footer>`;
+const FOOTER = `<footer class="foot"><b>ourstuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/rules">Rules</a></footer>`;
 
 function avatarHTML(u, cls) {
   const initial = esc(((u.name || u.username || '?').trim()[0] || '?').toUpperCase());
@@ -386,7 +453,7 @@ function renderPeople(el, list, emptyMsg) {
 
 // "Build your profile with AI": a fill-in-the-blanks prompt that hands off to Magic Cat
 // Engine's AI builder (magiccatengine.com/ai-profile → sign in → editor builds + saves it).
-const AI_PROMPT = `Build me a profile page for our-stuff.ca.
+const AI_PROMPT = `Build me an animated Flash2 profile for our-stuff.ca.
 
 My name: [your name]
 What I do: [e.g. wedding photographer in Halifax]
@@ -397,7 +464,7 @@ Style: [e.g. dark and minimal · bright and playful · cozy cabin — or add a p
 function aiBuildSection(signedIn) {
   return `<section class="section card aibuild" id="ai-build">
       <div class="aihead"><span class="aispark" aria-hidden="true">✨</span><h2>Build your profile with AI</h2></div>
-      <p class="sub aisub">Fill in the <b>[brackets]</b> and Magic Cat Engine's AI builds your whole page — about, your stuff and a contact form. Next you can add <b>your photos</b>, <b>music</b>, and a <b>picture whose style you love</b> — like a phone photo of a painting — and the AI designs your page around it.</p>
+      <p class="sub aisub">Fill in the <b>[brackets]</b> and Magic Cat Engine's AI builds your profile as an animated <b>Flash2 movie</b> — an intro, your about, your stuff, a mini-game and a contact form, with a phone version too. Next you can add <b>your photos</b>, <b>music</b>, and a <b>picture whose style you love</b> — like a phone photo of a painting — and the AI designs your page around it.</p>
       <label for="ai-prompt" class="sr">Describe your profile</label>
       <textarea id="ai-prompt" rows="8" maxlength="1500" spellcheck="true">${esc(AI_PROMPT)}</textarea>
       <div class="aiacts"><button class="btn primary" id="ai-go">✨ Build my profile with AI</button>
@@ -655,6 +722,7 @@ function profile({ viewer, user, mce }) {
       : `<div class="card cta" style="margin-top:18px">${self
         ? `<h2>Your profile page is empty</h2><p>Build it with Magic Cat Engine — drag-and-drop pages, apps and Flash2 movies. It shows up here for everyone who visits our-stuff.ca/${esc(user.username)}.</p><a class="btn primary" href="${esc(mce)}/develop/${esc(user.username)}" target="_blank" rel="noopener">Build my profile ↗</a>`
         : `<h2>${esc(user.name.split(' ')[0])} hasn't built a profile yet</h2><p>You can still add them as a friend and chat.</p>`}</div>`}
+    <section class="section" id="ppages" hidden><div class="secthead"><h2>${self ? 'Your pages & businesses' : 'Pages & businesses'}</h2>${self ? '<span class="row" style="display:flex;gap:8px"><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a></span>' : ''}</div><div class="grid" id="ppgrid"></div></section>
     ${self ? '' : `<div class="pflag" id="report">
       <span>See something on this profile that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
       ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this profile</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent('/' + user.username + '#report')}">⚑ Sign in to report</a>`}
@@ -675,6 +743,17 @@ function profile({ viewer, user, mce }) {
       : '<button class="btn primary" data-act="request" data-u="' + u + '">Add friend</button>';
   }
   render();
+  // their pages and businesses
+  Promise.all(['page', 'business'].map(k => OS.api('GET', '/api/pages?kind=' + k + '&owner=' + encodeURIComponent(U.username)))).then(([pg, bz]) => {
+    const all = bz.concat(pg), sec = document.getElementById('ppages');
+    if (!all.length && rel !== 'self') return;
+    sec.hidden = false;
+    document.getElementById('ppgrid').innerHTML = all.length ? all.map(p => '<a class="card pcard" href="' + OS.esc(p.url) + '"><div class="prow">' +
+      (p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>') +
+      '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div><div class="puser">' + (p.kind === 'business' ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + '</div></div></div>' +
+      '<div class="pmeta"><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span></div></a>').join('')
+      : '<div class="card empty" style="grid-column:1/-1">Make a page for a project, club or Flash2 movie — or a page for your business.</div>';
+  }).catch(() => {});
   // the report bar beneath the profile
   const flag = document.getElementById('flagbtn');
   if (flag) flag.addEventListener('click', () => OS.report({ type: 'profile', username: U.username, what: '@' + U.username + '’s profile' }));
@@ -706,7 +785,7 @@ function inbox({ viewer, mce }) {
     return '<article class="li" data-id="' + m.id + '" style="flex-direction:column;align-items:stretch;gap:8px' + (m.read ? '' : ';background:var(--soft)') + '">' +
       '<div style="display:flex;gap:12px;align-items:center"><span class="av sm">' + OS.esc((m.name.trim()[0] || '?').toUpperCase()) + '</span>' +
       '<div class="meta"><div class="pname">' + OS.esc(m.name) + (m.read ? '' : ' <span class="badge" style="background:var(--accent)">new</span>') + '</div>' +
-      '<div class="puser">' + OS.esc(m.email) + ' · ' + when(m.at) + '</div></div></div>' +
+      '<div class="puser">' + OS.esc(m.email) + ' · ' + when(m.at) + (m.via ? ' · via ' + OS.esc(m.via) : '') + '</div></div></div>' +
       '<div style="white-space:pre-wrap;overflow-wrap:anywhere;padding-left:44px">' + OS.esc(m.message) + '</div>' +
       '<div class="acts" style="padding-left:44px"><a class="btn sm" href="' + reply + '">Reply by email</a>' + (m.read ? '' : '<button class="btn sm" data-read>Mark read</button>') + '<button class="btn sm" data-del>Delete</button></div></article>';
   }
@@ -848,4 +927,324 @@ function appeal({ viewer, state }) {
   return layout({ title: 'Appeal — our-stuff.ca', viewer, body, script });
 }
 
-module.exports = { home, search, welcome, friends, messages, profile, inbox, rules, appeal, notFound };
+// ── Pages and businesses ──────────────────────────────────────────────────────
+const KIND_TXT = {
+  page: { one: 'page', many: 'pages', Title: 'Pages', path: '/pages', blurb: 'Pages people made for their projects, clubs, art and Flash2 movies.' },
+  business: { one: 'business', many: 'businesses', Title: 'Businesses', path: '/business', blurb: 'Local shops, makers and services — find them, follow them and get in touch.' },
+};
+function pageDirectory({ viewer, kind, categories, category }) {
+  const K = KIND_TXT[kind], other = kind === 'page' ? 'business' : 'page';
+  const body = `<main class="page">
+    <div class="dirhead"><div><h1>${K.Title}</h1><p class="sub">${esc(K.blurb)}</p></div>
+      <a class="btn primary" href="${viewer ? K.path + '/new' : '/login?return=' + encodeURIComponent(K.path + '/new')}">+ Create a ${K.one}</a></div>
+    <form class="bigsearch" id="ds" style="margin-top:18px">${ICON_SEARCH}<input name="q" type="search" placeholder="Search ${K.many}" aria-label="Search ${K.many}" autocomplete="off"></form>
+    ${kind === 'business' ? `<div class="chips" id="cats"><button class="chip${category ? '' : ' on'}" data-cat="">All</button>${categories.map(c => `<button class="chip${c === category ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    <section class="section"><div class="grid" id="dir"><div class="card empty" style="grid-column:1/-1">Loading…</div></div></section>
+    <p class="sub" style="margin-top:26px">Looking for ${KIND_TXT[other].many}? <a href="${KIND_TXT[other].path}">Browse ${KIND_TXT[other].many} →</a></p>
+  </main>`;
+  const script = `
+  const KIND = ${json(kind)}; let cat = ${json(category || '')}, q = '', seq = 0;
+  const dir = document.getElementById('dir');
+  function card(p) {
+    const logo = p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>';
+    return '<a class="card pcard" href="' + OS.esc(p.url) + '"><div class="prow">' + logo + '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div>' +
+      '<div class="puser">' + (p.category ? OS.esc(p.category) + ' · ' : '') + 'by @' + OS.esc(p.owner ? p.owner.username : '?') + '</div></div></div>' +
+      (p.description ? '<p class="pdesc">' + OS.esc(p.description) + '</p>' : '') +
+      '<div class="pmeta"><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><span>' + p.views + ' view' + (p.views === 1 ? '' : 's') + '</span>' + (p.ready ? '' : '<span>coming soon</span>') + '</div></a>';
+  }
+  async function load() {
+    const my = ++seq, j = await OS.api('GET', '/api/pages?kind=' + KIND + '&q=' + encodeURIComponent(q) + '&category=' + encodeURIComponent(cat)); if (my !== seq) return;
+    dir.innerHTML = j.length ? j.map(card).join('') : '<div class="card empty" style="grid-column:1/-1">' + (q || cat ? 'Nothing matches.' : 'None yet — be the first!') + '</div>';
+  }
+  document.getElementById('ds').addEventListener('submit', e => { e.preventDefault(); });
+  let t; document.querySelector('#ds input').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value.trim(); load(); }, 250); });
+  const cats = document.getElementById('cats');
+  if (cats) cats.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; cats.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); history.replaceState(null, '', cat ? '?category=' + encodeURIComponent(cat) : location.pathname); load(); });
+  load();`;
+  return layout({ title: K.Title + ' — our-stuff.ca', viewer, body, script });
+}
+
+function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
+  const K = KIND_TXT[kind], biz = kind === 'business', info = page ? page.info : { hours: [] };
+  const hoursRows = days.map((d, i) => { const h = (info.hours || []).find(x => x.day === i) || {};
+    return `<div class="hrow" data-day="${i}"><span>${esc(d)}</span><input type="time" name="open" value="${esc(h.open || '')}" aria-label="${esc(d)} opens"><span>–</span><input type="time" name="close" value="${esc(h.close || '')}" aria-label="${esc(d)} closes"><label><input type="checkbox" name="closed"${h.closed ? ' checked' : ''}> Closed</label></div>`; }).join('');
+  const bizFields = biz ? `
+      <section class="card esec"><h2>Business details</h2><p class="sub">Shown on an info card above your page.</p>
+        <div class="logorow"><span class="plogo lg" id="logoPrev">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : esc((page ? page.name : '?').trim()[0] || '?')}</span>
+          ${page ? `<label class="btn">Upload logo<input type="file" accept="image/*" hidden id="logoIn"></label>` : '<span class="sub">You can add a logo after creating it.</span>'}</div>
+        <label>Category<select name="category">${categories.map(c => `<option${c === info.category ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <label>Address<input name="address" maxlength="200" value="${esc(info.address || '')}" placeholder="123 Water St, Halifax, NS"></label>
+        <div class="two"><label>Phone<input name="phone" maxlength="40" value="${esc(info.phone || '')}" placeholder="902-555-0123"></label>
+          <label>Website<input name="website" maxlength="200" value="${esc(info.website || '')}" placeholder="example.com"></label></div>
+        <label>Public email <span class="muted">(optional — the contact form works without it)</span><input name="email" type="email" maxlength="200" value="${esc(info.email || '')}"></label>
+        <label>Opening hours <span class="muted">(leave a day empty to not show it)</span></label><div class="hours">${hoursRows}</div>
+      </section>` : '';
+  const contentSec = page ? `
+      <section class="card esec"><h2>What your ${K.one} shows</h2><p class="sub">Pick one of your Flash2 movies or a page you built in Magic Cat Engine — you can switch any time.</p>
+        <div class="srcopts">
+          <label class="srcopt"><input type="radio" name="source" value="flash"${page.content.source === 'flash' ? ' checked' : ''}><b>⚡ A Flash2 movie</b><span>Plays full-width on your ${K.one}.</span></label>
+          <label class="srcopt"><input type="radio" name="source" value="project"${page.content.source === 'project' ? ' checked' : ''}><b>🐈 A Magic Cat Engine page</b><span>Any page you built or made with AI in the editor.</span></label>
+          <label class="srcopt"><input type="radio" name="source" value="none"${page.content.source === 'none' ? ' checked' : ''}><b>Nothing yet</b><span>${biz ? 'Just the info card for now.' : 'Shows “coming soon”.'}</span></label>
+        </div>
+        <div id="pickFlash" class="picker" hidden><label>Movie<select name="movieId"></select></label>
+          <label>On phones <span style="color:var(--dim);font-weight:400">(optional — a portrait movie, e.g. 400×720)</span><select name="phoneMovieId"></select></label><a href="${esc(mce)}/flash" target="_blank" rel="noopener">Make a new Flash2 movie ↗</a></div>
+        <div id="pickProject" class="picker" hidden><label>Magic Cat Engine page<select name="projectId"></select></label><a href="${esc(mce)}/develop/${esc(viewer.username)}" target="_blank" rel="noopener">Build one in Magic Cat Engine ↗</a></div>
+        <button type="button" class="linkbtn" id="refresh">↻ Refresh my movies and pages</button>
+      </section>` : '';
+  const aiTpl = biz
+    ? 'What we do: [e.g. family bakery — sourdough, pastries and custom cakes]\nOur story: [a few sentences in your own words]\nShow off: [your menu, services, products or specials]\nLinks: [Instagram, Facebook…]\nStyle: [e.g. warm and rustic · bold and modern · bright and playful]'
+    : 'What it’s about: [e.g. a Saturday hiking club in Cape Breton]\nThe story: [a few sentences in your own words]\nShow off: [events, projects, highlights, how to join]\nLinks: [Instagram, website…]\nStyle: [e.g. outdoorsy and earthy · neon and bold · soft pastels]';
+  const aiSec = `
+      <section class="card esec aibuild" id="aisec"><div class="aihead"><span class="aispark" aria-hidden="true">✨</span><h2>${page && page.content.source !== 'none' ? 'Rebuild it with AI' : 'Build it with AI'} <span class="muted" style="font-weight:400;font-size:15px">· optional</span></h2></div>
+        <p class="sub">Describe your ${K.one} and the AI turns it into an animated <b>Flash2 movie</b> — an intro, your story, your ${biz ? 'menu or services' : 'highlights'}, a mini-game and a contact form, with a phone version too.${biz ? ' Your address, phone and hours from below are added automatically.' : ''}${page && page.content.source !== 'none' ? ' It replaces what your ' + K.one + ' shows now (your old movies stay in Flash2).' : ''}</p>
+        <label for="aiPrompt" class="sr">Describe your ${K.one}</label>
+        <textarea id="aiPrompt" rows="6" maxlength="2000" spellcheck="true" data-tpl="${esc(aiTpl)}">${esc((page && page.aiPrompt) || aiTpl)}</textarea>
+        <div class="aiatt" id="aiAtt">
+          <div class="aislot" data-k="style"><b>🎨 Style picture</b><span>A photo of a painting, a poster${biz ? ', your shop sign' : ''}… the AI takes its colours and mood.</span><div class="aiitems"></div>
+            <label class="btn small">Add a picture<input type="file" accept="image/*" hidden></label></div>
+          <div class="aislot" data-k="images"><b>🖼 Photos</b><span>Up to 8 — shown in a gallery, with captions.</span><div class="aiitems"></div>
+            <label class="btn small">Add photos<input type="file" accept="image/*" multiple hidden></label></div>
+          <div class="aislot" data-k="audio"><b>🎵 Music</b><span>Up to 3 tracks (MP3, M4A, WAV, OGG), with play buttons.</span><div class="aiitems"></div>
+            <label class="btn small">Add music<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden></label></div>
+        </div>
+        <p class="hint" id="aiUp"></p>
+        <div class="aiprog" id="aiProg" hidden><i></i></div><p class="hint" id="aiStep"></p>
+        <div class="aiacts">${page ? '<button type="button" class="btn primary" id="aiGo">✨ Build with AI</button>' : ''}<span class="hint" id="aiHint">Free · shares your 5 AI designs a day${page ? '' : ' · leave it as is to skip'}</span></div>
+      </section>`;
+  const body = `<main class="page narrow peditor">
+    <p><a class="sub" href="${page ? esc(page.url) : K.path}">← ${page ? 'Back to ' + esc(page.name) : K.Title}</a></p>
+    <h1>${page ? 'Edit ' + esc(page.name) : 'Create a ' + K.one}</h1>
+    ${page ? '' : `<p class="sub">${biz ? 'Give your business its own page on our-stuff.ca, with an info card, a contact form, followers and a spot in the business directory.' : 'Make a page for a project, a club, your art or a Flash2 movie.'} You can have up to ${limit} ${K.many}.</p>`}
+    <form id="pf" novalidate>
+      <section class="card esec"><h2>Basics</h2>
+        <label>Name<input name="name" maxlength="80" required value="${page ? esc(page.name) : ''}" placeholder="${biz ? 'Maple Street Bakery' : 'Harbour Paintings'}"></label>
+        ${page ? `<p class="sub addr">Address: <a href="${esc(page.url)}">our-stuff.ca${esc(page.url)}</a></p>`
+          : `<label>Address<div class="slugrow"><span>our-stuff.ca${K.path}/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>`}
+        <label>${biz ? 'About the business' : 'Short description'}<textarea name="description" rows="3" maxlength="600" placeholder="${biz ? 'Fresh sourdough and pastries every morning since 2015.' : 'What is this page about?'}">${esc(info.description || '')}</textarea></label>
+      </section>
+      ${page ? aiSec + contentSec + bizFields : bizFields + aiSec}
+      <p class="hint bad" id="err"></p>
+      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : 'Create ' + K.one}</button>${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
+    </form>
+  </main>`;
+  const script = `
+  const KIND = ${json(kind)}, PAGE = ${json(page)}, BIZ = ${json(biz)};
+  const f = document.getElementById('pf'), err = document.getElementById('err');
+  function infoFromForm() {
+    const i = { description: f.description.value };
+    if (!BIZ) return i;
+    ['category', 'address', 'phone', 'website', 'email'].forEach(k => { i[k] = f[k].value; });
+    i.hours = [...document.querySelectorAll('.hrow')].map(r => ({ open: r.querySelector('[name=open]').value, close: r.querySelector('[name=close]').value, closed: r.querySelector('[name=closed]').checked }));
+    return i;
+  }
+  if (!PAGE) {
+    // address follows the name until they edit it themselves
+    let touched = false, t; const hint = document.getElementById('slugHint');
+    const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    f.name.addEventListener('input', () => { if (!touched) { f.slug.value = slugify(f.name.value); check(); } });
+    f.slug.addEventListener('input', () => { touched = true; f.slug.value = f.slug.value.toLowerCase(); check(); });
+    function check() { clearTimeout(t); t = setTimeout(async () => { const s = f.slug.value; if (!s) { hint.textContent = ''; return; }
+      const j = await OS.api('GET', '/api/pages/check?kind=' + KIND + '&slug=' + encodeURIComponent(s)).catch(() => ({}));
+      hint.textContent = j.ok ? '✓ our-stuff.ca' + (KIND === 'business' ? '/business/' : '/pages/') + s + ' is available' : (j.problem || ''); hint.className = 'hint ' + (j.ok ? 'good' : 'bad'); }, 300); }
+  }
+  if (PAGE) {
+    const pickF = document.getElementById('pickFlash'), pickP = document.getElementById('pickProject');
+    function showPick() { const s = (f.querySelector('[name=source]:checked') || {}).value; pickF.hidden = s !== 'flash'; pickP.hidden = s !== 'project'; }
+    f.addEventListener('change', e => { if (e.target.name === 'source') showPick(); });
+    async function sources() {
+      const j = await OS.api('GET', '/api/pages/sources');
+      f.movieId.innerHTML = j.movies.length ? j.movies.map(m => '<option value="' + m.id + '"' + (m.id === PAGE.content.movieId ? ' selected' : '') + '>' + OS.esc(m.name) + (m.published ? '' : ' (will be published)') + '</option>').join('') : '<option value="">You have no Flash2 movies yet</option>';
+      f.phoneMovieId.innerHTML = '<option value="">Same movie as above</option>' + j.movies.map(m => '<option value="' + m.id + '"' + (m.id === PAGE.content.phoneMovieId ? ' selected' : '') + '>' + OS.esc(m.name) + (m.published ? '' : ' (will be published)') + '</option>').join('');
+      f.projectId.innerHTML = j.projects.length ? j.projects.map(p => '<option value="' + p.id + '"' + (p.id === PAGE.content.projectId ? ' selected' : '') + '>' + OS.esc(p.name) + (p.isProfile ? ' (your profile)' : '') + (p.ai ? ' ✨' : '') + '</option>').join('') : '<option value="">You have no Magic Cat Engine pages yet</option>';
+    }
+    document.getElementById('refresh').onclick = () => sources().then(() => OS.toast('Lists updated'));
+    sources(); showPick();
+    const logoIn = document.getElementById('logoIn');
+    if (logoIn) logoIn.addEventListener('change', async () => {
+      if (!logoIn.files[0]) return; OS.toast('Uploading logo…');
+      try { const j = await mceUploadPhoto('/api/pages/' + PAGE.id + '/logo', logoIn.files[0], { 'X-OurStuff': '1' }); document.getElementById('logoPrev').innerHTML = '<img src="' + OS.esc(j.logo) + '" alt="">'; OS.toast('Logo updated'); }
+      catch (x) { OS.toast(x.message); } logoIn.value = '';
+    });
+    const del = document.getElementById('del');
+    del.onclick = async () => {
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Click again to delete for good'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete ' + (BIZ ? 'business' : 'page'); }, 4000); return; }
+      await OS.api('DELETE', '/api/pages/' + PAGE.id); location.href = BIZ ? '/business' : '/pages';
+    };
+  }
+  // ── Build it with AI ──
+  const aiTa = document.getElementById('aiPrompt'), AI_START = aiTa.dataset.tpl, aiHint = document.getElementById('aiHint');
+  aiTa.addEventListener('click', () => { // click a [placeholder] to select it, ready to type over
+    const v = aiTa.value, p = aiTa.selectionStart, a = v.lastIndexOf('[', p), b = v.indexOf(']', a);
+    if (a !== -1 && b !== -1 && a < p && p <= b + 1 && v.lastIndexOf(']', p - 1) < a) aiTa.setSelectionRange(a, b + 1);
+  });
+  // ── attachments: a style picture, photos and music (kept with the page, so a rebuild keeps them) ──
+  const ATT_MAX = { style: 1, images: 8, audio: 3 }, upMsg = document.getElementById('aiUp');
+  const saved = PAGE && PAGE.aiMedia;
+  const att = { style: saved && saved.style || null, images: (saved && saved.images || []).map(i => ({ url: i.url, name: i.name })), audio: (saved && saved.audio || []).map(a => ({ url: a.url, name: a.name })) };
+  let uploading = 0;
+  const hasAtt = () => !!(att.style || att.images.length || att.audio.length);
+  function renderAtt() {
+    document.querySelectorAll('.aislot').forEach(s => {
+      const k = s.dataset.k, list = k === 'style' ? (att.style ? [att.style] : []) : att[k];
+      const rm = i => '<button type="button" class="airm" data-rm="' + k + ':' + i + '" title="Remove">×</button>';
+      s.querySelector('.aiitems').innerHTML = list.map((a, i) => k === 'audio'
+        ? '<div class="aitrack">🎵 ' + OS.esc(a.name) + rm(i) + '</div>'
+        : '<div class="aithumb"><img src="' + OS.esc(a.url) + '" alt="' + OS.esc(a.name) + '" title="' + OS.esc(a.name) + '">' + rm(i) + '</div>').join('');
+      s.querySelector('label').style.display = list.length >= ATT_MAX[k] ? 'none' : '';
+    });
+  }
+  document.getElementById('aiAtt').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    const p = b.dataset.rm.split(':'); if (p[0] === 'style') att.style = null; else att[p[0]].splice(+p[1], 1);
+    renderAtt();
+  });
+  // photos are shrunk in the browser first (max 1600px, or 1280px for the style picture) — quicker to send, cheaper for the AI to look at
+  function shrink(file, max) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that image')), 'image/jpeg', 0.88);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file isn’t an image this browser can open')); };
+      img.src = url;
+    });
+  }
+  async function sendFile(k, file) {
+    const audio = k === 'audio';
+    if (audio && file.size > 20 * 1024 * 1024) throw new Error('“' + file.name + '” is over 20 MB');
+    const body = audio ? file : await shrink(file, k === 'style' ? 1280 : 1600);
+    const r = await fetch('/api/pages/ai-file?kind=' + (audio ? 'audio' : 'image') + '&name=' + encodeURIComponent(file.name), { method: 'POST', credentials: 'same-origin',
+      headers: { 'X-OurStuff': '1', 'Content-Type': audio ? (file.type || 'application/octet-stream') : 'image/jpeg' }, body });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed');
+    return j;
+  }
+  document.querySelectorAll('.aislot input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
+    const k = inp.closest('.aislot').dataset.k, room = ATT_MAX[k] - (k === 'style' ? (att.style ? 1 : 0) : att[k].length);
+    const files = [...inp.files].slice(0, room); inp.value = ''; if (!files.length) return;
+    uploading++; upMsg.className = 'hint'; upMsg.textContent = 'Uploading ' + files.length + (files.length > 1 ? ' files…' : ' file…');
+    const problems = [];
+    for (const f of files) {
+      try { const j = await sendFile(k, f); if (k === 'style') att.style = j; else att[k].push(j); renderAtt(); }
+      catch (x) { problems.push(x.message); }
+    }
+    uploading--; upMsg.textContent = problems.join(' · '); upMsg.className = 'hint' + (problems.length ? ' bad' : '');
+  }));
+  renderAtt();
+  // only the lines they actually filled in count (or attachments on their own)
+  const aiWanted = () => hasAtt() || (aiTa.value.trim() !== AI_START.trim() && aiTa.value.split('\\n').some(l => l.indexOf('[') === -1 && l.split(':').slice(1).join(':').trim().length > 2));
+  OS.api('GET', '/api/pages/ai-quota').then(q => {
+    if (q.unlimited) return;
+    aiHint.textContent = q.remaining ? 'Free · ' + q.remaining + ' of ' + q.limit + ' AI designs left today' + (PAGE ? '' : ' · leave it as is to skip') : (q.blocked ? q.notice : 'Daily AI limit reached — next design in ' + q.nextIn);
+    if (!q.remaining) { aiTa.dataset.out = '1'; const g = document.getElementById('aiGo'); if (g) g.disabled = true; }
+  }, () => {});
+  async function runAI(id) {
+    const prog = document.getElementById('aiProg'), bar = prog.firstElementChild, step = document.getElementById('aiStep');
+    const steps = ['Reading your description…', 'Choosing colours and fonts…', 'Writing your story…', 'Animating your Flash2 intro…', 'Designing your mini-game…', 'Making a phone version…', 'Almost there…'];
+    if (att.style) steps.unshift('Studying your style picture…');
+    if (att.images.length) steps.splice(3, 0, 'Placing your photos…');
+    if (att.audio.length) steps.splice(steps.length - 1, 0, 'Adding your music…');
+    prog.hidden = false; aiTa.disabled = true; const t0 = Date.now();
+    const timer = setInterval(() => { const s = (Date.now() - t0) / 1000; bar.style.width = Math.min(92, 4 + s * 3) + '%'; step.textContent = steps[Math.min(steps.length - 1, Math.floor(s / 4))]; }, 400);
+    try { const j = await OS.api('POST', '/api/pages/' + id + '/ai', { prompt: aiTa.value, media: att }); bar.style.width = '100%'; step.textContent = '✓ Done — opening your ' + (BIZ ? 'business' : 'page') + '…'; return j; }
+    finally { clearInterval(timer); }
+  }
+  function aiFailed(x) { document.getElementById('aiProg').hidden = true; aiTa.disabled = false; const s = document.getElementById('aiStep'); s.textContent = x.message; s.className = 'hint bad'; }
+  const aiGo = document.getElementById('aiGo');
+  if (aiGo) aiGo.onclick = async () => {
+    if (uploading) { aiFailed(new Error('Just a moment — your files are still uploading.')); return; }
+    if (!aiWanted()) { aiFailed(new Error('Fill in a few of the [brackets] first.')); return; }
+    aiGo.disabled = true; document.getElementById('save').disabled = true; document.getElementById('aiStep').className = 'hint';
+    try {
+      await OS.api('PUT', '/api/pages/' + PAGE.id, { name: f.name.value, info: infoFromForm() }); // the AI uses their latest details
+      const j = await runAI(PAGE.id); location.href = j.url;
+    } catch (x) { aiFailed(x); aiGo.disabled = false; document.getElementById('save').disabled = false; }
+  };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    if (uploading) { err.textContent = 'Just a moment — your files are still uploading.'; return; }
+    const b = document.getElementById('save'); b.disabled = true;
+    try {
+      if (!PAGE) {
+        const j = await OS.api('POST', '/api/pages', { kind: KIND, name: f.name.value, slug: f.slug.value, info: infoFromForm() });
+        if (aiWanted() && !aiTa.dataset.out) {
+          b.textContent = 'Building with AI…';
+          try { const a = await runAI(j.page.id); location.href = a.url; }
+          catch (x) { aiFailed(x); setTimeout(() => { location.href = j.edit; }, 3500); } // it's created — retry from its settings
+          return;
+        }
+        location.href = j.edit; return;
+      }
+      const src = (f.querySelector('[name=source]:checked') || {}).value || 'none';
+      const j = await OS.api('PUT', '/api/pages/' + PAGE.id, { name: f.name.value, info: infoFromForm(), content: { source: src, movieId: f.movieId.value, phoneMovieId: f.phoneMovieId.value, projectId: f.projectId.value } });
+      OS.toast('Saved'); setTimeout(() => { location.href = j.url; }, 500);
+    } catch (x) { err.textContent = x.message; b.disabled = false; }
+  });`;
+  return layout({ title: (page ? 'Edit ' + page.name : 'Create a ' + K.one) + ' — our-stuff.ca', viewer, body, script });
+}
+
+function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days }) {
+  const biz = page.kind === 'business', K = KIND_TXT[page.kind], i = page.info;
+  const fmt = n => Number(n || 0).toLocaleString('en-CA');
+  const t12 = s => { if (!s) return ''; const [h, m] = s.split(':').map(Number); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
+  const hours = (i.hours || []).slice().sort((a, b) => a.day - b.day).map(h => `<tr><th>${esc(days[h.day])}</th><td>${h.closed ? 'Closed' : esc(t12(h.open) + ' – ' + t12(h.close))}</td></tr>`).join('');
+  const logo = i.logo ? `<img class="plogo xl" src="${esc(i.logo)}" alt="">` : `<span class="plogo xl">${esc((page.name.trim()[0] || '?').toUpperCase())}</span>`;
+  const infoCard = biz ? `<section class="card bizinfo">
+      ${i.description ? `<p class="bdesc">${esc(i.description)}</p>` : ''}
+      <div class="bgrid">
+        ${i.address ? `<div><b>Address</b><span>${esc(i.address)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener">Map ↗</a></span></div>` : ''}
+        ${i.phone ? `<div><b>Phone</b><span><a href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">${esc(i.phone)}</a></span></div>` : ''}
+        ${i.website ? `<div><b>Website</b><span><a href="${esc(i.website)}" target="_blank" rel="noopener nofollow">${esc(i.website.replace(/^https?:\/\//, '').replace(/\/$/, ''))} ↗</a></span></div>` : ''}
+        ${i.email ? `<div><b>Email</b><span>${esc(i.email)}</span></div>` : ''}
+        ${hours ? `<div class="bhours"><b>Hours</b><table>${hours}</table></div>` : ''}
+      </div></section>` : (i.description ? `<p class="sub pagedesc">${esc(i.description)}</p>` : '');
+  // with a phone movie, wide screens get one frame and phones the other (only the shown one loads)
+  const frame = (s, cls) => `<iframe class="${cls}" src="${esc(s)}" title="${esc(page.name)}" allow="autoplay; fullscreen"${phoneSrc ? ' loading="lazy"' : ''}></iframe>`;
+  const full = (s, cls) => `<a class="${cls}" href="${esc(s)}" target="_blank" rel="noopener">Open full screen ↗</a>`;
+  const content = src ? `<div class="pframe${page.content.source === 'flash' ? ' isflash' : ''}"><div class="bar"><span>${page.content.source === 'flash' ? '⚡ Flash2 movie' : 'Built with Magic Cat Engine'}</span>${phoneSrc ? full(src, 'pf-wide') + full(phoneSrc, 'pf-phone') : full(src, '')}</div>
+      ${phoneSrc ? frame(src, 'pf-wide') + frame(phoneSrc, 'pf-phone') : frame(src, '')}</div>`
+    : `<div class="card cta" style="margin-top:18px">${mine ? `<h2>Your ${K.one} is empty</h2><p>Choose a Flash2 movie or a page you built in Magic Cat Engine to show here.</p><a class="btn primary" href="${esc(page.url)}/edit">Choose what it shows</a>` : `<h2>Coming soon</h2><p>${esc(page.name)} hasn’t added anything here yet.</p>`}</div>`;
+  const contact = biz && !mine ? `<section class="card bizcontact" id="contact"><h2>Contact ${esc(page.name)}</h2><p class="sub">Your message goes straight to the business.</p>
+      <form id="cf"><div class="two"><label>Your name<input name="name" maxlength="100" required value="${viewer ? esc(viewer.name) : ''}"></label><label>Your email<input name="email" type="email" maxlength="200" required></label></div>
+      <label>Message<textarea name="message" rows="4" maxlength="4000" required></textarea></label><p class="hint" id="cferr"></p><button class="btn primary">Send message</button></form></section>` : '';
+  const body = `<main class="page pview">
+    ${page.hidden ? `<div class="card hiddenbox"><b>This ${K.one} was removed by our moderators</b> and only you can see it.${page.hiddenReason ? ' Reason: ' + esc(page.hiddenReason) : ''} If you think this is a mistake, <a href="/rules#appeals">see how appeals work</a>.</div>` : ''}
+    <div class="card phead">
+      ${logo}
+      <div class="who"><div class="kindtag">${biz ? 'Business' + (i.category ? ' · ' + esc(i.category) : '') : 'Page'}</div><h1>${esc(page.name)}</h1>
+        <div class="sub">by <a href="/${esc(owner.username)}">@${esc(owner.username)}</a></div>
+        <div class="pviews"><span><b id="fcount">${fmt(page.followers)}</b> follower${page.followers === 1 ? '' : 's'}</span><span>·</span><span><b>${fmt(page.views)}</b> view${page.views === 1 ? '' : 's'}</span></div></div>
+      <div class="pacts">${mine ? `<a class="btn primary" href="${esc(page.url)}/edit">Edit ${K.one}</a>`
+        : viewer ? `<button class="btn ${following ? 'ghost' : 'primary'}" id="follow">${following ? 'Following ✓' : 'Follow'}</button>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`
+        : `<a class="btn primary" href="/login?return=${encodeURIComponent(page.url)}">Sign in to follow</a>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`}</div>
+    </div>
+    ${infoCard}${content}${contact}
+    ${mine ? '' : `<div class="pflag" id="report"><span>See something here that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
+      ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this ' + K.one + '</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent(page.url + '#report')}">⚑ Sign in to report</a>`}</div>`}
+  </main>`;
+  const script = `
+  const PG = ${json({ id: page.id, name: page.name, kind: page.kind })};
+  let following = ${json(!!following)};
+  const fb = document.getElementById('follow');
+  if (fb) fb.onclick = async () => {
+    fb.disabled = true;
+    try { const j = await OS.api('POST', '/api/pages/' + PG.id + (following ? '/unfollow' : '/follow')); following = j.following;
+      fb.textContent = following ? 'Following ✓' : 'Follow'; fb.className = 'btn ' + (following ? 'ghost' : 'primary'); document.getElementById('fcount').textContent = j.followers.toLocaleString('en-CA'); }
+    catch (x) { OS.toast(x.message); } fb.disabled = false;
+  };
+  const flag = document.getElementById('flagbtn');
+  if (flag) flag.onclick = () => OS.report({ type: 'page', pageId: PG.id, what: (PG.kind === 'business' ? 'the business ' : 'the page ') + '“' + PG.name + '”' });
+  const cf = document.getElementById('cf');
+  if (cf) cf.addEventListener('submit', async e => {
+    e.preventDefault(); const er = document.getElementById('cferr'); er.textContent = ''; er.className = 'hint'; const b = cf.querySelector('button'); b.disabled = true;
+    try { await OS.api('POST', '/api/pages/' + PG.id + '/contact', { name: cf.name.value, email: cf.email.value, message: cf.message.value });
+      cf.innerHTML = '<p class="hint good" style="font-size:16px">✓ Message sent — ' + OS.esc(PG.name) + ' will reply to your email.</p>'; }
+    catch (x) { er.textContent = x.message; er.className = 'hint bad'; b.disabled = false; }
+  });`;
+  return layout({ title: page.name + ' — our-stuff.ca', viewer, body, script });
+}
+
+module.exports = { home, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };

@@ -15,6 +15,8 @@ const Project    = require('../models/Project');
 const Message    = require('../models/Message');
 const Friendship = require('../models/Friendship');
 const { Flag, Warning, IpBan, AuditLog, Appeal } = require('../models/Moderation');
+const { Page } = require('../models/Page');
+const { urlOf: urlOfPage } = require('../lib/pages');
 const mod = require('../lib/moderation');
 
 const HOST      = process.env.OURSTUFF_ADMIN_HOST || 'admin.our-stuff.ca';
@@ -129,12 +131,14 @@ async function flagsOut(rows) {
   const live = new Set((await Message.find({ _id: { $in: msgIds } }, '_id').lean()).map(m => String(m._id)));
   const reports = await Flag.aggregate([{ $match: { targetUser: { $in: rows.map(f => f.targetUser) }, status: 'open' } }, { $group: { _id: '$targetUser', n: { $sum: 1 } } }]);
   const openBy = new Map(reports.map(r => [String(r._id), r.n]));
+  const pages = new Map((await Page.find({ _id: { $in: rows.filter(f => f.pageId).map(f => f.pageId) } }, 'kind slug name hidden').lean()).map(p => [String(p._id), p]));
   return rows.map(f => {
     const t = users.get(String(f.targetUser)), r = users.get(String(f.reporter));
     return {
       id: String(f._id), type: f.type, reason: f.reason, note: f.note || '', snapshot: f.snapshot || '', status: f.status,
       createdAt: f.createdAt, resolvedBy: f.resolvedBy || '', resolvedAt: f.resolvedAt || null, resolution: f.resolution || '',
       messageId: f.messageId ? String(f.messageId) : null, messageExists: f.messageId ? live.has(String(f.messageId)) : null,
+      page: f.pageId && pages.get(String(f.pageId)) ? (p => ({ id: String(p._id), kind: p.kind, name: p.name, hidden: !!p.hidden, url: SITE_URL + urlOfPage(p) }))(pages.get(String(f.pageId))) : null,
       target: t ? userOut(t) : null, targetOpenReports: openBy.get(String(f.targetUser)) || 0,
       reporter: r ? { id: String(r._id), username: r.username, name: r.name } : null,
     };
@@ -160,6 +164,17 @@ api.post('/flags/:id/delete-message', need('moderate'), asyncH(async (req, res) 
   await Message.deleteOne({ _id: f.messageId });
   await Flag.updateMany({ messageId: f.messageId, status: 'open' }, { status: 'actioned', resolution: 'Message deleted', resolvedBy: req.staff.email, resolvedAt: new Date() });
   mod.audit(req.staff, 'delete-message', f.messageId, f.snapshot);
+  res.json({ ok: true });
+}));
+
+// Hide (or bring back) a member's page or business
+api.post('/pages/:id/hide', need('moderate'), asyncH(async (req, res) => {
+  const p = validId(req.params.id) && await Page.findById(req.params.id);
+  if (!p) return res.status(404).json({ error: 'Page not found' });
+  const hidden = req.body.hidden !== false, reason = String(req.body.reason || '').trim().slice(0, 300);
+  await Page.updateOne({ _id: p._id }, hidden ? { hidden: true, hiddenReason: reason || 'Breaks our rules', hiddenBy: req.staff.email } : { hidden: false, $unset: { hiddenReason: 1, hiddenBy: 1 } });
+  if (hidden) await Flag.updateMany({ pageId: p._id, status: 'open' }, { status: 'actioned', resolution: (p.kind === 'business' ? 'Business' : 'Page') + ' hidden', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, hidden ? 'page-hide' : 'page-unhide', urlOfPage(p), reason);
   res.json({ ok: true });
 }));
 
@@ -209,6 +224,7 @@ api.get('/users/:id', loadUser, asyncH(async (req, res) => {
     ips: (u.ips || []).slice().reverse().map(i => ({ ip: i.ip, first: i.first, last: i.last, site: i.site, otherAccounts: sharedBy.get(i.ip) || 0, banned: banBy.has(i.ip) ? { until: banOut(banBy.get(i.ip).until), reason: banBy.get(i.ip).reason || '' } : null })),
     warnings: warnings.map(w => ({ id: String(w._id), message: w.message, by: w.by, at: w.createdAt, acknowledgedAt: w.acknowledgedAt || null, rescindedAt: w.rescindedAt || null })),
     appeals: await appealsOut(await Appeal.find({ userId: id }).sort('-createdAt').limit(50).lean()),
+    pages: (await Page.find({ ownerId: id }).sort('-createdAt').lean()).map(p => ({ id: String(p._id), kind: p.kind, name: p.name, url: SITE_URL + urlOfPage(p), hidden: !!p.hidden, followers: p.followers || 0, views: p.views || 0 })),
     reports: await flagsOut(flagsAgainst),
     links: u.username ? { ourstuff: SITE_URL + '/' + u.username, mce: MCE_URL + '/' + u.username } : null,
   });

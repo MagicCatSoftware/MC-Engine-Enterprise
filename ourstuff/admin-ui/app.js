@@ -72,6 +72,13 @@
       function (form) { return api('POST', '/users/' + u.id + '/ban', { days: form.days.value, reason: form.reason.value, flagId: flagId }); },
       function () { toast('Account banned'); done(); });
   }
+  function hidePage(p, done) {
+    var what = p.kind === 'business' ? 'business' : 'page';
+    modal('<h2>Hide “' + esc(p.name) + '”</h2><p class="muted">The ' + what + ' disappears from our-stuff.ca, the directory and search. Its owner still sees it, with your reason, and can appeal. Open reports about it are closed.</p>' +
+      '<label>Reason (the owner sees it)</label><input name="reason" maxlength="300" required placeholder="e.g. Sells counterfeit goods (rule 24)"><span data-submit="Hide ' + what + '" data-danger></span>',
+      function (form) { return api('POST', '/pages/' + p.id + '/hide', { hidden: true, reason: form.reason.value }); },
+      function () { toast('Hidden'); refreshCount(); done(); });
+  }
   function banIp(prefill, done) {
     modal('<h2>Ban an IP address</h2><p class="muted">Everyone on this network is blocked from our-stuff.ca and magiccatengine.com. Phone and home IPv6 addresses are banned by their /64 block. Staff are never blocked.</p>' +
       '<label>IP address</label><input name="ip" required value="' + esc(prefill || '') + '" placeholder="203.0.113.7 or 2001:db8::1">' +
@@ -121,12 +128,14 @@
 
   function repCard(f) {
     var t = f.target;
-    return '<div class="rep" data-id="' + f.id + '"><div><div class="top"><span class="pill ' + (f.status === 'open' ? 'warn' : 'dim') + '">' + (f.type === 'message' ? 'Message' : 'Profile') + '</span><span class="reason">' + esc(REASONS[f.reason] || f.reason) + '</span><span class="muted small">reported ' + ago(f.createdAt) + (f.reporter ? ' by @' + esc(f.reporter.username || f.reporter.name) : '') + '</span></div>' +
+    var typeLabel = f.type === 'message' ? 'Message' : f.type === 'page' ? (f.page && f.page.kind === 'business' ? 'Business' : 'Page') : 'Profile';
+    return '<div class="rep" data-id="' + f.id + '"><div><div class="top"><span class="pill ' + (f.status === 'open' ? 'warn' : 'dim') + '">' + typeLabel + '</span>' + (f.page && f.page.hidden ? '<span class="pill bad">hidden</span>' : '') + '<span class="reason">' + esc(REASONS[f.reason] || f.reason) + '</span><span class="muted small">reported ' + ago(f.createdAt) + (f.reporter ? ' by @' + esc(f.reporter.username || f.reporter.name) : '') + '</span></div>' +
       (t ? '<div style="margin-top:8px" class="row"><a href="#/users/' + t.id + '">' + who(t) + '</a>' + badges(Object.assign({}, t, { openReports: f.targetOpenReports })) + '</div>' : '<div class="muted">Account deleted</div>') + '</div><div></div>' +
       (f.snapshot ? '<div class="quote">' + esc(f.snapshot) + '</div>' : '') +
       (f.note ? '<div class="muted small" style="grid-column:1/-1">Reporter’s note: ' + esc(f.note) + '</div>' : '') +
       (f.status === 'open' ? '<div class="acts">' + (t ? '<a class="btn ghost sm" href="#/users/' + t.id + '">View user</a>' + (t.username ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + SITE + '/' + esc(t.username) + '">Open profile ↗</a>' : '') : '') +
         (f.type === 'message' && f.messageExists ? '<button class="btn ghost sm" data-a="delmsg">Delete message</button>' : '') +
+        (f.page ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.page.url) + '">Open ' + (f.page.kind === 'business' ? 'business' : 'page') + ' ↗</a>' + (f.page.hidden ? '' : '<button class="btn ghost sm" data-a="hidepage">Hide ' + (f.page.kind === 'business' ? 'business' : 'page') + '…</button>') : '') +
         (t && t.role !== 'superadmin' ? '<button class="btn ghost sm" data-a="warn">Warn…</button>' + (t.banned ? '' : '<button class="btn danger sm" data-a="ban">Ban…</button>') : '') +
         '<button class="btn sm" data-a="dismiss">Dismiss</button><button class="btn ghost sm" data-a="done">Mark handled</button></div>'
         : '<div class="acts muted small">' + (f.status === 'dismissed' ? 'Dismissed' : 'Handled') + ' by ' + esc(f.resolvedBy) + ' ' + ago(f.resolvedAt) + (f.resolution ? ' — ' + esc(f.resolution) : '') + '</div>') + '</div>';
@@ -137,6 +146,7 @@
       var f = list.find(function (x) { return x.id === b.closest('[data-id]').dataset.id; }); if (!f) return;
       var a = b.dataset.a;
       if (a === 'warn') return warnUser(f.target, f.id, again);
+      if (a === 'hidepage') return hidePage(f.page, again);
       if (a === 'ban') return banUser(f.target, f.id, again);
       b.disabled = true;
       var p = a === 'delmsg' ? api('POST', '/flags/' + f.id + '/delete-message') : api('POST', '/flags/' + f.id + '/resolve', { status: a === 'done' ? 'actioned' : 'dismissed' });
@@ -233,6 +243,9 @@
           : '<p class="muted small" style="margin-top:14px">' + (self ? 'This is your account.' : 'Only someone with a higher role can act on this account.') + '</p>') + '</div>' +
         '<div class="cols"><div><h2 style="margin-bottom:8px">Reports about them</h2><div class="card" id="u-reps">' + (d.reports.length ? d.reports.map(repCard).join('') : '<div class="empty">No reports.</div>') + '</div></div>' +
         '<div><h2 style="margin-bottom:8px">Warnings</h2><div class="card list">' + (d.warnings.length ? d.warnings.map(function (w) { return '<div><div class="small muted">' + when(w.at) + ' · by ' + esc(w.by) + ' · ' + (w.rescindedAt ? '<span class="pill ok">withdrawn after appeal</span>' : w.acknowledgedAt ? 'seen ' + ago(w.acknowledgedAt) : '<b>not seen yet</b>') + '</div><div' + (w.rescindedAt ? ' style="text-decoration:line-through;color:#999"' : '') + '>' + esc(w.message) + '</div></div>'; }).join('') : '<div class="empty">No warnings.</div>') + '</div></div></div>' +
+        (d.pages.length ? '<div class="section"><h2>Pages & businesses</h2><div class="card tbl"><table><thead><tr><th>Name</th><th>Kind</th><th>Followers</th><th>Views</th><th></th></tr></thead><tbody id="u-pages">' +
+          d.pages.map(function (p) { return '<tr data-pid="' + p.id + '"><td><a target="_blank" rel="noopener" href="' + esc(p.url) + '">' + esc(p.name) + ' ↗</a>' + (p.hidden ? ' <span class="pill bad">hidden</span>' : '') + '</td><td>' + (p.kind === 'business' ? 'Business' : 'Page') + '</td><td>' + p.followers + '</td><td>' + p.views + '</td>' +
+            '<td>' + (p.hidden ? '<button class="btn ghost sm" data-unhide>Unhide</button>' : '<button class="btn ghost sm" data-hide>Hide…</button>') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' : '') +
         (d.appeals.length ? '<div class="section"><h2>Appeals</h2><div class="card" id="u-apps">' + d.appeals.map(appCard).join('') + '</div></div>' : '') +
         '<div class="section"><h2>Networks they’ve used</h2><p class="muted small" style="margin-bottom:8px">IP addresses seen on their account (IPv6 grouped by /64). “Other accounts” helps spot ban evasion.</p><div class="card tbl"><table><thead><tr><th>IP / network</th><th>Site</th><th>First seen</th><th>Last seen</th><th>Other accounts</th><th></th></tr></thead><tbody id="u-ips">' +
         (d.ips.length ? d.ips.map(function (i) {
@@ -242,6 +255,13 @@
         }).join('') : '<tr><td colspan="6" class="empty">No networks recorded yet (they haven’t visited since tracking started).</td></tr>') + '</tbody></table></div></div>';
       wireReports(document.getElementById('u-reps'), d.reports, again);
       if (document.getElementById('u-apps')) wireAppeals(document.getElementById('u-apps'), d.appeals, again);
+      var up = document.getElementById('u-pages');
+      if (up) up.addEventListener('click', function (e) {
+        var row = e.target.closest('[data-pid]'); if (!row) return;
+        var p = d.pages.find(function (x) { return x.id === row.dataset.pid; });
+        if (e.target.closest('[data-hide]')) hidePage(p, again);
+        if (e.target.closest('[data-unhide]')) api('POST', '/pages/' + p.id + '/hide', { hidden: false }).then(function () { toast('Visible again'); again(); }, function (x) { toast(x.message); });
+      });
       var on = function (sel, fn) { var el = document.getElementById(sel); if (el) el.onclick = fn; };
       on('a-warn', function () { warnUser(u, null, again); });
       on('a-ban', function () { banUser(u, null, again); });

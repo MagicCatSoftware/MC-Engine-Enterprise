@@ -917,7 +917,7 @@ function mceUploadPhoto(url, file, headers) {
   function username() { return (_user && _user.username) || (window.MCE_PROFILE && window.MCE_PROFILE.username) || ''; }
   function aiTemplate() {
     var n = (_user && _user.name) || (window.MCE_PROFILE && window.MCE_PROFILE.name) || '[your name]';
-    return ['Build me a profile page for our-stuff.ca.', '', 'My name: ' + n, 'What I do: [e.g. wedding photographer in Halifax]',
+    return ['Build me an animated Flash2 profile for our-stuff.ca.', '', 'My name: ' + n, 'What I do: [e.g. wedding photographer in Halifax]',
       'About me: [2–3 sentences about you, in your own words]', 'Show off: [projects, hobbies, favourite things, links]',
       'Style: [e.g. dark and minimal · bright and playful · cozy cabin · retro arcade]'].join(String.fromCharCode(10));
   }
@@ -971,7 +971,7 @@ function mceUploadPhoto(url, file, headers) {
   }
 
   function openAIBuilder(prompt, autorun, media) {
-    var ov = overlay('mce-ai-profile', 800), box = ov.firstChild, name = '', timer = null, uploading = 0, lastQuota = null;
+    var ov = overlay('mce-ai-profile', 800), box = ov.firstChild, name = '', timer = null, uploading = 0, lastQuota = null, lastFlash = null;
     var att = { style: (media && media.style) || null, images: ((media && media.images) || []).slice(), audio: ((media && media.audio) || []).slice() };
     var q = function (s) { return box.querySelector(s); };
     var slot = function (kind, title, help, btn, accept) {
@@ -983,7 +983,7 @@ function mceUploadPhoto(url, file, headers) {
         '<div class="mai-up" style="font-size:12px;color:#94a3b8;margin-top:6px"></div></div>';
     };
     box.innerHTML = '<div style="' + TITLE + '">✨ Build your profile with AI</div>' +
-      '<p style="' + SUB + '">Describe yourself, add photos, music, or a picture whose style you love — and the AI builds a whole page. Every build is saved as a new version: your first one goes live, and after that you choose which version is your profile.</p>' +
+      '<p style="' + SUB + '">Describe yourself, add photos, music, or a picture whose style you love — and the AI builds your profile as an animated Flash2 movie, with a phone version, a mini-game and a contact form. Every build is saved as a new version: your first one goes live, and after that you choose which version is your profile.</p>' +
       '<textarea class="mai-prompt" rows="7" maxlength="2000" style="width:100%;box-sizing:border-box;background:#06060f;color:#e2e8f0;border:1px solid #2a2a44;border-radius:10px;padding:12px;font:13px/1.5 system-ui,sans-serif;resize:vertical"></textarea>' +
       '<div class="mai-att" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
         slot('style', '🎨 Style inspiration', 'A phone photo of a painting, a poster, fabric, a room… The AI takes its colours and mood.', 'Add a picture', 'image/*') +
@@ -1072,7 +1072,7 @@ function mceUploadPhoto(url, file, headers) {
       var text = q('.mai-prompt').value.trim();
       if (!text || q('.mai-go').disabled) return;
       if (uploading) { q('.mai-err').textContent = 'Just a moment — your files are still uploading.'; return; }
-      var steps = ['Reading your description…', 'Choosing colours and fonts…', 'Writing your About section…', 'Laying out your page…', 'Making it look good on phones…', 'Adding your contact form…', 'Almost there…'];
+      var steps = ['Reading your description…', 'Choosing colours and fonts…', 'Writing your About section…', 'Animating your Flash2 intro…', 'Designing your mini-game…', 'Making a phone version…', 'Adding your contact form…', 'Almost there…'];
       if (att.style) steps.unshift('Studying your style picture…');
       if (att.images.length) steps.splice(3, 0, 'Placing your photos…');
       if (att.audio.length) steps.splice(steps.length - 2, 0, 'Adding your music…');
@@ -1098,10 +1098,10 @@ function mceUploadPhoto(url, file, headers) {
         })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'The AI builder is unavailable right now.'); return j; }); })
         .then(function (j) {
-          lastQuota = j.quota || null;
+          lastQuota = j.quota || null; lastFlash = j.flash || null;
           // the new page is a new version: detach from whatever was open, and keep autosave out until it has its own id
           MCE_CLOUD._hold = true; _id = null;
-          UI._loadJSON({ version: '1.0.0', project: { name: name }, rootOrder: [j.rootId], machines: j.machines, events: j.events || {}, pipes: j.pipes || {},
+          UI._loadJSON({ version: '1.0.0', project: { name: name }, rootOrder: j.rootOrder || [j.rootId], machines: j.machines, events: j.events || {}, pipes: j.pipes || {},
             views: j.views || {}, loops: j.loops || {}, vars: j.vars || {}, logic: {}, css: j.css || '', dbCollections: [], _nextId: 1 });
           return apiFetch('/api/projects', { method: 'POST', body: { name: name, data: mceData(), source: 'ai', aiPrompt: text, aiMedia: j.media || att } });
         })
@@ -1124,6 +1124,7 @@ function mceUploadPhoto(url, file, headers) {
         ? '<div style="' + TITLE + '">🎉 Your profile is live</div><p style="' + SUB + '">Saved as <b>' + esc(name) + '</b> and set as your profile. Build more versions any time and pick the one you like best.</p><div style="' + ROW + '">' + profileLinks() + '</div>'
         : '<div style="' + TITLE + '">✨ New version saved</div><p style="' + SUB + '"><b>' + esc(name) + '</b> is open in the editor. Your live profile hasn’t changed — make this one live if you like it better.</p>' +
           '<div style="' + ROW + '"><button class="mai-live" style="' + BTN_MAIN + '">Use as my profile</button></div>') +
+        (lastFlash ? '<div style="' + ROW + '"><a href="/flash?movie=' + esc(lastFlash.wide) + '" target="_blank" rel="noopener" style="' + BTN + ';text-decoration:none">⚡ Edit the animation in Flash2</a><a href="/flash?movie=' + esc(lastFlash.phone) + '" target="_blank" rel="noopener" style="' + BTN + ';text-decoration:none">⚡ Edit the phone version</a></div>' : '') +
         '<div style="' + ROW + '"><button class="mai-again" style="' + BTN + '">✨ Build another version</button><button class="mai-versions" style="' + BTN + '">My profile versions</button><button class="mai-edit" style="' + BTN + '">Keep editing</button></div>' +
         '<p class="mai-err" style="color:#f87171;margin:10px 0 0"></p>';
       q('.mai-again').onclick = function () { openAIBuilder(text, false, att); };
@@ -2125,6 +2126,7 @@ function flashCloudBarHTML() {
 
 function flashPlayerHTML(movie, runtime) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><!-- Google profile photos refuse hotlinks that send a referrer -->
 <title>${htmlEsc(movie.name)} — Flash2 · Magic Cat Engine</title>
 <style>html,body{margin:0;height:100%;background:${/^#[0-9a-f]{3,8}$/i.test((movie.data && movie.data.bg) || '') ? movie.data.bg : '#111'};overflow:hidden}body{display:grid;place-items:center}canvas{display:block${movie.data && movie.data.captureTouch ? ';touch-action:none' : ''}}</style>
 </head><body>
@@ -2578,10 +2580,28 @@ app.get('/:username', async (req, res, next) => {
       </body></html>
     `);
 
-    const [profile, varStore] = await Promise.all([
-      Project.findOne({ userId: owner._id, isProfile: true }, 'data'),
-      VarStore.findOne({ userId: owner._id }),
-    ]);
+    const profile = await Project.findOne({ userId: owner._id, isProfile: true }, 'data');
+    await renderPublicProject(req, res, owner, profile);
+  } catch (e) { next(e); }
+});
+
+// A page or business on our-stuff.ca built in the editor: our-stuff.ca shows it in a frame from here
+app.get('/embed/page/:id', async (req, res, next) => {
+  try {
+    const { Page } = require('./models/Page');
+    const page = await Page.findById(req.params.id).catch(() => null);
+    const owner = page && await User.findById(page.ownerId, '_id name picture username bannedUntil');
+    const gone = !page || !owner || page.hidden || (moderation.isBanned(owner) && !moderation.isStaff(req.user)) ||
+      !page.content || page.content.source !== 'project';
+    if (gone) return res.status(404).send('<html><body style="font:15px system-ui,sans-serif;padding:40px;color:#555">This page isn’t available.</body></html>');
+    const project = await Project.findOne({ _id: page.content.projectId, userId: owner._id }, 'data');
+    await renderPublicProject(req, res, owner, project);
+  } catch (e) { next(e); }
+});
+
+// Show a project full-page with no editor around it (public profiles and pages)
+async function renderPublicProject(req, res, owner, profile) {
+    const varStore = await VarStore.findOne({ userId: owner._id });
     const liveVars = varStore ? Object.fromEntries(varStore.vars) : {};
     const engine  = db.getEngine();
     if (!engine) return res.status(503).send('Engine not seeded');
@@ -2666,8 +2686,7 @@ window.MCE_PUBLIC_VIEW = true; // IDE chrome is hidden; only the preview frame i
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     res.send(html);
-  } catch (e) { next(e); }
-});
+}
 
 // ── Global error handler ─────────────────────────────────────────────────────
 app.use((err, req, res, next) => {

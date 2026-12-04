@@ -30,6 +30,8 @@ const { USERNAME_RE, usernameProblem } = require('../lib/usernames');
 const { saveAvatar, resetAvatar, isCustom } = require('../lib/avatar');
 const mod   = require('../lib/moderation');
 const { countView } = require('../lib/profileViews');
+const { Page } = require('../models/Page');
+const { urlOf: pageUrl } = require('../lib/pages');
 const { Flag, Warning, Appeal, IpBan } = require('../models/Moderation');
 const admin = require('./admin');
 const views = require('./views');
@@ -343,7 +345,7 @@ app.post('/api/messages/:username/read', requireUser, asyncH(async (req, res) =>
 }));
 
 // ── Inbox: messages sent through the contact form on your MCEngine profile ─────
-const inboxOut = r => ({ id: String(r._id), name: r.data.name || '', email: r.data.email || '', message: r.data.message || '', at: r.createdAt, read: !!r.data.readAt });
+const inboxOut = r => ({ id: String(r._id), name: r.data.name || '', email: r.data.email || '', message: r.data.message || '', at: r.createdAt, read: !!r.data.readAt, via: r.data.via || '' });
 const inboxQ = (req, extra) => Object.assign({ userId: req.user._id, collection: 'contactMessages' }, extra || {});
 const validId = id => mongoose.Types.ObjectId.isValid(String(id));
 app.get('/api/inbox', requireUser, asyncH(async (req, res) => {
@@ -379,8 +381,11 @@ const reportLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'r
 app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
   const type = req.body.type, reason = String(req.body.reason || ''), note = String(req.body.note || '').trim().slice(0, 1000);
   if (!REPORT_REASONS.includes(reason)) return res.status(400).json({ error: 'Pick a reason' });
-  let target = null, snapshot = '', messageId = null;
-  if (type === 'profile') {
+  let target = null, snapshot = '', messageId = null, pageId = null;
+  if (type === 'page') {
+    const pg = validId(req.body.pageId) ? await Page.findById(req.body.pageId) : null;
+    if (pg) { target = await User.findById(pg.ownerId); pageId = pg._id; snapshot = `${pg.kind === 'business' ? 'Business' : 'Page'}: ${pg.name} (our-stuff.ca${pageUrl(pg)})`; }
+  } else if (type === 'profile') {
     target = await byUsername(req.body.username);
     if (target) snapshot = `${target.name || ''} (@${target.username}) — profile`;
   } else if (type === 'message') {
@@ -392,8 +397,8 @@ app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
   if (!target) return res.status(404).json({ error: 'That couldn’t be found' });
   if (String(target._id) === String(req.user._id)) return res.status(400).json({ error: 'You can’t report yourself' });
   // one open report per person per thing — reporting again just updates it
-  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, status: 'open' },
-    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId } }, { upsert: true });
+  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, pageId, status: 'open' },
+    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId, pageId } }, { upsert: true });
   res.json({ ok: true });
 }));
 app.get('/api/warnings', requireUser, asyncH(async (req, res) => {
@@ -529,6 +534,8 @@ app.get('/welcome', (req, res) => {
   send(res, views.welcome({ viewer: viewerOf(req), suggestion: String(req.user.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) }));
 });
 app.get('/rules', (req, res) => send(res, views.rules({ viewer: viewerOf(req) })));
+// our-stuff.ca/pages/<name> and /business/<name> (before the /:username catch-all)
+require('./pages')(app, { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod });
 app.get('/friends', pageLogin, (req, res) => send(res, views.friends({ viewer: viewerOf(req), mce: MCE_URL })));
 app.get('/inbox', pageLogin, (req, res) => send(res, views.inbox({ viewer: viewerOf(req), mce: MCE_URL })));
 app.get('/messages', pageLogin, (req, res) => send(res, views.messages({ viewer: viewerOf(req), with: null })));
