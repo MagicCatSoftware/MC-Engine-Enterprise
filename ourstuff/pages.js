@@ -14,6 +14,7 @@ const fs   = require('fs');
 const path = require('path');
 const { imageType, MEDIA_ROOT, PUBLIC_URL } = require('../lib/avatar');
 const { countPageView } = require('../lib/profileViews');
+const Fees = require('../lib/pageFees');
 
 module.exports = function mountPages(app, d) {
   const { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod } = d;
@@ -33,17 +34,24 @@ module.exports = function mountPages(app, d) {
   // ── pages ──
   app.get('/pages', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'page', categories: P.CATEGORIES })));
   app.get('/business', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'business', categories: P.CATEGORIES, category: String(req.query.category || '') })));
+  const feeFor = user => ({ text: Fees.feeText(), free: Fees.isFree(user), days: Fees.UNPAID_DAYS });
   app.get(['/pages/new', '/business/new'], (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
     if (!req.user.username) return res.redirect('/welcome');
-    send(res, views.pageEditor({ viewer: viewerOf(req), kind: req.path.startsWith('/pages') ? 'page' : 'business', page: null, categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, limit: P.LIMIT }));
+    send(res, views.pageEditor({ viewer: viewerOf(req), kind: req.path.startsWith('/pages') ? 'page' : 'business', page: null, categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, limit: P.LIMIT, fee: feeFor(req.user) }));
   });
   app.get('/:seg(pages|business)/:slug/edit', asyncH(async (req, res, next) => {
     const kind = kindOf(req.params.seg), p = await Page.findOne({ kind, slug: String(req.params.slug).toLowerCase() });
     if (!p) return next();
+    // back from Stripe Checkout (?paid=<session>), or the owner checking in on an unpaid page. The session
+    // is only trusted if it's one of this page's own, so this is safe whoever follows the link.
+    const wasUnpaid = !!p.unpaid;
+    if (wasUnpaid && (req.query.paid || isOwner(req, p))) await Fees.sync(p, String(req.query.paid || '')).catch(e => console.error('[pages fee] sync', e.message));
+    if (req.query.paid && !p.unpaid && !isOwner(req, p)) return res.redirect(P.urlOf(p)); // paid by someone not signed in as the owner: show the live page
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
     if (!isOwner(req, p)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'Only the owner can edit this page.' }), 403);
-    send(res, views.pageEditor({ viewer: viewerOf(req), kind, page: editable(p), categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, limit: P.LIMIT }));
+    const payState = wasUnpaid && !p.unpaid ? 'paid' : p.unpaid ? (req.query.pay === 'cancelled' ? 'cancelled' : req.query.paid ? 'pending' : 'due') : null;
+    send(res, views.pageEditor({ viewer: viewerOf(req), kind, page: Object.assign(editable(p), { payState }), categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, limit: P.LIMIT, fee: feeFor(req.user) }));
   }));
   app.get('/:seg(pages|business)/:slug', asyncH(async (req, res, next) => {
     const kind = kindOf(req.params.seg), p = await Page.findOne({ kind, slug: String(req.params.slug).toLowerCase() });
@@ -52,18 +60,21 @@ module.exports = function mountPages(app, d) {
     const staff = mod.isStaff(req.user), mine = isOwner(req, p);
     if (!owner || (mod.isBanned(owner) && !staff)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This page’s owner is suspended.' }), 404);
     if (p.hidden && !mine && !staff) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This page was removed by our moderators.' }), 404);
-    const counted = await countPageView(req, p).catch(() => false);
+    if (p.unpaid && mine) await Fees.sync(p).catch(() => false);
+    if (p.unpaid && !mine && !staff) return next(); // not published yet: as if it didn't exist
+    const counted = p.unpaid ? false : await countPageView(req, p).catch(() => false);
     const following = req.user ? !!(await PageFollow.exists({ pageId: p._id, userId: req.user._id })) : false;
     send(res, views.pageView({
       viewer: viewerOf(req), mine, following,
-      page: Object.assign(editable(p), { views: (p.views || 0) + (counted ? 1 : 0), followers: p.followers || 0, hidden: p.hidden, hiddenReason: p.hiddenReason || '' }),
+      page: Object.assign(editable(p), { views: (p.views || 0) + (counted ? 1 : 0), followers: p.followers || 0, hidden: p.hidden, hiddenReason: p.hiddenReason || '', unpaid: !!p.unpaid }),
+      fee: feeFor(req.user),
       owner: { username: owner.username, name: owner.name || owner.username, picture: owner.picture || '' },
       src: P.contentSrc(p, MCE_URL), phoneSrc: P.phoneSrc(p, MCE_URL), days: P.DAYS,
     }));
   }));
   function editable(p) {
     const i = p.info || {};
-    return { id: String(p._id), kind: p.kind, slug: p.slug, name: p.name, url: P.urlOf(p), aiPrompt: p.aiPrompt || '', aiMedia: p.aiMedia || null,
+    return { id: String(p._id), kind: p.kind, slug: p.slug, name: p.name, url: P.urlOf(p), aiPrompt: p.aiPrompt || '', aiMedia: p.aiMedia || null, unpaid: !!p.unpaid, aiPending: !!p.aiPending,
       content: { source: (p.content && p.content.source) || 'none', movieId: p.content && p.content.movieId ? String(p.content.movieId) : '', phoneMovieId: p.content && p.content.phoneMovieId ? String(p.content.phoneMovieId) : '', projectId: p.content && p.content.projectId ? String(p.content.projectId) : '' },
       info: { description: i.description || '', category: i.category || '', address: i.address || '', phone: i.phone || '', website: i.website || '', email: i.email || '', logo: i.logo || '',
         hours: (i.hours || []).map(h => ({ day: h.day, open: h.open, close: h.close, closed: !!h.closed })) } };
@@ -72,7 +83,7 @@ module.exports = function mountPages(app, d) {
   // ── API ──
   app.get('/api/pages', asyncH(async (req, res) => {
     const kind = req.query.kind === 'business' ? 'business' : 'page', q = String(req.query.q || '').trim().slice(0, 60);
-    const where = { kind, hidden: { $ne: true }, ownerId: { $nin: await bannedOwners() } };
+    const where = { kind, hidden: { $ne: true }, unpaid: { $ne: true }, ownerId: { $nin: await bannedOwners() } };
     if (q) { const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); where.$or = [{ name: re }, { slug: re }, { 'info.description': re }, { 'info.category': re }, { 'info.address': re }]; }
     if (kind === 'business' && P.CATEGORIES.includes(req.query.category)) where['info.category'] = req.query.category;
     if (req.query.owner) { const o = await User.findOne({ username: String(req.query.owner).toLowerCase() }, '_id'); where.ownerId = o ? o._id : null; }
@@ -82,7 +93,7 @@ module.exports = function mountPages(app, d) {
   }));
   app.get('/api/pages/mine', requireUser, asyncH(async (req, res) => {
     const rows = await Page.find({ ownerId: req.user._id }).sort('-updatedAt').lean();
-    res.json({ limit: P.LIMIT, unlimited: mod.isStaff(req.user), pages: rows.map(p => P.pageOut(p)) });
+    res.json({ limit: P.LIMIT, unlimited: Fees.isFree(req.user), fee: feeFor(req.user), pages: rows.map(p => P.pageOut(p, { unpaid: !!p.unpaid })) });
   }));
   app.get('/api/pages/check', asyncH(async (req, res) => {
     const kind = req.query.kind === 'business' ? 'business' : 'page', slug = String(req.query.slug || '').toLowerCase();
@@ -132,6 +143,7 @@ module.exports = function mountPages(app, d) {
   const aiLimit = rateLimit({ windowMs: 60 * 60_000, max: 10, keyFn: req => 'pgai:' + req.user._id, message: 'That’s a lot of AI designs in an hour — please try again later.' });
   app.post('/api/pages/:id/ai', requireUser, aiLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
+    if (p.unpaid && !(await Fees.sync(p).catch(() => false))) return res.status(402).json({ error: `Publish your ${p.kind === 'business' ? 'business' : 'page'} first (${Fees.feeText()}), then the AI can build it.` });
     const prompt = String(req.body.prompt || '').trim().slice(0, 2000);
     if (prompt.length < 10) return res.status(400).json({ error: 'Tell the AI a little about it first.' });
     const off = aiDesign.available(); if (off) return res.status(503).json({ error: off });
@@ -140,7 +152,7 @@ module.exports = function mountPages(app, d) {
     catch (e) { return res.status(e.status || 400).json({ error: e.message || 'Those attachments could not be used' }); }
     const netKey = aiNetworks.networkKey(req.ip);
     // kept even if the build fails, for a retry
-    await Page.updateOne({ _id: p._id }, { $set: { aiPrompt: prompt, aiMedia: attached.used } });
+    await Page.updateOne({ _id: p._id }, { $set: { aiPrompt: prompt, aiMedia: attached.used }, $unset: { aiPending: 1 } });
     const claimed = await aiDesign.claim(req.user, netKey);
     if (!claimed.ok) return res.status(claimed.status).json({ error: claimed.error, quota: claimed.quota });
     try {
@@ -171,16 +183,42 @@ module.exports = function mountPages(app, d) {
     const name = String(req.body.name || '').trim().slice(0, 80), slug = String(req.body.slug || '').toLowerCase().trim();
     if (name.length < 2) return res.status(400).json({ error: 'Give it a name' });
     const problem = P.slugProblem(slug); if (problem) return res.status(400).json({ error: problem });
-    if (!mod.isStaff(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind }) >= P.LIMIT)
+    // admins create as many as they like, free; everyone else pays the fee for each one
+    const free = Fees.isFree(req.user);
+    if (!free && await Page.countDocuments({ ownerId: req.user._id, kind }) >= P.LIMIT)
       return res.status(400).json({ error: `You can have up to ${P.LIMIT} ${kind === 'business' ? 'businesses' : 'pages'}. Delete one to make another.` });
-    try {
-      const p = await Page.create({ kind, slug, name, ownerId: req.user._id, info: P.cleanInfo(kind, req.body.info) });
-      res.json({ ok: true, page: P.pageOut(p), edit: P.urlOf(p) + '/edit' });
-    } catch (e) {
-      if (e.code === 11000) return res.status(409).json({ error: 'That name is taken' });
-      throw e;
+    if (!free && !Fees.available()) return res.status(503).json({ error: 'Payments are unavailable right now — please try again later.' });
+    const doc = { kind, slug, name, ownerId: req.user._id, info: P.cleanInfo(kind, req.body.info) };
+    if (!free) {
+      doc.unpaid = true;
+      // "Build it with AI" filled in on the create form: run it as soon as it's paid for
+      const ai = req.body.ai || {}, prompt = String(ai.prompt || '').trim().slice(0, 2000);
+      if (prompt.length >= 10) {
+        let used = null; try { used = aiDesign.mediaBlocks(req.user, ai.media).used; } catch (e) { /* attachments are optional */ }
+        Object.assign(doc, { aiPrompt: prompt, aiMedia: used, aiPending: true });
+      }
     }
+    let p;
+    try { p = await Page.create(doc); }
+    catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'That name is taken' }); throw e; }
+    let pay = null;
+    if (!free) {
+      try { pay = await Fees.checkout(p, req.user); }
+      catch (e) { console.error('[pages fee] checkout', e.message); await Page.deleteOne({ _id: p._id }); return res.status(e.status || 502).json({ error: e.status ? e.message : 'We couldn’t start the payment — please try again.' }); }
+    }
+    res.json({ ok: true, page: P.pageOut(p), edit: P.urlOf(p) + '/edit', pay });
   }));
+  // Pay for an unpaid page (again — e.g. after cancelling at Stripe) -> a fresh Checkout URL
+  const payLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'pgpay:' + req.user._id, message: 'Please try again later.' });
+  app.post('/api/pages/:id/checkout', requireUser, payLimit, asyncH(async (req, res) => {
+    const p = await loadOwned(req, res); if (!p) return;
+    if (!p.unpaid || await Fees.sync(p)) return res.json({ paid: true, url: P.urlOf(p) });
+    try { res.json({ url: await Fees.checkout(p, req.user) }); }
+    catch (e) { console.error('[pages fee] checkout', e.message); res.status(e.status || 502).json({ error: e.status ? e.message : 'We couldn’t start the payment — please try again.' }); }
+  }));
+  // Unpaid pages are let go after a couple of days (their names become free again)
+  const sweep = () => Fees.sweep().then(n => { if (n) console.log('[pages fee] removed', n, 'unpaid page(s)'); }, e => console.error('[pages fee] sweep', e.message));
+  setTimeout(sweep, 60_000); setInterval(sweep, 60 * 60_000).unref();
   app.put('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     const set = {};
@@ -220,7 +258,7 @@ module.exports = function mountPages(app, d) {
   }));
   app.post('/api/pages/:id/follow', requireUser, asyncH(async (req, res) => {
     const p = validId(req.params.id) ? await Page.findById(req.params.id) : null;
-    if (!p || p.hidden) return res.status(404).json({ error: 'Page not found' });
+    if (!p || p.hidden || p.unpaid) return res.status(404).json({ error: 'Page not found' });
     try { await PageFollow.create({ pageId: p._id, userId: req.user._id }); await Page.updateOne({ _id: p._id }, { $inc: { followers: 1 } }); }
     catch (e) { if (e.code !== 11000) throw e; }
     res.json({ following: true, followers: (await Page.findById(p._id, 'followers').lean()).followers });
@@ -236,7 +274,7 @@ module.exports = function mountPages(app, d) {
   const contactLimit = rateLimit({ windowMs: 60 * 60_000, max: 5, keyFn: req => 'bc:' + req.ip, message: 'You’ve sent a few messages already — please try again later.' });
   app.post('/api/pages/:id/contact', contactLimit, asyncH(async (req, res) => {
     const p = validId(req.params.id) ? await Page.findById(req.params.id) : null;
-    if (!p || p.hidden || p.kind !== 'business') return res.status(404).json({ error: 'Business not found' });
+    if (!p || p.hidden || p.unpaid || p.kind !== 'business') return res.status(404).json({ error: 'Business not found' });
     const name = String(req.body.name || '').trim().slice(0, 100), email = String(req.body.email || '').trim().slice(0, 200), message = String(req.body.message || '').trim().slice(0, 4000);
     if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please fill in your name, a valid email and a message' });
     await DbRecord.create({ userId: p.ownerId, collection: 'contactMessages', data: { name, email, message, via: p.name + ' (our-stuff.ca' + P.urlOf(p) + ')' } });

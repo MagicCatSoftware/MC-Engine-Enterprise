@@ -29,7 +29,7 @@ router.post('/page/:id', contactLimit, async (req, res) => {
     const { Page } = require('../models/Page');
     const { urlOf } = require('../lib/pages');
     const p = /^[a-f0-9]{24}$/i.test(req.params.id) ? await Page.findById(req.params.id) : null;
-    const owner = p && !p.hidden && await User.findById(p.ownerId, '_id bannedUntil');
+    const owner = p && !p.hidden && !p.unpaid && await User.findById(p.ownerId, '_id bannedUntil');
     if (!owner || (owner.bannedUntil && owner.bannedUntil > new Date())) return res.status(404).json({ error: 'Page not found' });
 
     const name    = String(req.body.name    || '').trim().slice(0, 100);

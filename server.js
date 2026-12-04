@@ -2592,6 +2592,7 @@ app.get('/embed/page/:id', async (req, res, next) => {
     const page = await Page.findById(req.params.id).catch(() => null);
     const owner = page && await User.findById(page.ownerId, '_id name picture username bannedUntil');
     const gone = !page || !owner || page.hidden || (moderation.isBanned(owner) && !moderation.isStaff(req.user)) ||
+      (page.unpaid && !(req.user && String(req.user._id) === String(owner._id))) || // not published yet: its owner only
       !page.content || page.content.source !== 'project';
     if (gone) return res.status(404).send('<html><body style="font:15px system-ui,sans-serif;padding:40px;color:#555">This page isn’t available.</body></html>');
     const project = await Project.findOne({ _id: page.content.projectId, userId: owner._id }, 'data');

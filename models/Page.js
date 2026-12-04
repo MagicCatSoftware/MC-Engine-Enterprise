@@ -26,6 +26,12 @@ const pageSchema = new mongoose.Schema({
     logo:        String,
     hours:       [{ _id: false, day: Number, open: String, close: String, closed: Boolean }], // day 0 = Monday
   },
+  // the publishing fee (lib/pageFees.js): unpaid pages are seen by their owner only
+  unpaid:       Boolean,
+  checkoutIds:  [String],            // Stripe Checkout sessions started for it (last 5)
+  paidAt:       Date,
+  payment:      mongoose.Schema.Types.Mixed, // { sessionId, amount, currency, paymentIntent }
+  aiPending:    Boolean,             // build it with AI as soon as it's paid for
   aiPrompt:     String, // the last description given to "Build it with AI", so a rebuild starts from it
   aiMedia:      mongoose.Schema.Types.Mixed, // and its attachments: { style, images: [], audio: [] }
   followers:    { type: Number, default: 0 },

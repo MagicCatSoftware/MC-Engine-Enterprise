@@ -218,6 +218,9 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 .pview .pviews{gap:6px}
 .pagedesc{margin-top:16px;font-size:17px}
 .hiddenbox{padding:14px 18px;margin-bottom:14px;background:#fdecea;border-color:#f7c1bb;color:#7a1a12}
+.feebox{display:flex;flex-direction:column;gap:4px;padding:16px 18px;margin:14px 0;background:#fff8e6;border-color:#f1dca6}
+.feebox b{font-size:16.5px}.feebox span{color:var(--dim)}.feebox .eacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.feebox .eacts .hint{margin:0;min-height:0}
+.feebox.due{background:#fff4f2;border-color:#f3cdc7}.feebox.good{background:#eefaf1;border-color:#bfe5c9}
 .bizinfo{margin-top:16px;padding:20px 22px}
 .bdesc{font-size:17px;margin-bottom:14px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px}
@@ -964,7 +967,16 @@ function pageDirectory({ viewer, kind, categories, category }) {
   return layout({ title: K.Title + ' — our-stuff.ca', viewer, body, script });
 }
 
-function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
+function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
+  fee = fee || { text: '$5 CAD', free: false, days: 2 };
+  const KT = KIND_TXT[kind];
+  // the publishing fee: where an unpaid page stands (see lib/pageFees.js)
+  const ps = page && page.payState;
+  const payCard = !ps ? '' : ps === 'paid'
+    ? `<div class="card feebox good" id="payCard"><b>🎉 Payment received — your ${KT.one} is live!</b><span>${page.aiPending ? 'Building it with AI now — this takes about half a minute…' : 'Thanks! A receipt is on its way to your email.'}</span></div>`
+    : `<div class="card feebox due" id="payCard"><b>${ps === 'cancelled' ? 'Payment cancelled — nothing was charged.' : ps === 'pending' ? 'Waiting for Stripe to confirm your payment…' : '💳 Not published yet — only you can see it.'}</b>
+        <span>${ps === 'pending' ? 'This usually takes a few seconds.' : `Pay ${esc(fee.text)} once to publish it.`} Unpaid ${KT.many} are removed after ${fee.days} days.</span>
+        <div class="eacts" style="margin-top:6px">${ps === 'pending' ? '<button type="button" class="btn primary" onclick="location.href=location.pathname">Check again</button>' : `<button type="button" class="btn primary" id="payBtn">Pay ${esc(fee.text)} with Stripe</button>`}<span class="hint" id="payErr"></span></div></div>`;
   const K = KIND_TXT[kind], biz = kind === 'business', info = page ? page.info : { hours: [] };
   const hoursRows = days.map((d, i) => { const h = (info.hours || []).find(x => x.day === i) || {};
     return `<div class="hrow" data-day="${i}"><span>${esc(d)}</span><input type="time" name="open" value="${esc(h.open || '')}" aria-label="${esc(d)} opens"><span>–</span><input type="time" name="close" value="${esc(h.close || '')}" aria-label="${esc(d)} closes"><label><input type="checkbox" name="closed"${h.closed ? ' checked' : ''}> Closed</label></div>`; }).join('');
@@ -1009,12 +1021,14 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
         </div>
         <p class="hint" id="aiUp"></p>
         <div class="aiprog" id="aiProg" hidden><i></i></div><p class="hint" id="aiStep"></p>
-        <div class="aiacts">${page ? '<button type="button" class="btn primary" id="aiGo">✨ Build with AI</button>' : ''}<span class="hint" id="aiHint">Free · shares your 5 AI designs a day${page ? '' : ' · leave it as is to skip'}</span></div>
+        <div class="aiacts">${page ? `<button type="button" class="btn primary" id="aiGo"${page.unpaid ? ' disabled' : ''}>✨ Build with AI</button>` : ''}<span class="hint" id="aiHint">${page && page.unpaid ? 'Available once it’s published' : 'Free · shares your 5 AI designs a day' + (page ? '' : fee.free ? ' · leave it as is to skip' : ' · it’s built right after you pay · leave it as is to skip')}</span></div>
       </section>`;
   const body = `<main class="page narrow peditor">
     <p><a class="sub" href="${page ? esc(page.url) : K.path}">← ${page ? 'Back to ' + esc(page.name) : K.Title}</a></p>
     <h1>${page ? 'Edit ' + esc(page.name) : 'Create a ' + K.one}</h1>
-    ${page ? '' : `<p class="sub">${biz ? 'Give your business its own page on our-stuff.ca, with an info card, a contact form, followers and a spot in the business directory.' : 'Make a page for a project, a club, your art or a Flash2 movie.'} You can have up to ${limit} ${K.many}.</p>`}
+    ${page ? '' : `<p class="sub">${biz ? 'Give your business its own page on our-stuff.ca, with an info card, a contact form, followers and a spot in the business directory.' : 'Make a page for a project, a club, your art or a Flash2 movie.'} ${fee.free ? 'As an admin you can create as many as you like, free.' : `You can have up to ${limit} ${K.many}.`}</p>
+    ${fee.free ? '' : `<div class="card feebox"><b>💳 ${esc(fee.text)} to publish, one time</b><span>After you press Create you’ll pay securely with Stripe, and your ${K.one} goes live as soon as the payment goes through.</span></div>`}`}
+    ${payCard}
     <form id="pf" novalidate>
       <section class="card esec"><h2>Basics</h2>
         <label>Name<input name="name" maxlength="80" required value="${page ? esc(page.name) : ''}" placeholder="${biz ? 'Maple Street Bakery' : 'Harbour Paintings'}"></label>
@@ -1024,7 +1038,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
       </section>
       ${page ? aiSec + contentSec + bizFields : bizFields + aiSec}
       <p class="hint bad" id="err"></p>
-      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : 'Create ' + K.one}</button>${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
+      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : fee.free ? 'Create ' + K.one : 'Create & pay ' + esc(fee.text)}</button>${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
     </form>
   </main>`;
   const script = `
@@ -1137,7 +1151,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
   // only the lines they actually filled in count (or attachments on their own)
   const aiWanted = () => hasAtt() || (aiTa.value.trim() !== AI_START.trim() && aiTa.value.split('\\n').some(l => l.indexOf('[') === -1 && l.split(':').slice(1).join(':').trim().length > 2));
   OS.api('GET', '/api/pages/ai-quota').then(q => {
-    if (q.unlimited) return;
+    if (q.unlimited || (PAGE && PAGE.unpaid)) return;
     aiHint.textContent = q.remaining ? 'Free · ' + q.remaining + ' of ' + q.limit + ' AI designs left today' + (PAGE ? '' : ' · leave it as is to skip') : (q.blocked ? q.notice : 'Daily AI limit reached — next design in ' + q.nextIn);
     if (!q.remaining) { aiTa.dataset.out = '1'; const g = document.getElementById('aiGo'); if (g) g.disabled = true; }
   }, () => {});
@@ -1163,14 +1177,30 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
       const j = await runAI(PAGE.id); location.href = j.url;
     } catch (x) { aiFailed(x); aiGo.disabled = false; document.getElementById('save').disabled = false; }
   };
+  // ── the publishing fee ──
+  const payBtn = document.getElementById('payBtn');
+  if (payBtn) payBtn.onclick = async () => {
+    payBtn.disabled = true; payBtn.textContent = 'Taking you to payment…';
+    try { const j = await OS.api('POST', '/api/pages/' + PAGE.id + '/checkout'); location.href = j.paid ? location.pathname : j.url; }
+    catch (x) { document.getElementById('payErr').textContent = x.message; document.getElementById('payErr').className = 'hint bad'; payBtn.disabled = false; payBtn.textContent = 'Try again'; }
+  };
+  if (PAGE && PAGE.payState) history.replaceState(null, '', location.pathname); // drop ?paid= / ?pay= from the address
+  // just paid, and they asked for an AI build when creating it: build it now
+  if (PAGE && PAGE.payState === 'paid' && PAGE.aiPending && PAGE.aiPrompt) {
+    document.getElementById('aisec').scrollIntoView({ block: 'center' });
+    if (aiGo) aiGo.disabled = true;
+    runAI(PAGE.id).then(j => { location.href = j.url; }, x => { aiFailed(x); if (aiGo) aiGo.disabled = false; });
+  }
   f.addEventListener('submit', async e => {
     e.preventDefault(); err.textContent = '';
     if (uploading) { err.textContent = 'Just a moment — your files are still uploading.'; return; }
     const b = document.getElementById('save'); b.disabled = true;
     try {
       if (!PAGE) {
-        const j = await OS.api('POST', '/api/pages', { kind: KIND, name: f.name.value, slug: f.slug.value, info: infoFromForm() });
-        if (aiWanted() && !aiTa.dataset.out) {
+        const wantAI = aiWanted() && !aiTa.dataset.out;
+        const j = await OS.api('POST', '/api/pages', { kind: KIND, name: f.name.value, slug: f.slug.value, info: infoFromForm(), ai: wantAI ? { prompt: aiTa.value, media: att } : null });
+        if (j.pay) { b.textContent = 'Taking you to payment…'; location.href = j.pay; return; } // the AI build (if any) runs once it's paid for
+        if (wantAI) {
           b.textContent = 'Building with AI…';
           try { const a = await runAI(j.page.id); location.href = a.url; }
           catch (x) { aiFailed(x); setTimeout(() => { location.href = j.edit; }, 3500); } // it's created — retry from its settings
@@ -1186,7 +1216,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit }) {
   return layout({ title: (page ? 'Edit ' + page.name : 'Create a ' + K.one) + ' — our-stuff.ca', viewer, body, script });
 }
 
-function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days }) {
+function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, fee }) {
   const biz = page.kind === 'business', K = KIND_TXT[page.kind], i = page.info;
   const fmt = n => Number(n || 0).toLocaleString('en-CA');
   const t12 = s => { if (!s) return ''; const [h, m] = s.split(':').map(Number); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
@@ -1211,6 +1241,8 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days })
       <form id="cf"><div class="two"><label>Your name<input name="name" maxlength="100" required value="${viewer ? esc(viewer.name) : ''}"></label><label>Your email<input name="email" type="email" maxlength="200" required></label></div>
       <label>Message<textarea name="message" rows="4" maxlength="4000" required></textarea></label><p class="hint" id="cferr"></p><button class="btn primary">Send message</button></form></section>` : '';
   const body = `<main class="page pview">
+    ${page.unpaid ? `<div class="card feebox due"><b>💳 Not published yet — only you can see this ${K.one}.</b><span>Pay ${esc((fee && fee.text) || '$5 CAD')} once to publish it. Unpaid ${K.many} are removed after ${(fee && fee.days) || 2} days.</span>
+      ${mine ? `<div class="eacts" style="margin-top:6px"><a class="btn primary" href="${esc(page.url)}/edit">Pay &amp; publish</a></div>` : ''}</div>` : ''}
     ${page.hidden ? `<div class="card hiddenbox"><b>This ${K.one} was removed by our moderators</b> and only you can see it.${page.hiddenReason ? ' Reason: ' + esc(page.hiddenReason) : ''} If you think this is a mistake, <a href="/rules#appeals">see how appeals work</a>.</div>` : ''}
     <div class="card phead">
       ${logo}
