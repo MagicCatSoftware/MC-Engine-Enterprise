@@ -33,8 +33,9 @@ const pageSchema = new mongoose.Schema({
   payment:      mongoose.Schema.Types.Mixed, // { sessionId, amount, currency, paymentIntent }
   aiPending:    Boolean,             // build it with AI as soon as it's paid for
   aiPrompt:     String, // the last description given to "Build it with AI", so a rebuild starts from it
-  aiMedia:      mongoose.Schema.Types.Mixed, // and its attachments: { style, images: [], audio: [] }
+  aiMedia:      mongoose.Schema.Types.Mixed, // and its attachments: { style, images: [], audio: [], video: [] }
   followers:    { type: Number, default: 0 },
+  likes:        { type: Number, default: 0 }, // lib/likes.js
   views:        { type: Number, default: 0 },
   hidden:       { type: Boolean, default: false }, // removed by moderators
   hiddenReason: String,

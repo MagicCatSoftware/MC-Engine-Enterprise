@@ -3,6 +3,7 @@ const router   = express.Router();
 const User     = require('../models/User');
 const DbRecord = require('../models/DbRecord');
 const { rateLimit } = require('../middleware/rateLimit');
+const analytics = require('../lib/analytics');
 const http     = require('http');
 
 // Let our-stuff.ca (a separate process on this server) know, so the owner sees the
@@ -39,6 +40,7 @@ router.post('/page/:id', contactLimit, async (req, res) => {
     if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address' });
 
     await DbRecord.create({ userId: owner._id, collection: 'contactMessages', data: { name, email, message, via: p.name + ' (our-stuff.ca' + urlOf(p) + ')' } });
+    analytics.event(p._id, 'messages');
     notifyOurStuff(owner._id, { name, preview: message.slice(0, 140) });
     res.status(201).json({ ok: true });
   } catch (e) { res.status(500).json({ error: 'Something went wrong — please try again.' }); }
@@ -57,6 +59,7 @@ router.post('/:username', contactLimit, async (req, res) => {
     if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address' });
 
     await DbRecord.create({ userId: owner._id, collection: 'contactMessages', data: { name, email, message } });
+    analytics.event(owner._id, 'messages');
     notifyOurStuff(owner._id, { name, preview: message.slice(0, 140) });
     res.status(201).json({ ok: true });
   } catch (e) { res.status(500).json({ error: 'Something went wrong — please try again.' }); }

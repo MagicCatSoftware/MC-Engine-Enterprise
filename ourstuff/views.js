@@ -12,6 +12,7 @@ html,body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito, system-ui
 a{color:inherit}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.alphabar{height:30px;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-weight:800;font-size:12.5px;letter-spacing:2px;text-align:center;padding:0 12px;white-space:nowrap;overflow:hidden}
 nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav{max-width:1100px;margin:0 auto;height:78px;padding:0 20px;display:flex;align-items:center;gap:16px}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none}
@@ -31,6 +32,29 @@ nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-f
 .nl:hover{background:#f1f1f1}
 .nl.on{color:var(--accent)}
 .nl .mob{display:none}
+.me{position:relative}.mebtn{border:0;background:none;font:inherit;cursor:pointer;gap:4px;padding:5px 8px 5px 5px}.mebtn .caret{color:var(--dim);transition:transform .15s}.me.open .caret{transform:rotate(180deg)}.me.open .mebtn{background:#f1f1f1}
+.medrop{position:absolute;right:0;top:calc(100% + 8px);width:250px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:6px;z-index:40}
+.mehead{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}.mehead b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.medrop a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15.5px}.medrop a:hover,.medrop a:focus{background:#f4f4f4;outline:none}
+.medrop a[aria-current]{color:var(--red)}.medrop svg{width:19px;height:19px;flex:none;color:var(--dim)}.medrop a[aria-current] svg{color:var(--red)}.medrop hr{border:0;border-top:1px solid var(--line);margin:6px 0}.medrop [data-signout]{color:var(--dim);font-weight:600}
+.anhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}.anhead h1{font-size:30px}
+.anctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.anctl select{height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-weight:700;background:#fff;max-width:260px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+.kpi{padding:16px 18px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}.kpi:hover{border-color:#cfcfcf}.kpi.on{border-color:var(--red);box-shadow:0 0 0 3px #fde3e0}
+.kpi .k{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}.kpi .v{font-family:Fredoka,"Baloo 2",system-ui,sans-serif;font-size:32px;font-weight:600;line-height:1.15;margin-top:4px}
+.kpi .d{font-size:13px;font-weight:700;margin-top:2px}.kpi .d.up{color:var(--ok)}.kpi .d.down{color:var(--danger)}.kpi .d.flat{color:var(--faint)}.kpi .at{font-size:12.5px;color:var(--faint);margin-top:6px}
+.chartcard{margin-top:14px;padding:18px 18px 10px}.chartcard .ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.chartcard h2{font-size:18px}
+.chart{position:relative;margin-top:10px}.chart svg{display:block;width:100%;height:260px;overflow:visible}.chart .tip{position:absolute;pointer-events:none;background:#111;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.angrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}.anbox{padding:18px}.anbox h2{font-size:17px;margin-bottom:12px}
+.bars{display:flex;flex-direction:column;gap:9px}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14.5px}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.bar b{color:var(--dim);font-weight:700}
+.bar i{grid-column:1/-1;height:8px;border-radius:4px;background:#f1f1f1;overflow:hidden}.bar i em{display:block;height:100%;background:var(--red);border-radius:4px}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);align-items:end;gap:3px;height:110px}.hours i{display:block;background:#f6c9c4;border-radius:3px 3px 0 0;min-height:2px}.hours i.top{background:var(--red)}
+.hlabels{display:grid;grid-template-columns:repeat(4,1fr);font-size:12px;color:var(--faint);margin-top:6px}.hlabels span:last-child{text-align:right}
+.antable{margin-top:14px;overflow-x:auto}.antable table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:720px}.antable th,.antable td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.antable th{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}.antable th:first-child,.antable td:first-child{text-align:left}.antable tr:last-child td{border-bottom:0}.antable td a{font-weight:800;color:var(--ink)}
+.antable .grp{border-left:1px solid var(--line)}.annote{font-size:13.5px;color:var(--faint);margin-top:16px;line-height:1.6}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.angrid{grid-template-columns:1fr}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:26px}.chart svg{height:200px}.anhead h1{font-size:24px}}
 .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
 .badge[hidden]{display:none}
 .av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#dde5ff;color:#2b4bb3;display:inline-grid;place-items:center;font-weight:700;flex:none;position:relative}
@@ -70,6 +94,14 @@ nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-f
 .aitrack{position:relative;width:100%;padding:6px 28px 6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .airm{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
 @media (max-width:640px){.aiatt{grid-template-columns:1fr}}
+.aiatt.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.aiatt.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.aiatt.four{grid-template-columns:1fr}}
+.aivid{position:relative;width:100%;height:84px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#111}.aivid video{width:100%;height:100%;object-fit:cover;display:block}
+.aivid em{position:absolute;left:6px;bottom:5px;right:30px;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aiprogfile{height:4px;border-radius:2px;background:#f3d4d0;overflow:hidden;margin-top:4px}.aiprogfile i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.aisite{margin-top:12px;padding:12px 14px;border:1px solid #f0d9d5;border-radius:12px;background:#fffaf9;display:flex;flex-direction:column;gap:6px}.aisite label{font-size:14.5px}.aisite .sub{font-size:13px}
+.aisiterow{display:flex;gap:8px;flex-wrap:wrap}.aisiterow input{flex:1;min-width:200px;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;outline:none;background:#fff}.aisiterow input:focus{border-color:#b9c9ff;box-shadow:0 0 0 3px var(--soft)}
+.aisite .hint{margin:0;font-size:12.5px}
+.aisignin{margin-top:12px;padding:12px 14px;border:1px dashed #e6c2bd;border-radius:12px;color:var(--dim);font-size:14.5px}
 .aiprog{height:8px;margin-top:12px;border-radius:4px;background:#f3d4d0;overflow:hidden}.aiprog i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
 .aiacts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .aiacts .hint{margin:0;min-height:0}
@@ -128,7 +160,7 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 .cta{padding:40px 24px;text-align:center}
 .cta p{color:var(--dim);margin:8px auto 18px;max-width:440px}
 /* chat */
-.chat{display:grid;grid-template-columns:330px minmax(0,1fr);height:calc(100vh - 78px)}
+.chat{display:grid;grid-template-columns:330px minmax(0,1fr);height:calc(100vh - 78px - 30px)}
 .convs{border-right:1px solid var(--line);background:#fff;overflow-y:auto}
 .convs .hd{padding:18px 16px 10px;font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-weight:700;font-size:26px}
 .conv{display:flex;gap:12px;align-items:center;padding:10px 16px;text-decoration:none;border-left:3px solid transparent}
@@ -161,10 +193,10 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
   .thead .back{display:inline-flex}
   .pframe iframe{height:calc(100vh - 100px)}
 }
-@media (max-width:1180px){nav.in .nl .lbl{display:none}nav.in .nl .mob{display:inline}}
+@media (max-width:1400px){nav.in .nl .lbl{display:none}nav.in .nl .mob{display:inline}}
 @media (max-width:640px){.logo .tag{display:none}.logo .wm{font-size:25px}}
 @media (max-width:820px){.hero h1{font-size:42px}h1{font-size:32px}}
-@media (max-width:480px){nav.in .logo .word{display:none}.logo .mark{width:42px;height:42px;border-radius:13px}.logo .mark svg{width:27px;height:27px}.nav{height:66px}.chat{height:calc(100vh - 66px)}.nav{gap:8px;padding:0 12px}.nl{padding:8px 7px}}
+@media (max-width:480px){nav.in .logo .word{display:none}.logo .mark{width:42px;height:42px;border-radius:13px}.logo .mark svg{width:27px;height:27px}.nav{height:66px}.chat{height:calc(100vh - 66px - 30px)}.nav{gap:8px;padding:0 12px}.nl{padding:8px 7px}}
 @media (max-width:480px){.li{flex-wrap:wrap}.li .meta{flex:1 1 150px}.li .acts{margin-left:auto}}
 @media (max-width:360px){.hero .btn{white-space:normal;height:auto;min-height:44px;padding:10px 18px;text-align:center}.nav{gap:4px;padding:0 8px}.nl{padding:8px 4px}nav.out .logo .wm{font-size:20px}nav.out .btn{padding:0 14px}.logo{gap:8px}}
 .rules h1{margin:6px 0 8px}
@@ -198,12 +230,68 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
 .pviews{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14.5px;color:var(--dim)}
 .pviews svg{width:18px;height:18px;fill:currentColor}
 .pviews b{color:var(--ink)}
+.likerow{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.followbtn.on{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.fcount{font-size:14.5px;color:var(--dim)}.fcount b{color:var(--ink)}
+/* our story */
+.storypage{max-width:720px}
+.storyeye{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red)}
+.storyeye svg{width:18px;height:18px;fill:var(--red)}
+.storytitle{font-size:44px;line-height:1.08;margin:12px 0 18px;letter-spacing:-.5px}
+.storyby{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.storyby>span{display:flex;flex-direction:column}.storyby b{font-size:17px}
+.mission{margin:26px 0 8px;padding:22px 24px;background:linear-gradient(135deg,#fff 0%,#fff4f2 100%);border-color:#f3cdc7;border-left:5px solid var(--red)}
+.mission p{margin:8px 0 0;font-family:Fredoka,"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:23px;line-height:1.4;font-weight:600}
+.storytext{margin-top:22px}
+.storytext p{font-size:18.5px;line-height:1.75;margin:0 0 20px;color:#222}
+.storytext p:first-child::first-letter{float:left;font-family:Fredoka,"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:62px;line-height:.9;margin:6px 10px 0 0;color:var(--red)}
+.storytext blockquote{margin:6px 0 26px;padding:4px 0 4px 20px;border-left:3px solid var(--red);font-family:Fredoka,"Baloo 2",system-ui,sans-serif;font-size:24px;line-height:1.35;color:#111}
+.storysign{font-family:Fredoka,"Baloo 2",system-ui,sans-serif;font-size:22px!important;font-weight:600}
+.storymore{padding:24px;margin:14px 0 10px}.storymore .sub{margin:6px 0 16px}
+.storyacts{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:560px){.storytitle{font-size:32px}.mission p{font-size:19.5px}.storytext p{font-size:17px}.storytext blockquote{font-size:20px}}
+.fgrid{margin-top:18px}.fitem{display:flex;flex-direction:column;gap:10px;padding:16px}
+.fitem .pdesc{margin:0}.fmeta{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--dim)}
+.facts{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.likebtn{display:inline-flex;align-items:center;gap:7px;padding:7px 15px 7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.likebtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;transition:fill .15s}
+.likebtn b{color:inherit}
+button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
+.likebtn.on{border-color:#f3b4ae;background:#fff4f2;color:var(--red)}.likebtn.on svg{fill:var(--red);stroke:var(--red)}
+.likebtn.own{cursor:default;color:var(--dim)}.likebtn.own svg{fill:#f3b4ae;stroke:#e57f75}
+.likebtn.pop svg{animation:likepop .4s ease}
+@keyframes likepop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+.plikes{color:var(--red)}
 .pflag{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-top:18px;padding:14px 18px;border:1px dashed #d8d8d8;border-radius:var(--radius);color:var(--dim);font-size:14.5px}
 .flagbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid #f1b9b3;background:#fff;color:var(--danger);font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:inherit}
 .flagbtn:hover{background:#fdecea;border-color:var(--danger)}
 /* pages & businesses */
 .dirhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+/* front page feed */
+.feedpage{max-width:760px}
+.feedhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.feedhead h1{font-size:30px}.feedacts{display:flex;gap:8px}
+.alphavid{margin:18px 0 4px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.12)}.alphavid video{display:block;width:100%;max-height:70vh;background:#000}
+.feedtabs{margin:16px 0 4px}.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.feed{display:flex;flex-direction:column;gap:18px;margin-top:14px}
+.fpost{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.fby{display:flex;align-items:center;gap:10px}.fby .meta{min-width:0}.fby .pname{text-decoration:none}.fby .pname:hover{text-decoration:underline}
+.fwhen{font-size:13.5px;color:var(--dim)}
+.ftitle{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.ftitle:hover .fname{text-decoration:underline}
+.fname{font-family:Fredoka,"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-weight:700;font-size:21px;line-height:1.2}
+.fdesc{margin:0;color:#333;line-height:1.55;overflow-wrap:anywhere}
+.fprev{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;border:1px solid var(--line)}
+.fprev iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.fposter,.fprev.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#cfcfcf;text-decoration:none;font-weight:700;font-size:14px}
+.fprev.empty{position:relative;aspect-ratio:auto;height:96px;flex-direction:row;gap:14px;background:linear-gradient(135deg,#fafafa,#f1f1f1);color:var(--dim)}
+.fprev.empty .plogo{width:52px!important;height:52px!important;font-size:22px!important}
+.fposter .plogo,.fprev.empty .plogo{width:64px;height:64px;font-size:28px}
+.fprev.live .fposter{display:none}
+.ffoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ffoot .btn{margin-left:auto}
+.feedmore{text-align:center;color:var(--dim);padding:26px 0 10px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #ddd;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:520px){nav.out .getstarted{display:none}.feedhead h1{font-size:24px}.fpost{padding:14px}}
 .chip{border:1px solid #d8d8d8;background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px;cursor:pointer;color:#333}
 .chip.on{background:#111;border-color:#111;color:#fff}
 .plogo{width:48px;height:48px;border-radius:14px;background:#111;color:#fff;display:inline-grid;place-items:center;font-family:Fredoka, "Baloo 2", system-ui, sans-serif;font-weight:700;font-size:20px;flex:none;overflow:hidden;object-fit:cover}
@@ -357,7 +445,21 @@ const OS = {
     });
   },
 };
+// a plain "Sign in" link brings you back to the page you were on
+if (location.pathname !== '/' && location.pathname !== '/welcome') document.querySelectorAll('a[href="/login"]').forEach(a => { a.href = '/login?return=' + encodeURIComponent(location.pathname + location.search); });
 document.querySelectorAll('[data-signout]').forEach(a => a.addEventListener('click', async e => { e.preventDefault(); await OS.api('POST', '/api/logout').catch(() => {}); location.href = '/'; }));
+// the account menu under the profile photo
+(function () {
+  const me = document.getElementById('me'); if (!me) return;
+  const btn = me.querySelector('.mebtn'), menu = document.getElementById('memenu'), items = () => [...menu.querySelectorAll('[role=menuitem]')];
+  const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); me.classList.toggle('open', open); };
+  btn.addEventListener('click', e => { e.stopPropagation(); const open = menu.hidden; set(open); if (open && e.detail === 0) items()[0].focus(); });
+  document.addEventListener('click', e => { if (!me.contains(e.target)) set(false); });
+  me.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { e.preventDefault(); const l = items(), i = l.indexOf(document.activeElement), down = e.key === 'ArrowDown'; l[i < 0 ? (down ? 0 : l.length - 1) : (i + (down ? 1 : l.length - 1)) % l.length].focus(); }
+  });
+})();
 if (OS.me && OS.me.hasUsername && window.EventSource) {
   const es = new EventSource('/api/stream');
   ['message', 'friends', 'read', 'presence', 'contact'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
@@ -369,6 +471,39 @@ if (OS.me && OS.me.hasUsername && window.EventSource) {
   OS.on('presence', p => document.querySelectorAll('[data-presence="' + p.id + '"] .dot').forEach(d => d.hidden = !p.online));
 }
 OS.badges();
+
+// ── Likes: any like button (views.js likeButton) on any page ──
+OS.showLike = function (b, liked, n) {
+  b.classList.toggle('on', liked); b.setAttribute('aria-pressed', String(liked));
+  b.querySelector('[data-like-count]').textContent = Number(n).toLocaleString('en-CA');
+  b.querySelector('[data-like-word]').textContent = n === 1 ? 'like' : 'likes';
+  b.title = liked ? 'You like this — click to unlike' : 'Like this';
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-like]'); if (!b || b.dataset.busy) return;
+  const on = !b.classList.contains('on'), before = +b.querySelector('[data-like-count]').textContent.replace(/[^0-9]/g, '') || 0;
+  b.dataset.busy = '1'; OS.showLike(b, on, Math.max(0, before + (on ? 1 : -1))); // show it straight away
+  if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  try { const j = await OS.api('POST', '/api/likes', { kind: b.dataset.like, id: b.dataset.id, on }); OS.showLike(b, j.liked, j.likes); }
+  catch (x) { OS.showLike(b, !on, before); OS.toast(x.message); }
+  delete b.dataset.busy;
+});
+
+// ── Following a profile: any button[data-follow] (pages and businesses have their own Follow button) ──
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-follow]'); if (!b || b.dataset.busy) return;
+  const on = !b.classList.contains('on'), row = b.closest('.likerow, .fitem') || document;
+  const show = (following, n) => {
+    b.classList.toggle('on', following); b.classList.toggle('primary', !following); b.setAttribute('aria-pressed', String(following));
+    b.textContent = following ? 'Following ✓' : '+ Follow';
+    const c = row.querySelector('[data-follow-count]'), w = row.querySelector('[data-follow-word]');
+    if (c && n != null) { c.textContent = Number(n).toLocaleString('en-CA'); if (w) w.textContent = n === 1 ? 'follower' : 'followers'; }
+  };
+  b.dataset.busy = '1'; show(on);
+  try { const j = await OS.api('POST', '/api/follows', { id: b.dataset.follow, on }); show(j.following, j.followers); if (on) OS.toast('Following — see everything you follow on your Following page'); }
+  catch (x) { show(!on); OS.toast(x.message); }
+  delete b.dataset.busy;
+});
 
 // ── Reporting (flags go to admin.our-stuff.ca) ──
 OS.REASONS = [['spam', 'Spam or scam'], ['harassment', 'Harassment or bullying'], ['hate', 'Hate speech or symbols'], ['sexual', 'Nudity or sexual content'], ['violence', 'Violence or threats'], ['impersonation', 'Pretending to be someone else'], ['other', 'Something else']];
@@ -415,29 +550,42 @@ if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/appeals/updates').then(funct
 }).catch(() => {});
 `;
 
-const FOOTER = `<footer class="foot"><b>ourstuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/rules">Rules</a></footer>`;
+const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/rules">Rules</a></footer>`;
 
 function avatarHTML(u, cls) {
   const initial = esc(((u.name || u.username || '?').trim()[0] || '?').toUpperCase());
   return u.picture ? `<img class="av ${cls || ''}" src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av ${cls || ''}">${initial}</span>`;
 }
 
+// Link previews (Facebook, X, iMessage…): the logo with its statement, on every page
+const SHARE_IMG = (process.env.OURSTUFF_BASE_URL || 'https://our-stuff.ca') + '/og-image.png?v=1';
+const SHARE_DESC = 'our-stuff.ca — A Canadian Social Media Experience. Find people, add friends and chat — profiles built with Magic Cat Engine.';
 function layout({ title, viewer, active, body, script, bodyClass, noFooter }) {
   const nav = `<nav class="${viewer && viewer.hasUsername ? 'in' : 'out'}"><div class="nav">
     <a class="logo" href="/" aria-label="our-stuff.ca — A Canadian Social Media Experience"><span class="mark"><svg viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg></span><span class="word"><span class="wm">our-stuff<span class="ca">.ca</span></span><span class="tag">A Canadian Social Media Experience</span></span></a>
     <form class="nsearch" action="/search" role="search">${ICON_SEARCH}<input name="q" type="search" placeholder="Search people" aria-label="Search people" autocomplete="off"></form>
     <div class="nlinks">${viewer && viewer.hasUsername ? `
+      <a class="nl${active === 'start' ? ' on' : ''}" href="/get-started" title="Get started — build your profile with AI, friends and Discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg><span class="lbl">Get started</span></a>
+      <a class="nl${active === 'following' ? ' on' : ''}" href="/following" title="Everything you follow — profiles, pages and businesses"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="lbl">Following</span></a>
       <a class="nl${active === 'friends' ? ' on' : ''}" href="/friends" title="Friends"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.9"/></svg><span class="lbl">Friends</span><span class="badge" id="b-fr" hidden></span></a>
       <a class="nl${active === 'messages' ? ' on' : ''}" href="/messages" title="Messages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Messages</span><span class="badge" id="b-msg" hidden></span></a>
       <a class="nl${active === 'inbox' ? ' on' : ''}" href="/inbox" title="Inbox — messages from your profile's contact form"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg><span class="lbl">Inbox</span><span class="badge" id="b-in" hidden></span></a>
-      <a class="nl" href="/${esc(viewer.username)}" title="Your profile">${avatarHTML(viewer, 'sm')}</a>
-      <a class="nl" href="#" data-signout title="Sign out" aria-label="Sign out" style="color:var(--dim);font-weight:500"><svg class="mob" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg><span class="lbl">Sign out</span></a>`
-      : viewer ? `<a class="nl" href="#" data-signout>Sign out</a>` : googleButton('/login', 'Sign in')}
+      <div class="me" id="me"><button type="button" class="nl mebtn${active === 'analytics' ? ' on' : ''}" aria-haspopup="menu" aria-expanded="false" aria-controls="memenu" title="Your account">${avatarHTML(viewer, 'sm')}<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="medrop" id="memenu" role="menu" hidden>
+          <div class="mehead">${avatarHTML(viewer, 'sm')}<div style="min-width:0"><b>${esc(viewer.name)}</b><div class="puser">@${esc(viewer.username)}</div></div></div>
+          <a role="menuitem" href="/${esc(viewer.username)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/></svg>Your profile</a>
+          <a role="menuitem" href="/analytics"${active === 'analytics' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+          <hr><a role="menuitem" href="#" data-signout><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>Sign out</a>
+        </div></div>`
+      : viewer ? `<a class="nl" href="/get-started">Get started</a><a class="nl" href="#" data-signout>Sign out</a>` : `<a class="nl getstarted${active === 'start' ? ' on' : ''}" href="/get-started">Get started</a>` + googleButton(active === 'start' ? '/login?return=%2Fget-started' : '/login', 'Sign in')}
     </div></div></nav>`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="ourstuff.ca — A Canadian Social Media Experience. Find people, add friends and chat — profiles built with Magic Cat Engine.">
+<title>${esc(title)}</title><meta name="description" content="${SHARE_DESC}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="our-stuff.ca"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${SHARE_DESC}">
+<meta property="og:image" content="${SHARE_IMG}"><meta property="og:image:secure_url" content="${SHARE_IMG}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="our-stuff.ca — A Canadian Social Media Experience">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${SHARE_DESC}"><meta name="twitter:image" content="${SHARE_IMG}"><meta name="twitter:image:alt" content="our-stuff.ca — A Canadian Social Media Experience">
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="alternate icon" href="/logo-96.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Roboto:wght@500&display=swap"><style>${CSS}</style>${viewer && viewer.hasUsername ? `<link rel="stylesheet" href="/chatdock.css?v=${ASSET_V}">` : ''}</head>
-<body${bodyClass ? ` class="${bodyClass}"` : ''}>${nav}${body}${noFooter ? '' : FOOTER}<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}><div class="alphabar" role="note">SITE IS IN ALPHA PRODUCTION</div>${nav}${body}${noFooter ? '' : FOOTER}<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.VIEWER = ${json(viewer)};${CLIENT}</script>${script ? `<script>${script}</script>` : ''}${viewer && viewer.hasUsername ? `<script src="/chatdock.js?v=${ASSET_V}"></script>` : ''}</body></html>`;
 }
 
@@ -467,11 +615,23 @@ Style: [e.g. dark and minimal · bright and playful · cozy cabin — or add a p
 function aiBuildSection(signedIn) {
   return `<section class="section card aibuild" id="ai-build">
       <div class="aihead"><span class="aispark" aria-hidden="true">✨</span><h2>Build your profile with AI</h2></div>
-      <p class="sub aisub">Fill in the <b>[brackets]</b> and Magic Cat Engine's AI builds your profile as an animated <b>Flash2 movie</b> — an intro, your about, your stuff, a mini-game and a contact form, with a phone version too. Next you can add <b>your photos</b>, <b>music</b>, and a <b>picture whose style you love</b> — like a phone photo of a painting — and the AI designs your page around it.</p>
+      <p class="sub aisub">Fill in the <b>[brackets]</b>, add <b>your photos</b>, <b>music</b> and <b>videos</b> — and a <b>picture whose style you love</b>, like a phone photo of a painting — and Magic Cat Engine's AI builds your whole profile as an animated <b>Flash2 movie</b>: an intro, your about, your stuff, your media, a mini-game and a contact form, with a phone version too.</p>
       <label for="ai-prompt" class="sr">Describe your profile</label>
       <textarea id="ai-prompt" rows="8" maxlength="1500" spellcheck="true">${esc(AI_PROMPT)}</textarea>
+      ${siteField('', '', 'profile')}
+      ${signedIn ? `<div class="aiatt four" id="aiAtt">
+        <div class="aislot" data-k="style"><b>🎨 Style picture</b><span>A painting, a poster, fabric, a room… the AI takes its colours and mood.</span><div class="aiitems"></div>
+          <label class="btn small">Add a picture<input type="file" accept="image/*" hidden></label></div>
+        <div class="aislot" data-k="images"><b>🖼 Photos</b><span>Up to 8 — shown in a gallery, with captions.</span><div class="aiitems"></div>
+          <label class="btn small">Add photos<input type="file" accept="image/*" multiple hidden></label></div>
+        <div class="aislot" data-k="audio"><b>🎵 Music</b><span>Up to 3 tracks (MP3, M4A, WAV, OGG), with play buttons.</span><div class="aiitems"></div>
+          <label class="btn small">Add music<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden></label></div>
+        <div class="aislot" data-k="video"><b>🎬 Videos</b><span>Up to 2 (MP4, MOV or WebM, 100 MB each) — tap to play.</span><div class="aiitems"></div>
+          <label class="btn small">Add videos<input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" multiple hidden></label></div>
+      </div><p class="hint" id="aiUp"></p>`
+      : `<div class="aisignin">📸 🎵 🎬 <a href="/login?return=%2Fget-started%23ai-build">Sign in</a> to add your photos, music and videos to your profile.</div>`}
       <div class="aiacts"><button class="btn primary" id="ai-go">✨ Build my profile with AI</button>
-        <span class="hint" id="ai-hint">Free · 5 AI designs a day${signedIn ? '' : ' · you’ll sign in with Google first'} · add photos, music and a style picture next</span></div>
+        <span class="hint" id="ai-hint">Free · 5 AI designs a day${signedIn ? ' · Magic Cat Engine builds it for you, start to finish' : ' · you’ll sign in with Google first'}</span></div>
     </section>`;
 }
 function aiBuildScript(mce) {
@@ -483,20 +643,124 @@ function aiBuildScript(mce) {
       const v = ta.value, p = ta.selectionStart, a = v.lastIndexOf('[', p), b = v.indexOf(']', a);
       if (a !== -1 && b !== -1 && a < p && p <= b + 1 && v.lastIndexOf(']', p - 1) < a) ta.setSelectionRange(a, b + 1);
     });
-    go.addEventListener('click', () => {
-      const v = ta.value.trim();
-      if (v === START.trim() || /\\[your name\\]/.test(v)) {
-        hint.textContent = 'Fill in at least your name and a little about you first.'; hint.className = 'hint bad';
+    ${SITE_JS}
+    go.addEventListener('click', async () => {
+      let v = ta.value.trim();
+      if (!siteOk()) { hint.textContent = 'That website address doesn’t look right — try something like example.com'; hint.className = 'hint bad'; siteIn.focus(); return; }
+      if (siteVal() && v === START.trim()) v = 'Build my profile from my website.'; // the website says it all
+      if (v === START.trim() || (/\\[your name\\]/.test(v) && !siteVal())) {
+        hint.textContent = 'Fill in at least your name and a little about you first — or give the AI your website to read.'; hint.className = 'hint bad';
         const a = v.indexOf('['); ta.focus(); if (a !== -1) ta.setSelectionRange(a, v.indexOf(']', a) + 1);
         return;
       }
+      if (uploading) { hint.textContent = 'Just a moment — your files are still uploading.'; hint.className = 'hint bad'; return; }
       go.disabled = true; go.textContent = 'Opening Magic Cat Engine…';
-      location.href = ${json(mce)} + '/ai-profile?prompt=' + encodeURIComponent(v);
+      // signed in here: send a pass saying who you are, so it's built in your account — not whoever
+      // this browser happens to be signed in as on magiccatengine.com
+      let as = '';
+      if (OS.me && OS.me.hasUsername) { try { as = (await OS.api('POST', '/api/ai-handoff')).token; } catch (x) {} }
+      // the uploads go along (they're already in this member's media folder, which Magic Cat Engine shares),
+      // and auto=1 has Magic Cat Engine build it straight away
+      const short = a => ({ url: a.url, name: String(a.name || '').slice(0, 60) });
+      const files = att && (att.style || att.images.length || att.audio.length || att.video.length);
+      const media = files || siteVal() ? Object.assign({ website: siteVal() }, files ? { style: att.style ? short(att.style) : null, images: att.images.map(short), audio: att.audio.map(short),
+        video: att.video.map(a => Object.assign(short(a), { w: a.w, h: a.h })) } : {}) : null;
+      try { sessionStorage.removeItem('os-ai-att'); } catch (x) {}
+      location.href = ${json(mce)} + '/ai-profile?prompt=' + encodeURIComponent(v) + (media ? '&media=' + encodeURIComponent(JSON.stringify(media)) : '') + '&auto=1' + (as ? '&as=' + encodeURIComponent(as) : '');
     });
+
+    // ── attachments (signed-in members): a style picture, photos, music and videos ──
+    const box = document.getElementById('aiAtt'), upMsg = document.getElementById('aiUp');
+    const ATT_MAX = { style: 1, images: 8, audio: 3, video: 2 };
+    let att = null, uploading = 0;
+    if (!box) return;
+    att = { style: null, images: [], audio: [], video: [] };
+    try { const s = JSON.parse(sessionStorage.getItem('os-ai-att') || 'null'); if (s && Array.isArray(s.images)) att = Object.assign(att, s); } catch (x) {} // survives a reload
+    const keep = () => { try { sessionStorage.setItem('os-ai-att', JSON.stringify(att)); } catch (x) {} };
+    function renderAtt() {
+      box.querySelectorAll('.aislot').forEach(s => {
+        const k = s.dataset.k, list = k === 'style' ? (att.style ? [att.style] : []) : att[k];
+        const rm = i => '<button type="button" class="airm" data-rm="' + k + ':' + i + '" title="Remove">×</button>';
+        s.querySelector('.aiitems').innerHTML = list.map((a, i) => k === 'audio' ? '<div class="aitrack">🎵 ' + OS.esc(a.name) + rm(i) + '</div>'
+          : k === 'video' ? '<div class="aivid"><video src="' + OS.esc(a.url) + '#t=0.5" muted playsinline preload="metadata"></video><em>🎬 ' + OS.esc(a.name) + '</em>' + rm(i) + '</div>'
+          : '<div class="aithumb"><img src="' + OS.esc(a.url) + '" alt="' + OS.esc(a.name) + '" title="' + OS.esc(a.name) + '">' + rm(i) + '</div>').join('');
+        s.querySelector('label').style.display = list.length >= ATT_MAX[k] ? 'none' : '';
+      });
+      keep();
+    }
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-rm]'); if (!b) return;
+      const p = b.dataset.rm.split(':'); if (p[0] === 'style') att.style = null; else att[p[0]].splice(+p[1], 1);
+      renderAtt();
+    });
+    // photos are shrunk in the browser first (max 1600px, 1280px for the style picture)
+    function shrink(file, max) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that image')), 'image/jpeg', 0.88);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t an image this browser can open')); };
+        img.src = url;
+      });
+    }
+    // a video's picture size (the movie lays it out by it)
+    function videoSize(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+        v.onloadedmetadata = () => { URL.revokeObjectURL(url); v.videoWidth ? resolve({ w: v.videoWidth, h: v.videoHeight, d: v.duration }) : reject(new Error('“' + file.name + '” has no picture — is it an audio file?')); };
+        v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t a video this browser can play — try an MP4')); };
+        v.src = url;
+      });
+    }
+    function send(kind, file, body, type, onProgress) {
+      return new Promise((resolve, reject) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', '/api/pages/ai-file?kind=' + kind + '&name=' + encodeURIComponent(file.name));
+        x.setRequestHeader('X-OurStuff', '1'); x.setRequestHeader('Content-Type', type);
+        x.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+        x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} x.status < 300 ? resolve(j) : reject(new Error(j.error || 'Upload failed')); };
+        x.onerror = () => reject(new Error('Upload failed — check your connection'));
+        x.send(body);
+      });
+    }
+    async function upload(k, file, onProgress) {
+      if (k === 'audio') {
+        if (file.size > 20 * 1024 * 1024) throw new Error('“' + file.name + '” is over 20 MB');
+        return send('audio', file, file, file.type || 'application/octet-stream', onProgress);
+      }
+      if (k === 'video') {
+        if (file.size > 100 * 1024 * 1024) throw new Error('“' + file.name + '” is over 100 MB');
+        const sz = await videoSize(file);
+        const j = await send('video', file, file, file.type || 'video/mp4', onProgress);
+        return Object.assign(j, { w: sz.w, h: sz.h });
+      }
+      return send('image', file, await shrink(file, k === 'style' ? 1280 : 1600), 'image/jpeg', onProgress);
+    }
+    box.querySelectorAll('.aislot input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
+      const slot = inp.closest('.aislot'), k = slot.dataset.k, room = ATT_MAX[k] - (k === 'style' ? (att.style ? 1 : 0) : att[k].length);
+      const files = [...inp.files].slice(0, room); inp.value = ''; if (!files.length) return;
+      uploading++; upMsg.className = 'hint';
+      const bar = document.createElement('div'); bar.className = 'aiprogfile'; bar.innerHTML = '<i></i>'; slot.querySelector('.aiitems').after(bar);
+      const problems = [];
+      for (let n = 0; n < files.length; n++) {
+        upMsg.textContent = 'Uploading ' + (files.length > 1 ? (n + 1) + ' of ' + files.length + ' — ' : '') + files[n].name + '…';
+        try { const j = await upload(k, files[n], p => { bar.firstChild.style.width = Math.round((n + p) / files.length * 100) + '%'; }); if (k === 'style') att.style = j; else att[k].push(j); renderAtt(); }
+        catch (x) { problems.push(x.message); }
+      }
+      bar.remove(); uploading--; upMsg.textContent = problems.join(' · '); upMsg.className = 'hint' + (problems.length ? ' bad' : '');
+    }));
+    renderAtt();
   })();`;
 }
 
-function home({ viewer, mce, signinFailed }) {
+// our-stuff.ca/get-started — what used to be the front page: the welcome, the AI profile builder,
+// friend requests and friends, and Discover
+function getStarted({ viewer, mce, signinFailed }) {
   const signedIn = viewer && viewer.hasUsername;
   const body = `<main class="page">
     ${signedIn ? `<h1>Hi, ${esc(viewer.name.split(' ')[0])}</h1><p class="sub" style="margin-top:6px">Find people, chat with friends, and see what they've built.</p>
@@ -506,9 +770,9 @@ function home({ viewer, mce, signinFailed }) {
     : `<section class="hero"><div>
         <div class="eyebrow"><svg viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</div>
         <h1>Your corner of the internet, built by you.</h1>
-        <p>Make your profile with Magic Cat Engine, then find friends, add them and chat — all on our-stuff.ca.</p>
+        <p>Make your profile with Magic Cat Engine, then find friends, add them and chat — all on our-stuff.ca. <a href="/our-story">Read our story →</a></p>
         <form class="bigsearch" action="/search">${ICON_SEARCH}<input name="q" type="search" placeholder="Search people by name or username" aria-label="Search people" autocomplete="off"></form>
-        <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center">${googleButton('/login', 'Sign in with Google')}<a class="btn" href="${esc(mce)}" target="_blank" rel="noopener">Build a profile on Magic Cat Engine ↗</a></div>
+        <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center">${googleButton('/login?return=%2Fget-started', 'Sign in with Google')}<a class="btn" href="${esc(mce)}" target="_blank" rel="noopener">Build a profile on Magic Cat Engine ↗</a></div>
         ${signinFailed ? '<p class="hint bad">Sign-in didn\'t complete. Please try again.</p>' : ''}
       </div><div class="shot" aria-hidden="true">
         <div class="card"><span class="av">A</span><div><b>Ada</b><div class="puser">@ada · built a profile</div></div><span class="pill friend" style="margin-left:auto">Friend</span></div>
@@ -534,7 +798,87 @@ function home({ viewer, mce, signinFailed }) {
     rq.innerHTML = j.incoming.map(u => '<div class="li">' + OS.av(u) + '<div class="meta"><a class="pname" href="/' + OS.esc(u.username) + '" style="text-decoration:none">' + OS.esc(u.name) + '</a><div class="puser">@' + OS.esc(u.username) + ' wants to be friends</div></div><div class="acts"><button class="btn sm primary" data-act="accept" data-u="' + OS.esc(u.username) + '">Accept</button><button class="btn sm" data-act="remove" data-u="' + OS.esc(u.username) + '">Decline</button></div></div>').join('');
   }
   loadFriends(); OS.on('friends', loadFriends);` : ''}`;
-  return layout({ title: 'ourstuff.ca — A Canadian Social Media Experience', viewer, active: 'home', body, script });
+  return layout({ title: 'Get started — our-stuff.ca', viewer, active: 'start', body, script });
+}
+
+// The front page: an endless feed of the newest pages and businesses — who made each one and when,
+// with a live preview (only while it's on screen) and its likes. Loads 12 at a time from /api/feed.
+function home({ viewer, mce, signinFailed }) {
+  const signedIn = viewer && viewer.hasUsername;
+  const body = `<main class="page feedpage">
+    <div class="feedhead">
+      <div><h1>${signedIn ? 'Hi, ' + esc(viewer.name.split(' ')[0]) + ' — here’s what’s new' : 'Fresh on our-stuff.ca'}</h1>
+        <p class="sub">The newest pages and businesses, made by people all around.</p></div>
+      <div class="feedacts">${signedIn ? '<a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
+    </div>
+    ${signinFailed ? '<p class="hint bad">Sign-in didn\'t complete. Please try again.</p>' : ''}
+    <figure class="alphavid"><video src="/our-stuff-alpha-video.mp4#t=0.1" controls playsinline preload="metadata" aria-label="our-stuff.ca alpha video"></video></figure>
+    <div class="chips feedtabs" id="ftabs" role="tablist"><button class="chip on" data-k="">All</button><button class="chip" data-k="page">Pages</button><button class="chip" data-k="business">Businesses</button></div>
+    <div class="feed" id="feed"></div>
+    <div class="feedmore" id="fmore"><span class="spin" aria-hidden="true"></span> Loading…</div>
+  </main>`;
+  const script = `
+  const HEART = ${json(HEART)}, ME = OS.me ? OS.me.id : null;
+  const feed = document.getElementById('feed'), more = document.getElementById('fmore');
+  let kind = '', next = null, loading = false, done = false, seq = 0;
+  function ago(iso) {
+    const s = (Date.now() - new Date(iso)) / 1000;
+    if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+    const d = Math.floor(s / 86400); if (d < 7) return d === 1 ? 'yesterday' : d + ' days ago';
+    return new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+  function likeHTML(p) {
+    const n = p.likes || 0, label = '<b data-like-count>' + n.toLocaleString('en-CA') + '</b> <span data-like-word>' + (n === 1 ? 'like' : 'likes') + '</span>';
+    if (p.mine) return '<span class="likebtn own" title="Members who like your page">' + HEART + label + '</span>';
+    if (!ME) return '<a class="likebtn" href="/login?return=' + encodeURIComponent(p.url) + '" title="Sign in to like this page">' + HEART + label + '</a>';
+    return '<button type="button" class="likebtn' + (p.liked ? ' on' : '') + '" data-like="page" data-id="' + p.id + '" aria-pressed="' + !!p.liked + '" title="' + (p.liked ? 'You like this — click to unlike' : 'Like this') + '">' + HEART + label + '</button>';
+  }
+  function post(p) {
+    const o = p.owner || { username: '?', name: '?' }, biz = p.kind === 'business';
+    const logo = p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>';
+    const when = new Date(p.createdAt);
+    return '<article class="card fpost">' +
+      '<header class="fby"><a href="/' + OS.esc(o.username) + '">' + OS.av({ id: '', name: o.name, username: o.username, picture: o.picture }) + '</a>' +
+        '<div class="meta"><a class="pname" href="/' + OS.esc(o.username) + '">' + OS.esc(o.name) + '</a> <span class="puser">@' + OS.esc(o.username) + '</span>' +
+        '<div class="fwhen">created a ' + (biz ? 'business' : 'page') + ' · <time datetime="' + when.toISOString() + '" title="' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }) + '">' + ago(p.createdAt) + '</time></div></div></header>' +
+      '<a class="ftitle" href="' + OS.esc(p.url) + '">' + logo + '<div style="min-width:0"><div class="fname">' + OS.esc(p.name) + '</div><div class="puser">' + (biz ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + ' · our-stuff.ca' + OS.esc(p.url) + '</div></div></a>' +
+      (p.description ? '<p class="fdesc">' + OS.esc(p.description) + '</p>' : '') +
+      (p.src ? '<div class="fprev" data-src="' + OS.esc(p.src) + '"><a class="fposter" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (p.source === 'flash' ? '⚡ Flash2 movie' : 'Magic Cat Engine page') + '</span></a></div>'
+        : '<a class="fprev empty" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (biz ? 'Visit the business →' : 'Coming soon') + '</span></a>') +
+      '<footer class="ffoot">' + likeHTML(p) + '<span class="sub">' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><a class="btn sm" href="' + OS.esc(p.url) + '">Open →</a></footer>' +
+    '</article>';
+  }
+  // live previews: a movie plays only while its post is on screen (and is unloaded when it scrolls away)
+  const playing = new IntersectionObserver(entries => entries.forEach(e => {
+    const box = e.target, fr = box.querySelector('iframe');
+    if (e.isIntersecting && !fr) { const f = document.createElement('iframe'); f.src = box.dataset.src; f.title = 'Preview'; f.setAttribute('allow', 'autoplay; fullscreen'); f.tabIndex = -1; box.appendChild(f); box.classList.add('live'); }
+    else if (!e.isIntersecting && fr) { fr.remove(); box.classList.remove('live'); }
+  }), { rootMargin: '150px 0px', threshold: 0.25 });
+  async function load() {
+    if (loading || done) return; loading = true; const my = seq;
+    try {
+      const j = await OS.api('GET', '/api/feed?kind=' + kind + (next ? '&before=' + encodeURIComponent(next.before) + '&id=' + next.id : ''));
+      if (my !== seq) return;
+      const wrap = document.createElement('div'); wrap.innerHTML = j.items.map(post).join('');
+      wrap.querySelectorAll('.fprev[data-src]').forEach(b => playing.observe(b));
+      while (wrap.firstChild) feed.appendChild(wrap.firstChild);
+      next = j.next; done = !j.next;
+      if (done) more.innerHTML = feed.children.length ? 'You’ve reached the very first ' + (kind === 'business' ? 'business' : 'page') + ' on our-stuff.ca 🍁' + (ME ? ' · <a href="/pages/new">Make one</a>' : ' · <a href="/get-started">Get started</a>')
+        : 'Nothing here yet — ' + (ME ? '<a href="/pages/new">make the first page</a>' : '<a href="/get-started">get started</a>') + '!';
+    } catch (x) { more.innerHTML = 'Couldn’t load more. <button class="linkbtn" id="fretry">Try again</button>'; document.getElementById('fretry').onclick = () => { more.innerHTML = '<span class="spin"></span> Loading…'; load(); }; }
+    finally { if (my === seq) loading = false; }
+    if (!done && more.getBoundingClientRect().top < innerHeight + 600) load(); // short pages: keep filling the screen
+  }
+  new IntersectionObserver(e => { if (e[0].isIntersecting) load(); }, { rootMargin: '600px 0px' }).observe(more);
+  document.getElementById('ftabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    document.querySelectorAll('#ftabs .chip').forEach(c => c.classList.toggle('on', c === b));
+    kind = b.dataset.k; next = null; done = false; loading = false; seq++;
+    feed.querySelectorAll('.fprev[data-src]').forEach(x => playing.unobserve(x)); feed.innerHTML = '';
+    more.innerHTML = '<span class="spin" aria-hidden="true"></span> Loading…'; load();
+  });
+  load();`;
+  return layout({ title: 'our-stuff.ca — A Canadian Social Media Experience', viewer, active: 'home', body, script });
 }
 
 function search({ viewer, q, mce }) {
@@ -553,7 +897,7 @@ function search({ viewer, q, mce }) {
   OS.wireFriendButtons(el, () => run(input.value.trim()));
   let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { const q = input.value.trim(); history.replaceState(null, '', q ? '/search?q=' + encodeURIComponent(q) : '/search'); run(q); }, 220); });
   run(${json(q)});`;
-  return layout({ title: q ? `“${q}” — ourstuff.ca search` : 'Search — ourstuff.ca', viewer, active: 'search', body, script });
+  return layout({ title: q ? `“${q}” — our-stuff.ca search` : 'Search — our-stuff.ca', viewer, active: 'search', body, script });
 }
 
 function welcome({ viewer, suggestion }) {
@@ -576,10 +920,10 @@ function welcome({ viewer, suggestion }) {
   un.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 250); }); check();
   document.getElementById('uf').addEventListener('submit', async e => {
     e.preventDefault(); go.disabled = true;
-    try { await OS.api('POST', '/api/username', { username: un.value.trim().toLowerCase() }); location.href = '/'; }
+    try { const j = await OS.api('POST', '/api/username', { username: un.value.trim().toLowerCase() }); location.href = j.next || '/'; }
     catch (err) { hint.className = 'hint bad'; hint.textContent = err.message; go.disabled = false; }
   });`;
-  return layout({ title: 'Pick your username — ourstuff.ca', viewer, body, script });
+  return layout({ title: 'Pick your username — our-stuff.ca', viewer, body, script });
 }
 
 function friends({ viewer }) {
@@ -601,7 +945,7 @@ function friends({ viewer }) {
   }
   ['incoming', 'friends', 'outgoing'].forEach(id => OS.wireFriendButtons(document.getElementById(id), load));
   load(); OS.on('friends', load); OS.on('message', load);`;
-  return layout({ title: 'Friends — ourstuff.ca', viewer, active: 'friends', body, script });
+  return layout({ title: 'Friends — our-stuff.ca', viewer, active: 'friends', body, script });
 }
 
 function messages({ viewer, with: withUser }) {
@@ -707,7 +1051,190 @@ function messages({ viewer, with: withUser }) {
   OS.on('read', r => { if (other && r.by === other.id) { shown.forEach(m => { if (m.from === OS.me.id && !m.readAt) m.readAt = r.at; }); seenLine(shown); } loadConvs(); });
   OS.on('friends', () => { loadConvs(); if (current) open(current, false); });
   loadConvs(); if (current) open(current, false);`;
-  return layout({ title: 'Messages — ourstuff.ca', viewer, active: 'messages', body, script, noFooter: true });
+  return layout({ title: 'Messages — our-stuff.ca', viewer, active: 'messages', body, script, noFooter: true });
+}
+
+// our-stuff.ca/our-story — the founder's mission statement and story (Adom's own words)
+const MISSION = 'To bring the creative, animated web back to life — giving everyone, whoever they are and whatever they’re facing, the tools to build beautiful multimedia pages again, with Flash2 and Magic Cat Engine, made possible with AI.';
+const STORY = [
+  'When I was seventeen, I began studying Adobe Flash. Under my father’s guidance, I worked on projects for the Ontario Ministry of Education. It was long hours and hard work, but I began learning advanced web development. My whole life I wanted to know software programming, and at Curriculum Services Canada, I got to do that.',
+  'As you know, Steve Jobs wasn’t a fan of Flash, and with the iPhone, Flash was killed in all its glory. I really felt terrible about this. I watched as the internet formed into a large collection of websites that looked basically the same. It’s like the art community lost a software program that once let them wield Photoshop and After Effects to create beautiful multimedia experiences.',
+  'Flash forward to when my mother resigned her midwifery position at the IWK Hospital in Nova Scotia, Canada. I felt, despite being stricken with illness, that I needed to work. I studied JavaScript and PHP and began to become familiar with databases and dynamic content.',
+  'Unfortunately, my sickness took over, and I ended up in the mental hospital in Dartmouth, Nova Scotia, called East Coast Forensic Hospital. There, I finally convinced them to let me have a computer in my cement room, and I continued studying JavaScript, among many other things. I knew I had an idea for a software product that would combine all the languages of web development, so I studied Node.js and Express.',
+  'It wasn’t until I realized I could code with AI that I was able to work around my disabilities and create real software products. I eventually created Magic Cat Engine, which lets users work with databases, HTML5, and JavaScript in the same environment without leaving the browser. Then I used Claude.ai to create Flash2, the backbone of this social media application, our-stuff.ca.',
+  'Bringing Flash back from the grave has been a dream of mine: getting it working in Canvas, animations, and old-school Flash development. I’m very happy to bring this all to you, thanks to AI. I’m writing this in the middle of all the controversy and fear around artificial intelligence, and I suppose I got it to create something I really wanted. Thank you.',
+];
+function story({ viewer, author }) {
+  const a = author || { username: 'adom', name: 'Adom Patchett', picture: '' };
+  const body = `<main class="page narrow storypage">
+    <div class="eyebrow storyeye"><svg viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> Our story</div>
+    <h1 class="storytitle">Bringing Flash back from the grave.</h1>
+    <a class="storyby" href="/${esc(a.username)}">${avatarHTML(a, 'lg')}<span><b>${esc(a.name)}</b><span class="sub">Founder of our-stuff.ca · creator of Magic Cat Engine and Flash2</span></span></a>
+    <section class="card mission"><div class="kindtag">Our mission</div><p>${esc(MISSION)}</p></section>
+    <article class="storytext">
+      ${STORY.map((p, i) => i === 1 ? `<p>${esc(p)}</p><blockquote>“It’s like the art community lost a software program that once let them create beautiful multimedia experiences.”</blockquote>` : `<p>${esc(p)}</p>`).join('\n      ')}
+      <p class="storysign">— ${esc(a.name)}</p>
+    </article>
+    <section class="card storymore"><h2>Make something beautiful</h2>
+      <p class="sub">Flash2 is open source and free for everyone. Build an animated profile, a page for your project or a page for your business.</p>
+      <div class="storyacts"><a class="btn primary" href="/get-started">Get started</a><a class="btn" href="https://magiccatengine.com/flash" target="_blank" rel="noopener">Try Flash2 ↗</a><a class="btn" href="https://github.com/MagicCatSoftware/Flash2" target="_blank" rel="noopener">Flash2 on GitHub ↗</a><a class="btn" href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine ↗</a></div>
+    </section>
+  </main>`;
+  return layout({ title: 'Our story — our-stuff.ca', viewer, active: 'story', body });
+}
+
+// our-stuff.ca/following — everything the member follows: profiles, pages and businesses
+// Analytics: views, visitors, likes, follows and messages for the member's profile, pages and businesses
+// (data from /api/analytics, see lib/analytics.js). Charts are plain SVG drawn here.
+function analytics({ viewer }) {
+  const body = `<main class="page">
+    <div class="anhead"><div><h1>Analytics</h1><p class="sub" style="margin-top:4px">How people find and use your profile, pages and businesses.</p></div>
+      <div class="anctl"><select id="an-item" aria-label="Show"><option value="all">Everything</option></select>
+        <div class="chips" id="an-days" role="tablist"><button class="chip" data-d="7">7 days</button><button class="chip on" data-d="30">30 days</button><button class="chip" data-d="90">90 days</button><button class="chip" data-d="365">1 year</button></div></div></div>
+    <div id="an-body"><div class="feedmore"><span class="spin" aria-hidden="true"></span> Loading…</div></div>
+  </main>`;
+  const script = `
+  const M = [['visitors', 'Visitors', 'People who visited (each counts once a day)'], ['views', 'Views', 'Every visit, including repeat visits'], ['likes', 'New likes', 'Likes received'], ['follows', 'New followers', 'Follows received'], ['messages', 'Messages', 'Contact-form messages']];
+  let days = 30, item = 'all', metric = 'visitors', D = null;
+  const $ = id => document.getElementById(id), fmt = n => Number(n || 0).toLocaleString('en-CA');
+  const dayLabel = (d, long) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-CA', long ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
+  function delta(now, before) {
+    if (!before && !now) return '<div class="d flat">—</div>';
+    if (!before) return '<div class="d up">new</div>';
+    const p = Math.round((now - before) / before * 100);
+    return '<div class="d ' + (p > 0 ? 'up' : p < 0 ? 'down' : 'flat') + '">' + (p > 0 ? '▲ ' : p < 0 ? '▼ ' : '') + Math.abs(p) + '% vs previous ' + days + ' days</div>';
+  }
+  function bars(list, total) {
+    if (!list.length || !total) return '<div class="empty" style="padding:12px 0">No visitors yet.</div>';
+    return '<div class="bars">' + list.map(([k, v]) => '<div class="bar"><span>' + OS.esc(k) + '</span><b>' + fmt(v) + ' · ' + (v / total < 0.005 ? '&lt;1' : Math.round(v / total * 100)) + '%</b><i><em style="width:' + Math.max(2, v / list[0][1] * 100) + '%"></em></i></div>').join('') + '</div>';
+  }
+  function chart() {
+    const s = D.series, W = Math.max(280, $('an-chart').clientWidth), H = W < 560 ? 200 : 260, L = 44, R = 12, T = 14, B = 30, vals = s.map(x => x[metric] || 0), max = Math.max(4, ...vals);
+    // four whole-number steps: 1, 2, 5, 10, 20, 50…
+    const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(f => f * mag).find(s => s >= raw && s >= 1) || 1, top = step * 4;
+    const x = i => L + (s.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (s.length - 1)), y = v => T + (H - T - B) * (1 - v / top);
+    let g = '';
+    for (let k = 0; k <= 4; k++) { const v = top * k / 4, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#eee"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#9a9a9a">' + (Math.round(v * 10) / 10) + '</text>'; }
+    const every = Math.ceil(s.length / Math.max(3, Math.floor(W / 110)));
+    s.forEach((p, i) => { if (i % every === 0 || (i === s.length - 1 && i % every >= every / 2)) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="#9a9a9a">' + dayLabel(p.day) + '</text>'; });
+    const pts = s.map((p, i) => x(i) + ',' + y(vals[i])).join(' ');
+    const area = 'M' + x(0) + ',' + y(0) + ' L' + pts.split(' ').join(' L') + ' L' + x(s.length - 1) + ',' + y(0) + ' Z';
+    const dots = s.length <= 31 ? s.map((p, i) => '<circle cx="' + x(i) + '" cy="' + y(vals[i]) + '" r="3.5" fill="#fff" stroke="#d52b1e" stroke-width="2"/>').join('') : '';
+    $('an-chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px" role="img" aria-label="' + M.find(m => m[0] === metric)[1] + ' per day">' +
+      '<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d52b1e" stop-opacity=".22"/><stop offset="1" stop-color="#d52b1e" stop-opacity="0"/></linearGradient></defs>' + g +
+      '<path d="' + area + '" fill="url(#ag)"/><polyline points="' + pts + '" fill="none" stroke="#d52b1e" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' + dots +
+      '<line id="an-cur" y1="' + T + '" y2="' + (H - B) + '" stroke="#111" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip" id="an-tip"></div>';
+    const svg = $('an-chart').querySelector('svg'), tip = $('an-tip'), cur = $('an-cur');
+    const at = e => { const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * W; return Math.max(0, Math.min(s.length - 1, Math.round((fx - L) / ((W - L - R) / Math.max(1, s.length - 1))))); };
+    svg.addEventListener('pointermove', e => {
+      const i = at(e), r = svg.getBoundingClientRect(); cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
+      tip.style.display = 'block'; tip.style.left = (x(i) / W * r.width) + 'px'; tip.style.top = (y(vals[i]) / H * r.height) + 'px';
+      tip.innerHTML = '<b>' + fmt(vals[i]) + '</b> ' + M.find(m => m[0] === metric)[1].toLowerCase() + ' · ' + dayLabel(s[i].day, true);
+    });
+    svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; cur.setAttribute('visibility', 'hidden'); });
+  }
+  function render() {
+    const t = D.totals, p = D.prev, hrsMax = Math.max(...D.hour), fromLabel = D.since ? dayLabel(D.since, true) : null;
+    const refT = D.ref.reduce((a, r) => a + r[1], 0), dev = Object.entries(D.device).sort((a, b) => b[1] - a[1]), devT = dev.reduce((a, r) => a + r[1], 0);
+    const DEV = { mobile: '📱 Phone', desktop: '💻 Computer', tablet: '📟 Tablet' }, SITE = { ourstuff: 'our-stuff.ca', mce: 'magiccatengine.com' };
+    const site = Object.entries(D.site).sort((a, b) => b[1] - a[1]), siteT = site.reduce((a, r) => a + r[1], 0);
+    const who = [['Members (signed in)', t.members], ['Guests', t.guests]].filter(r => r[1]).sort((a, b) => b[1] - a[1]);
+    const at = { visitors: 'All time: ' + fmt(D.allTime.views), views: null, likes: 'Now: ' + fmt(D.allTime.likes) + (D.allTime.likes === 1 ? ' like' : ' likes'), follows: 'Now: ' + fmt(D.allTime.followers) + (D.allTime.followers === 1 ? ' follower' : ' followers'), messages: item === 'all' ? 'All time: ' + fmt(D.messagesAllTime) : null };
+    $('an-body').innerHTML =
+      '<div class="kpis">' + M.map(m => '<button type="button" class="card kpi' + (m[0] === metric ? ' on' : '') + '" data-m="' + m[0] + '" title="' + m[2] + '"><div class="k">' + m[1] + '</div><div class="v">' + fmt(t[m[0]]) + '</div>' + delta(t[m[0]], p[m[0]]) +
+        (at[m[0]] ? '<div class="at">' + at[m[0]] + '</div>' : '') + '</button>').join('') + '</div>' +
+      '<div class="card chartcard"><div class="ct"><h2>' + M.find(m => m[0] === metric)[1] + ' per day</h2><span class="sub" style="font-size:13.5px">' + dayLabel(D.series[0].day, true) + ' – ' + dayLabel(D.series[D.series.length - 1].day, true) + '</span></div><div class="chart" id="an-chart"></div></div>' +
+      '<div class="angrid">' +
+        '<div class="card anbox"><h2>Where visitors come from</h2>' + bars(D.ref, refT) + '</div>' +
+        '<div class="card anbox"><h2>Devices</h2>' + bars(dev.map(r => [DEV[r[0]] || r[0], r[1]]), devT) + '<h2 style="margin-top:20px">Who visits</h2>' + bars(who, t.visitors) + '</div>' +
+        '<div class="card anbox"><h2>Busiest times of day</h2>' + (hrsMax ? '<div class="hours">' + D.hour.map((v, h) => '<i class="' + (v === hrsMax ? 'top' : '') + '" style="height:' + Math.max(2, v / hrsMax * 100) + '%" title="' + (h % 12 || 12) + (h < 12 ? ' am' : ' pm') + ': ' + fmt(v) + ' views"></i>').join('') + '</div><div class="hlabels"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>' : '<div class="empty" style="padding:12px 0">No views yet.</div>') + '</div>' +
+        '<div class="card anbox"><h2>Which site</h2>' + bars(site.map(r => [SITE[r[0]] || r[0], r[1]]), siteT) + '<p class="sub" style="font-size:13.5px;margin-top:12px">Your profile can be seen on both our-stuff.ca and magiccatengine.com.</p></div>' +
+      '</div>' +
+      '<h2 style="margin-top:26px">Your profile, pages & businesses</h2><div class="card antable"><table><thead><tr><th>Name</th><th>Visitors</th><th>Views</th><th>Likes</th><th>Follows</th><th>Messages</th><th class="grp">All-time visitors</th><th>Likes now</th><th>Followers now</th></tr></thead><tbody>' +
+        D.items.map(i => { const r = i.range || {}; return '<tr><td><a href="' + OS.esc(i.url) + '">' + OS.esc(i.name) + '</a> <span class="kindtag" style="margin-left:6px">' + (i.kind === 'profile' ? 'Profile' : i.kind === 'business' ? 'Business' : 'Page') + '</span>' + (i.note ? ' <span class="sub" style="font-size:12.5px">(' + OS.esc(i.note) + ')</span>' : '') + '</td>' +
+          '<td>' + fmt(r.visitors) + '</td><td>' + fmt(r.views) + '</td><td>' + fmt(r.likes) + '</td><td>' + fmt(r.follows) + '</td><td>' + fmt(r.messages) + '</td><td class="grp">' + fmt(i.views) + '</td><td>' + fmt(i.likes) + '</td><td>' + fmt(i.followers) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' +
+      '<p class="annote">' + (fromLabel ? 'Daily analytics started on ' + fromLabel + '; the all-time totals go back further. ' : 'Daily analytics start with your next visitor; the all-time totals go back further. ') +
+        'Visitors count once a day each. Your own visits, bots and link previews (like Facebook’s) never count. Days and hours are in Atlantic time. We never show who visited — only totals.</p>';
+    chart();
+  }
+  let seq = 0;
+  async function load() {
+    const my = ++seq; $('an-body').style.opacity = .5; $('an-body').dataset.state = 'loading';
+    let r;
+    try { r = await OS.api('GET', '/api/analytics?days=' + days + '&item=' + encodeURIComponent(item)); }
+    catch (e) { if (my !== seq) return; $('an-body').style.opacity = 1; $('an-body').innerHTML = '<div class="empty">' + OS.esc(e.message) + '</div>'; return; }
+    if (my !== seq) return; // a newer choice was made while this one loaded
+    D = r; $('an-body').dataset.state = 'ready';
+    const sel = $('an-item');
+    if (sel.options.length === 1) D.items.forEach(i => sel.add(new Option((i.kind === 'profile' ? 'Profile — ' : i.kind === 'business' ? 'Business — ' : 'Page — ') + i.name, i.id)));
+    $('an-body').style.opacity = 1; render();
+  }
+  $('an-days').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#an-days .chip').forEach(c => c.classList.toggle('on', c === b)); load(); });
+  $('an-item').addEventListener('change', e => { item = e.target.value; load(); });
+  $('an-body').addEventListener('click', e => { const k = e.target.closest('[data-m]'); if (!k || !D) return; metric = k.dataset.m; render(); });
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => D && chart(), 150); });
+  load();`;
+  return layout({ title: 'Analytics — our-stuff.ca', viewer, active: 'analytics', body, script });
+}
+
+function following({ viewer }) {
+  const body = `<main class="page">
+    <h1>Following</h1>
+    <p class="sub" style="margin-top:6px">Everything you follow on our-stuff.ca — profiles, pages and businesses. Follow more from any profile or page.</p>
+    <div class="chips" id="ftabs"><button class="chip on" data-t="">All <span></span></button><button class="chip" data-t="profile">Profiles <span></span></button><button class="chip" data-t="page">Pages <span></span></button><button class="chip" data-t="business">Businesses <span></span></button></div>
+    <div class="grid fgrid" id="flist"><div class="card empty" style="grid-column:1/-1"><span class="spin"></span> Loading…</div></div>
+  </main>`;
+  const script = `
+  const list = document.getElementById('flist'); let items = [], tab = '';
+  function ago(iso) { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 30 ? d + ' days ago' : new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  const plural = (n, w) => n.toLocaleString('en-CA') + ' ' + w + (n === 1 ? '' : 's');
+  function card(it) {
+    const n = '<span data-follow-count>' + it.followers.toLocaleString('en-CA') + '</span> <span data-follow-word>' + (it.followers === 1 ? 'follower' : 'followers') + '</span>';
+    if (it.type === 'profile') return '<div class="card fitem"><a class="prow" href="' + OS.esc(it.url) + '" style="text-decoration:none;color:inherit">' + OS.av({ id: it.id, name: it.name, username: it.username, picture: it.picture }) +
+      '<div style="min-width:0"><div class="pname">' + OS.esc(it.name) + '</div><div class="puser">@' + OS.esc(it.username) + ' · ' + (it.hasProfile ? 'Profile' : 'No profile yet') + '</div></div></a>' +
+      '<div class="fmeta"><span>' + n + '</span><span class="plikes">♥ ' + it.likes + '</span><span>followed ' + ago(it.followedAt) + '</span></div>' +
+      '<div class="facts"><a class="btn sm" href="' + OS.esc(it.url) + '">View profile</a><button type="button" class="btn sm followbtn on" data-follow="' + it.id + '">Following ✓</button></div></div>';
+    const logo = it.logo ? '<img class="plogo" src="' + OS.esc(it.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((it.name.trim()[0] || '?').toUpperCase()) + '</span>';
+    return '<div class="card fitem"><a class="prow" href="' + OS.esc(it.url) + '" style="text-decoration:none;color:inherit">' + logo +
+      '<div style="min-width:0"><div class="pname">' + OS.esc(it.name) + '</div><div class="puser">' + (it.type === 'business' ? 'Business' + (it.category ? ' · ' + OS.esc(it.category) : '') : 'Page') + ' · by @' + OS.esc(it.owner.username) + '</div></div></a>' +
+      (it.description ? '<p class="pdesc">' + OS.esc(it.description) + '</p>' : '') +
+      '<div class="fmeta"><span>' + n + '</span><span class="plikes">♥ ' + it.likes + '</span><span>followed ' + ago(it.followedAt) + '</span></div>' +
+      '<div class="facts"><a class="btn sm" href="' + OS.esc(it.url) + '">Open</a><button type="button" class="btn sm followbtn on" data-page-follow="' + it.id + '">Following ✓</button></div></div>';
+  }
+  function render() {
+    const counts = { '': items.length, profile: 0, page: 0, business: 0 }; items.forEach(i => counts[i.type]++);
+    document.querySelectorAll('#ftabs .chip').forEach(c => { c.classList.toggle('on', c.dataset.t === tab); c.querySelector('span').textContent = counts[c.dataset.t] ? '· ' + counts[c.dataset.t] : ''; });
+    const shown = items.filter(i => !tab || i.type === tab);
+    list.innerHTML = shown.length ? shown.map(card).join('') : '<div class="card empty" style="grid-column:1/-1">' + (items.length
+      ? 'You’re not following any ' + (tab === 'profile' ? 'profiles' : tab === 'business' ? 'businesses' : 'pages') + ' yet.'
+      : 'You’re not following anything yet. <a href="/">See what’s new on the front page</a> or <a href="/search">find people</a>, then press <b>Follow</b>.') + '</div>';
+  }
+  document.getElementById('ftabs').addEventListener('click', e => { const c = e.target.closest('[data-t]'); if (!c) return; tab = c.dataset.t; render(); });
+  // pages and businesses: their own follow API (profiles use the shared button[data-follow] handler)
+  list.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-page-follow]'); if (!b || b.dataset.busy) return;
+    const on = !b.classList.contains('on'); b.dataset.busy = '1';
+    try {
+      const j = await OS.api('POST', '/api/pages/' + b.dataset.pageFollow + (on ? '/follow' : '/unfollow'));
+      b.classList.toggle('on', j.following); b.classList.toggle('primary', !j.following); b.textContent = j.following ? 'Following ✓' : '+ Follow';
+      const c = b.closest('.fitem').querySelector('[data-follow-count]'), w = b.closest('.fitem').querySelector('[data-follow-word]');
+      c.textContent = j.followers.toLocaleString('en-CA'); w.textContent = j.followers === 1 ? 'follower' : 'followers';
+    } catch (x) { OS.toast(x.message); }
+    delete b.dataset.busy;
+  });
+  OS.api('GET', '/api/following').then(j => { items = j.items; render(); }, x => { list.innerHTML = '<div class="card empty" style="grid-column:1/-1">' + OS.esc(x.message) + '</div>'; });`;
+  return layout({ title: 'Following — our-stuff.ca', viewer, active: 'following', body, script });
+}
+
+// The like button for a profile or a page / business. Your own: just the count. Signed out: a sign-in link.
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C5.8 15 2.6 12.1 2.6 8.5 2.6 5.6 4.9 3.4 7.7 3.4c1.6 0 3.2.8 4.3 2 1.1-1.2 2.7-2 4.3-2 2.8 0 5.1 2.2 5.1 5.1 0 3.6-3.2 6.5-8.1 10.9L12 20.6z"/></svg>';
+function likeButton({ kind, id, likes, liked, own, viewer, returnTo }) {
+  const n = Number(likes || 0), label = `<b data-like-count>${n.toLocaleString('en-CA')}</b> <span data-like-word>${n === 1 ? 'like' : 'likes'}</span>`;
+  const what = kind === 'profile' ? 'profile' : 'page';
+  if (own) return `<span class="likebtn own" title="Members who like your ${what}">${HEART}${label}</span>`;
+  if (!viewer) return `<a class="likebtn" href="/login?return=${encodeURIComponent(returnTo)}" title="Sign in to like this ${what}">${HEART}${label}</a>`;
+  return `<button type="button" class="likebtn${liked ? ' on' : ''}" data-like="${kind}" data-id="${esc(id)}" aria-pressed="${!!liked}" title="${liked ? 'You like this — click to unlike' : 'Like this'}">${HEART}${label}</button>`;
 }
 
 function profile({ viewer, user, mce }) {
@@ -716,7 +1243,11 @@ function profile({ viewer, user, mce }) {
     <div class="card phead">
       <span class="avwrap" data-presence="${esc(user.id)}">${avatarHTML(user, 'xl')}<span class="dot"${user.online ? '' : ' hidden'}></span></span>
       <div class="who"><h1>${esc(user.name)}</h1><div class="sub">@${esc(user.username)}${user.relation === 'friends' ? ' · <span style="color:var(--ok);font-weight:600">Friends</span>' : ''}</div>
-        <div class="pviews" title="People who visited this profile (each person counts once a day)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><b>${Number(user.views || 0).toLocaleString('en-CA')}</b> profile ${user.views === 1 ? 'view' : 'views'}</div></div>
+        <div class="pviews" title="People who visited this profile (each person counts once a day)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><b>${Number(user.views || 0).toLocaleString('en-CA')}</b> profile ${user.views === 1 ? 'view' : 'views'}</div>
+        <div class="likerow">${likeButton({ kind: 'profile', id: user.id, likes: user.likes, liked: user.liked, own: self, viewer, returnTo: '/' + user.username })}
+          ${self ? '' : !viewer ? `<a class="btn sm followbtn" href="/login?return=${encodeURIComponent('/' + user.username)}">+ Follow</a>`
+            : `<button type="button" class="btn sm followbtn${user.following ? ' on' : ' primary'}" data-follow="${esc(user.id)}" aria-pressed="${!!user.following}">${user.following ? 'Following ✓' : '+ Follow'}</button>`}
+          <span class="fcount"><b data-follow-count>${Number(user.followers || 0).toLocaleString('en-CA')}</b> <span data-follow-word>${user.followers === 1 ? 'follower' : 'followers'}</span></span></div></div>
       <div class="pacts" id="pacts"></div>
     </div>
     ${user.hasProfile
@@ -737,7 +1268,7 @@ function profile({ viewer, user, mce }) {
   function render() {
     const u = OS.esc(U.username);
     box.innerHTML = rel === 'self' ? '<a class="btn primary" href="' + OS.esc(MCE) + '/develop/' + u + '" target="_blank" rel="noopener">Edit in Magic Cat Engine ↗</a>' +
-        '<label class="btn" title="Upload a new profile picture — it shows on ourstuff.ca and magiccatengine.com">Change photo<input type="file" accept="image/*" hidden data-photo></label>' +
+        '<label class="btn" title="Upload a new profile picture — it shows on our-stuff.ca and magiccatengine.com">Change photo<input type="file" accept="image/*" hidden data-photo></label>' +
         (U.customPicture ? '<button class="btn" data-photo-reset title="Switch back to your Google photo">Use my Google photo</button>' : '')
       : !OS.me ? '<a class="btn primary" href="/login?return=/' + u + '">Sign in to add friend</a>'
       : rel === 'friends' ? '<a class="btn primary" href="/messages/' + u + '">Message</a><button class="btn ghost danger" data-act="remove" data-u="' + u + '">Unfriend</button>'
@@ -754,7 +1285,7 @@ function profile({ viewer, user, mce }) {
     document.getElementById('ppgrid').innerHTML = all.length ? all.map(p => '<a class="card pcard" href="' + OS.esc(p.url) + '"><div class="prow">' +
       (p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>') +
       '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div><div class="puser">' + (p.kind === 'business' ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + '</div></div></div>' +
-      '<div class="pmeta"><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span></div></a>').join('')
+      '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span></div></a>').join('')
       : '<div class="card empty" style="grid-column:1/-1">Make a page for a project, club or Flash2 movie — or a page for your business.</div>';
   }).catch(() => {});
   // the report bar beneath the profile
@@ -772,7 +1303,7 @@ function profile({ viewer, user, mce }) {
     try { await OS.api('DELETE', '/api/avatar'); location.reload(); } catch (err) { OS.toast(err.message); }
   });
   OS.on('friends', f => { if (f.user.username !== U.username) return; rel = f.type === 'request' ? 'incoming' : f.type === 'accepted' ? 'friends' : 'none'; render(); });`;
-  return layout({ title: `${user.name} (@${user.username}) — ourstuff.ca`, viewer, body, script });
+  return layout({ title: `${user.name} (@${user.username}) — our-stuff.ca`, viewer, body, script });
 }
 
 function inbox({ viewer, mce }) {
@@ -809,11 +1340,11 @@ function inbox({ viewer, mce }) {
   document.getElementById('allread').onclick = async () => { await OS.api('POST', '/api/inbox/read-all'); load(); OS.badges(); };
   OS.on('contact', load);
   load();`;
-  return layout({ title: 'Inbox — ourstuff.ca', viewer, active: 'inbox', body, script });
+  return layout({ title: 'Inbox — our-stuff.ca', viewer, active: 'inbox', body, script });
 }
 
 function notFound({ viewer, message }) {
-  return layout({ title: 'Not found — ourstuff.ca', viewer, body: `<main class="page narrow"><div class="card cta" style="margin-top:40px"><h1>${esc(message ? 'Oops' : 'Nobody here')}</h1><p>${esc(message || "That page or username doesn't exist. Maybe search for them?")}</p><a class="btn primary" href="/search">Search people</a></div></main>` });
+  return layout({ title: 'Not found — our-stuff.ca', viewer, body: `<main class="page narrow"><div class="card cta" style="margin-top:40px"><h1>${esc(message ? 'Oops' : 'Nobody here')}</h1><p>${esc(message || "That page or username doesn't exist. Maybe search for them?")}</p><a class="btn primary" href="/search">Search people</a></div></main>` });
 }
 
 // ── Community rules (our-stuff.ca/rules) ──────────────────────────────────────
@@ -953,7 +1484,7 @@ function pageDirectory({ viewer, kind, categories, category }) {
     return '<a class="card pcard" href="' + OS.esc(p.url) + '"><div class="prow">' + logo + '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div>' +
       '<div class="puser">' + (p.category ? OS.esc(p.category) + ' · ' : '') + 'by @' + OS.esc(p.owner ? p.owner.username : '?') + '</div></div></div>' +
       (p.description ? '<p class="pdesc">' + OS.esc(p.description) + '</p>' : '') +
-      '<div class="pmeta"><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><span>' + p.views + ' view' + (p.views === 1 ? '' : 's') + '</span>' + (p.ready ? '' : '<span>coming soon</span>') + '</div></a>';
+      '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><span>' + p.views + ' view' + (p.views === 1 ? '' : 's') + '</span>' + (p.ready ? '' : '<span>coming soon</span>') + '</div></a>';
   }
   async function load() {
     const my = ++seq, j = await OS.api('GET', '/api/pages?kind=' + KIND + '&q=' + encodeURIComponent(q) + '&category=' + encodeURIComponent(cat)); if (my !== seq) return;
@@ -966,6 +1497,20 @@ function pageDirectory({ viewer, kind, categories, category }) {
   load();`;
   return layout({ title: K.Title + ' — our-stuff.ca', viewer, body, script });
 }
+
+// "Build it from my website" — shared by the profile builder and the page / business editor.
+// The AI reads the site (lib/siteScan.js) and uses its words and pictures.
+function siteField(value, suggest, what) {
+  return `<div class="aisite"><label for="aiSite">🌐 <b>Build it from your website</b> <span class="sub">· optional — the AI reads it and uses its words and pictures</span></label>
+    <div class="aisiterow"><input id="aiSite" type="url" inputmode="url" autocomplete="url" maxlength="300" placeholder="yourwebsite.com" value="${esc(value)}" aria-describedby="aiSiteHelp">
+      ${suggest && !value ? `<button type="button" class="btn small" id="aiSiteUse" data-url="${esc(suggest)}">Use ${esc(suggest.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').slice(0, 40))}</button>` : ''}</div>
+    <span class="hint" id="aiSiteHelp">We read the home page and a few others (about, menu, services, contact…). With a website you can leave the description short — the AI fills in your ${esc(what)} from it.</span></div>`;
+}
+const SITE_JS = `
+  const siteIn = document.getElementById('aiSite'), siteUse = document.getElementById('aiSiteUse');
+  if (siteUse) siteUse.onclick = () => { siteIn.value = siteUse.dataset.url; siteUse.remove(); siteIn.dispatchEvent(new Event('input')); };
+  const siteVal = () => (siteIn ? siteIn.value.trim() : '');
+  const siteOk = () => !siteVal() || /^(https?:\\/\\/)?[^\\s\\/.]+(\\.[^\\s\\/.]+)+(\\/\\S*)?$/i.test(siteVal());`;
 
 function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
   fee = fee || { text: '$5 CAD', free: false, days: 2 };
@@ -1011,23 +1556,28 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
         <p class="sub">Describe your ${K.one} and the AI turns it into an animated <b>Flash2 movie</b> — an intro, your story, your ${biz ? 'menu or services' : 'highlights'}, a mini-game and a contact form, with a phone version too.${biz ? ' Your address, phone and hours from below are added automatically.' : ''}${page && page.content.source !== 'none' ? ' It replaces what your ' + K.one + ' shows now (your old movies stay in Flash2).' : ''}</p>
         <label for="aiPrompt" class="sr">Describe your ${K.one}</label>
         <textarea id="aiPrompt" rows="6" maxlength="2000" spellcheck="true" data-tpl="${esc(aiTpl)}">${esc((page && page.aiPrompt) || aiTpl)}</textarea>
-        <div class="aiatt" id="aiAtt">
+        ${siteField((page && page.aiMedia && page.aiMedia.website) || '', info.website || '', K.one)}
+        <div class="aiatt four" id="aiAtt">
           <div class="aislot" data-k="style"><b>🎨 Style picture</b><span>A photo of a painting, a poster${biz ? ', your shop sign' : ''}… the AI takes its colours and mood.</span><div class="aiitems"></div>
             <label class="btn small">Add a picture<input type="file" accept="image/*" hidden></label></div>
           <div class="aislot" data-k="images"><b>🖼 Photos</b><span>Up to 8 — shown in a gallery, with captions.</span><div class="aiitems"></div>
             <label class="btn small">Add photos<input type="file" accept="image/*" multiple hidden></label></div>
           <div class="aislot" data-k="audio"><b>🎵 Music</b><span>Up to 3 tracks (MP3, M4A, WAV, OGG), with play buttons.</span><div class="aiitems"></div>
             <label class="btn small">Add music<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden></label></div>
+          <div class="aislot" data-k="video"><b>🎬 Videos</b><span>Up to 2 (MP4, MOV or WebM, 100 MB each)${biz ? ' — a tour, a how-it’s-made, an ad' : ''} — tap to play.</span><div class="aiitems"></div>
+            <label class="btn small">Add videos<input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" multiple hidden></label></div>
         </div>
         <p class="hint" id="aiUp"></p>
         <div class="aiprog" id="aiProg" hidden><i></i></div><p class="hint" id="aiStep"></p>
-        <div class="aiacts">${page ? `<button type="button" class="btn primary" id="aiGo"${page.unpaid ? ' disabled' : ''}>✨ Build with AI</button>` : ''}<span class="hint" id="aiHint">${page && page.unpaid ? 'Available once it’s published' : 'Free · shares your 5 AI designs a day' + (page ? '' : fee.free ? ' · leave it as is to skip' : ' · it’s built right after you pay · leave it as is to skip')}</span></div>
+        <div class="aiacts">${page ? `<button type="button" class="btn primary" id="aiGo"${page.unpaid ? ' disabled' : ''}>✨ Build with AI</button>` : ''}<span class="hint" id="aiHint">${page && page.unpaid ? 'Available once it’s published' : 'Free · shares your 5 AI designs a day' + (page ? '' : fee.free || fee.firstFree ? ' · leave it as is to skip' : ' · it’s built right after you pay · leave it as is to skip')}</span></div>
       </section>`;
   const body = `<main class="page narrow peditor">
     <p><a class="sub" href="${page ? esc(page.url) : K.path}">← ${page ? 'Back to ' + esc(page.name) : K.Title}</a></p>
     <h1>${page ? 'Edit ' + esc(page.name) : 'Create a ' + K.one}</h1>
     ${page ? '' : `<p class="sub">${biz ? 'Give your business its own page on our-stuff.ca, with an info card, a contact form, followers and a spot in the business directory.' : 'Make a page for a project, a club, your art or a Flash2 movie.'} ${fee.free ? 'As an admin you can create as many as you like, free.' : `You can have up to ${limit} ${K.many}.`}</p>
-    ${fee.free ? '' : `<div class="card feebox"><b>💳 ${esc(fee.text)} to publish, one time</b><span>After you press Create you’ll pay securely with Stripe, and your ${K.one} goes live as soon as the payment goes through.</span></div>`}`}
+    ${fee.free ? '' : fee.firstFree
+      ? `<div class="card feebox good"><b>🎁 Your first ${K.one} is free</b><span>Every member gets one free page or business. After that, each one is ${esc(fee.text)} to publish, one time.</span></div>`
+      : `<div class="card feebox"><b>💳 ${esc(fee.text)} to publish, one time</b><span>You’ve used your free page. After you press Create you’ll pay securely with Stripe, and your ${K.one} goes live as soon as the payment goes through.</span></div>`}`}
     ${payCard}
     <form id="pf" novalidate>
       <section class="card esec"><h2>Basics</h2>
@@ -1038,7 +1588,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
       </section>
       ${page ? aiSec + contentSec + bizFields : bizFields + aiSec}
       <p class="hint bad" id="err"></p>
-      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : fee.free ? 'Create ' + K.one : 'Create & pay ' + esc(fee.text)}</button>${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
+      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : fee.free ? 'Create ' + K.one : fee.firstFree ? 'Create ' + K.one + ' — free' : 'Create & pay ' + esc(fee.text)}</button>${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
     </form>
   </main>`;
   const script = `
@@ -1087,22 +1637,25 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
   }
   // ── Build it with AI ──
   const aiTa = document.getElementById('aiPrompt'), AI_START = aiTa.dataset.tpl, aiHint = document.getElementById('aiHint');
+  ${SITE_JS}
   aiTa.addEventListener('click', () => { // click a [placeholder] to select it, ready to type over
     const v = aiTa.value, p = aiTa.selectionStart, a = v.lastIndexOf('[', p), b = v.indexOf(']', a);
     if (a !== -1 && b !== -1 && a < p && p <= b + 1 && v.lastIndexOf(']', p - 1) < a) aiTa.setSelectionRange(a, b + 1);
   });
   // ── attachments: a style picture, photos and music (kept with the page, so a rebuild keeps them) ──
-  const ATT_MAX = { style: 1, images: 8, audio: 3 }, upMsg = document.getElementById('aiUp');
+  const ATT_MAX = { style: 1, images: 8, audio: 3, video: 2 }, upMsg = document.getElementById('aiUp');
   const saved = PAGE && PAGE.aiMedia;
-  const att = { style: saved && saved.style || null, images: (saved && saved.images || []).map(i => ({ url: i.url, name: i.name })), audio: (saved && saved.audio || []).map(a => ({ url: a.url, name: a.name })) };
+  const att = { style: saved && saved.style || null, images: (saved && saved.images || []).map(i => ({ url: i.url, name: i.name })), audio: (saved && saved.audio || []).map(a => ({ url: a.url, name: a.name })),
+    video: (saved && saved.video || []).map(v => ({ url: v.url, name: v.name, w: v.w, h: v.h })) };
   let uploading = 0;
-  const hasAtt = () => !!(att.style || att.images.length || att.audio.length);
+  const hasAtt = () => !!(att.style || att.images.length || att.audio.length || att.video.length);
   function renderAtt() {
     document.querySelectorAll('.aislot').forEach(s => {
       const k = s.dataset.k, list = k === 'style' ? (att.style ? [att.style] : []) : att[k];
       const rm = i => '<button type="button" class="airm" data-rm="' + k + ':' + i + '" title="Remove">×</button>';
       s.querySelector('.aiitems').innerHTML = list.map((a, i) => k === 'audio'
         ? '<div class="aitrack">🎵 ' + OS.esc(a.name) + rm(i) + '</div>'
+        : k === 'video' ? '<div class="aivid"><video src="' + OS.esc(a.url) + '#t=0.5" muted playsinline preload="metadata"></video><em>🎬 ' + OS.esc(a.name) + '</em>' + rm(i) + '</div>'
         : '<div class="aithumb"><img src="' + OS.esc(a.url) + '" alt="' + OS.esc(a.name) + '" title="' + OS.esc(a.name) + '">' + rm(i) + '</div>').join('');
       s.querySelector('label').style.display = list.length >= ATT_MAX[k] ? 'none' : '';
     });
@@ -1127,7 +1680,33 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
       img.src = url;
     });
   }
-  async function sendFile(k, file) {
+  // a video's picture size (the movie lays it out by it)
+  function videoSize(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+      v.onloadedmetadata = () => { URL.revokeObjectURL(url); v.videoWidth ? resolve({ w: v.videoWidth, h: v.videoHeight }) : reject(new Error('“' + file.name + '” has no picture — is it an audio file?')); };
+      v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t a video this browser can play — try an MP4')); };
+      v.src = url;
+    });
+  }
+  function sendVideo(file, bar) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/api/pages/ai-file?kind=video&name=' + encodeURIComponent(file.name));
+      x.setRequestHeader('X-OurStuff', '1'); x.setRequestHeader('Content-Type', file.type || 'video/mp4');
+      x.upload.onprogress = e => { if (e.lengthComputable && bar) bar.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} x.status < 300 ? resolve(j) : reject(new Error(j.error || 'Upload failed')); };
+      x.onerror = () => reject(new Error('Upload failed — check your connection'));
+      x.send(file);
+    });
+  }
+  async function sendFile(k, file, slot) {
+    if (k === 'video') {
+      if (file.size > 100 * 1024 * 1024) throw new Error('“' + file.name + '” is over 100 MB');
+      const sz = await videoSize(file);
+      const prog = document.createElement('div'); prog.className = 'aiprogfile'; prog.innerHTML = '<i></i>'; slot.querySelector('.aiitems').after(prog);
+      try { return Object.assign(await sendVideo(file, prog.firstChild), sz); } finally { prog.remove(); }
+    }
     const audio = k === 'audio';
     if (audio && file.size > 20 * 1024 * 1024) throw new Error('“' + file.name + '” is over 20 MB');
     const body = audio ? file : await shrink(file, k === 'style' ? 1280 : 1600);
@@ -1142,14 +1721,15 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
     uploading++; upMsg.className = 'hint'; upMsg.textContent = 'Uploading ' + files.length + (files.length > 1 ? ' files…' : ' file…');
     const problems = [];
     for (const f of files) {
-      try { const j = await sendFile(k, f); if (k === 'style') att.style = j; else att[k].push(j); renderAtt(); }
+      if (files.length > 1 || k === 'video') upMsg.textContent = 'Uploading ' + f.name + '…';
+      try { const j = await sendFile(k, f, inp.closest('.aislot')); if (k === 'style') att.style = j; else att[k].push(j); renderAtt(); }
       catch (x) { problems.push(x.message); }
     }
     uploading--; upMsg.textContent = problems.join(' · '); upMsg.className = 'hint' + (problems.length ? ' bad' : '');
   }));
   renderAtt();
   // only the lines they actually filled in count (or attachments on their own)
-  const aiWanted = () => hasAtt() || (aiTa.value.trim() !== AI_START.trim() && aiTa.value.split('\\n').some(l => l.indexOf('[') === -1 && l.split(':').slice(1).join(':').trim().length > 2));
+  const aiWanted = () => hasAtt() || !!siteVal() || (aiTa.value.trim() !== AI_START.trim() && aiTa.value.split('\\n').some(l => l.indexOf('[') === -1 && l.split(':').slice(1).join(':').trim().length > 2));
   OS.api('GET', '/api/pages/ai-quota').then(q => {
     if (q.unlimited || (PAGE && PAGE.unpaid)) return;
     aiHint.textContent = q.remaining ? 'Free · ' + q.remaining + ' of ' + q.limit + ' AI designs left today' + (PAGE ? '' : ' · leave it as is to skip') : (q.blocked ? q.notice : 'Daily AI limit reached — next design in ' + q.nextIn);
@@ -1161,16 +1741,19 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
     if (att.style) steps.unshift('Studying your style picture…');
     if (att.images.length) steps.splice(3, 0, 'Placing your photos…');
     if (att.audio.length) steps.splice(steps.length - 1, 0, 'Adding your music…');
+    if (att.video.length) steps.splice(steps.length - 1, 0, 'Adding your videos…');
+    if (siteVal()) steps.unshift('Reading your website…', 'Picking the best pictures from your website…');
     prog.hidden = false; aiTa.disabled = true; const t0 = Date.now();
     const timer = setInterval(() => { const s = (Date.now() - t0) / 1000; bar.style.width = Math.min(92, 4 + s * 3) + '%'; step.textContent = steps[Math.min(steps.length - 1, Math.floor(s / 4))]; }, 400);
-    try { const j = await OS.api('POST', '/api/pages/' + id + '/ai', { prompt: aiTa.value, media: att }); bar.style.width = '100%'; step.textContent = '✓ Done — opening your ' + (BIZ ? 'business' : 'page') + '…'; return j; }
+    try { const j = await OS.api('POST', '/api/pages/' + id + '/ai', { prompt: aiTa.value === AI_START ? '' : aiTa.value, media: Object.assign({}, att, { website: siteVal() }) }); bar.style.width = '100%'; step.textContent = '✓ Done — opening your ' + (BIZ ? 'business' : 'page') + '…'; return j; }
     finally { clearInterval(timer); }
   }
   function aiFailed(x) { document.getElementById('aiProg').hidden = true; aiTa.disabled = false; const s = document.getElementById('aiStep'); s.textContent = x.message; s.className = 'hint bad'; }
   const aiGo = document.getElementById('aiGo');
   if (aiGo) aiGo.onclick = async () => {
     if (uploading) { aiFailed(new Error('Just a moment — your files are still uploading.')); return; }
-    if (!aiWanted()) { aiFailed(new Error('Fill in a few of the [brackets] first.')); return; }
+    if (!siteOk()) { aiFailed(new Error('That website address doesn’t look right — try something like example.com')); siteIn.focus(); return; }
+    if (!aiWanted()) { aiFailed(new Error('Fill in a few of the [brackets] first — or give the AI your website to read.')); return; }
     aiGo.disabled = true; document.getElementById('save').disabled = true; document.getElementById('aiStep').className = 'hint';
     try {
       await OS.api('PUT', '/api/pages/' + PAGE.id, { name: f.name.value, info: infoFromForm() }); // the AI uses their latest details
@@ -1198,7 +1781,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
     try {
       if (!PAGE) {
         const wantAI = aiWanted() && !aiTa.dataset.out;
-        const j = await OS.api('POST', '/api/pages', { kind: KIND, name: f.name.value, slug: f.slug.value, info: infoFromForm(), ai: wantAI ? { prompt: aiTa.value, media: att } : null });
+        const j = await OS.api('POST', '/api/pages', { kind: KIND, name: f.name.value, slug: f.slug.value, info: infoFromForm(), ai: wantAI ? { prompt: aiTa.value === AI_START ? '' : aiTa.value, media: Object.assign({}, att, { website: siteVal() }) } : null });
         if (j.pay) { b.textContent = 'Taking you to payment…'; location.href = j.pay; return; } // the AI build (if any) runs once it's paid for
         if (wantAI) {
           b.textContent = 'Building with AI…';
@@ -1248,7 +1831,8 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
       ${logo}
       <div class="who"><div class="kindtag">${biz ? 'Business' + (i.category ? ' · ' + esc(i.category) : '') : 'Page'}</div><h1>${esc(page.name)}</h1>
         <div class="sub">by <a href="/${esc(owner.username)}">@${esc(owner.username)}</a></div>
-        <div class="pviews"><span><b id="fcount">${fmt(page.followers)}</b> follower${page.followers === 1 ? '' : 's'}</span><span>·</span><span><b>${fmt(page.views)}</b> view${page.views === 1 ? '' : 's'}</span></div></div>
+        <div class="pviews"><span><b id="fcount">${fmt(page.followers)}</b> follower${page.followers === 1 ? '' : 's'}</span><span>·</span><span><b>${fmt(page.views)}</b> view${page.views === 1 ? '' : 's'}</span></div>
+        ${page.unpaid ? '' : `<div class="likerow">${likeButton({ kind: 'page', id: page.id, likes: page.likes, liked: page.liked, own: mine, viewer, returnTo: page.url })}</div>`}</div>
       <div class="pacts">${mine ? `<a class="btn primary" href="${esc(page.url)}/edit">Edit ${K.one}</a>`
         : viewer ? `<button class="btn ${following ? 'ghost' : 'primary'}" id="follow">${following ? 'Following ✓' : 'Follow'}</button>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`
         : `<a class="btn primary" href="/login?return=${encodeURIComponent(page.url)}">Sign in to follow</a>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`}</div>
@@ -1279,4 +1863,4 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
   return layout({ title: page.name + ' — our-stuff.ca', viewer, body, script });
 }
 
-module.exports = { home, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };
+module.exports = { home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };

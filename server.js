@@ -946,7 +946,7 @@ function mceUploadPhoto(url, file, headers) {
 
   // Attachments are uploaded to the person's media as soon as they're picked (photos are
   // shrunk first, so phone pictures upload fast), then passed to the AI by URL.
-  var ATT_MAX = { style: 1, images: 8, audio: 3 };
+  var ATT_MAX = { style: 1, images: 8, audio: 3, video: 2 };
   function shrinkImage(file, max) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file), img = new Image();
@@ -962,6 +962,15 @@ function mceUploadPhoto(url, file, headers) {
     });
   }
   function prepFile(kind, f) {
+    if (kind === 'video') {
+      if (f.size > 100 * 1024 * 1024) return Promise.reject(new Error('“' + f.name + '” is over 100 MB.'));
+      return new Promise(function (resolve, reject) { // its picture size: the movie lays it out by it
+        var url = URL.createObjectURL(f), v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+        v.onloadedmetadata = function () { URL.revokeObjectURL(url); if (!v.videoWidth) return reject(new Error('“' + f.name + '” has no picture.')); resolve({ blob: f, name: f.name, w: v.videoWidth, h: v.videoHeight }); };
+        v.onerror = function () { URL.revokeObjectURL(url); reject(new Error('“' + f.name + '” isn’t a video this browser can play — try an MP4.')); };
+        v.src = url;
+      });
+    }
     if (kind === 'audio') {
       if (f.size > 25 * 1024 * 1024) return Promise.reject(new Error('“' + f.name + '” is over 25 MB.'));
       return Promise.resolve({ blob: f, name: f.name });
@@ -972,7 +981,7 @@ function mceUploadPhoto(url, file, headers) {
 
   function openAIBuilder(prompt, autorun, media) {
     var ov = overlay('mce-ai-profile', 800), box = ov.firstChild, name = '', timer = null, uploading = 0, lastQuota = null, lastFlash = null;
-    var att = { style: (media && media.style) || null, images: ((media && media.images) || []).slice(), audio: ((media && media.audio) || []).slice() };
+    var att = { style: (media && media.style) || null, images: ((media && media.images) || []).slice(), audio: ((media && media.audio) || []).slice(), video: ((media && media.video) || []).slice() };
     var q = function (s) { return box.querySelector(s); };
     var slot = function (kind, title, help, btn, accept) {
       return '<div data-slot="' + kind + '" style="flex:1 1 210px;min-width:0;border:1px dashed #33335a;border-radius:12px;padding:12px;background:#0b0b18">' +
@@ -985,10 +994,13 @@ function mceUploadPhoto(url, file, headers) {
     box.innerHTML = '<div style="' + TITLE + '">✨ Build your profile with AI</div>' +
       '<p style="' + SUB + '">Describe yourself, add photos, music, or a picture whose style you love — and the AI builds your profile as an animated Flash2 movie, with a phone version, a mini-game and a contact form. Every build is saved as a new version: your first one goes live, and after that you choose which version is your profile.</p>' +
       '<textarea class="mai-prompt" rows="7" maxlength="2000" style="width:100%;box-sizing:border-box;background:#06060f;color:#e2e8f0;border:1px solid #2a2a44;border-radius:10px;padding:12px;font:13px/1.5 system-ui,sans-serif;resize:vertical"></textarea>' +
+      '<label style="display:block;margin-top:12px;font-weight:700;font-size:13px;color:#e2e8f0">🌐 Build it from your website <span style="font-weight:400;color:#64748b">· optional — the AI reads it and uses its words and pictures</span>' +
+        '<input class="mai-site" type="url" inputmode="url" maxlength="300" placeholder="yourwebsite.com" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#06060f;color:#e2e8f0;border:1px solid #2a2a44;border-radius:10px;padding:10px 12px;font:13px system-ui,sans-serif"></label>' +
       '<div class="mai-att" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
         slot('style', '🎨 Style inspiration', 'A phone photo of a painting, a poster, fabric, a room… The AI takes its colours and mood.', 'Add a picture', 'image/*') +
         slot('images', '🖼 Photos', 'Up to 8. The AI places them on your page and writes captions.', 'Add photos', 'image/*') +
         slot('audio', '🎵 Music & audio', 'Up to 3 tracks (MP3, M4A, WAV, OGG), added as players.', 'Add audio', 'audio/*') +
+        slot('video', '🎬 Videos', 'Up to 2 (MP4, MOV, WebM — 100 MB each), shown with tap-to-play.', 'Add videos', 'video/mp4,video/quicktime,video/webm') +
       '</div>' +
       '<div class="mai-progress" hidden style="margin-top:14px"><div style="height:6px;border-radius:3px;background:#1e1e36;overflow:hidden"><div class="mai-bar" style="height:100%;width:3%;background:linear-gradient(90deg,#a78bfa,#f472b6);transition:width .8s"></div></div><p class="mai-step" style="color:#cbd5e1;margin:10px 0 0"></p></div>' +
       '<p class="mai-err" style="color:#f87171;margin:10px 0 0"></p>' +
@@ -998,18 +1010,19 @@ function mceUploadPhoto(url, file, headers) {
         '<button class="mai-cancel" style="' + BTN + '">Cancel</button>' +
         '<button class="mai-go" style="' + BTN_MAIN + '">✨ Build it</button></div>';
     q('.mai-prompt').value = prompt;
+    q('.mai-site').value = (media && media.website) || '';
     q('.mai-cancel').onclick = function () { ov.remove(); };
     q('.mai-versions').onclick = function () { ov.remove(); openVersions(); };
     q('.mai-go').onclick = run;
 
     function upMsg(kind, t, bad) { var m = box.querySelector('[data-slot="' + kind + '"] .mai-up'); m.textContent = t; m.style.color = bad ? '#f87171' : '#94a3b8'; }
     function renderAtt() {
-      ['style', 'images', 'audio'].forEach(function (k) {
+      ['style', 'images', 'audio', 'video'].forEach(function (k) {
         var list = k === 'style' ? (att.style ? [att.style] : []) : att[k], s = box.querySelector('[data-slot="' + k + '"]');
         s.querySelector('.mai-items').innerHTML = list.map(function (a, i) {
           var rm = '<button data-rm="' + k + ':' + i + '" title="Remove" style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-size:13px;line-height:20px;padding:0">×</button>';
-          return k === 'audio'
-            ? '<div style="position:relative;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;padding:6px 30px 6px 8px;border:1px solid #2a2a44;border-radius:8px;font-size:12px"><span>🎵</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(a.name) + '</span>' + rm + '</div>'
+          return k === 'audio' || k === 'video'
+            ? '<div style="position:relative;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;padding:6px 30px 6px 8px;border:1px solid #2a2a44;border-radius:8px;font-size:12px"><span>' + (k === 'video' ? '🎬' : '🎵') + '</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(a.name) + '</span>' + rm + '</div>'
             : '<div style="position:relative;' + (k === 'style' ? 'width:100%;height:120px' : 'width:62px;height:62px') + ';border-radius:8px;overflow:hidden;border:1px solid #2a2a44"><img src="' + esc(a.url) + '" alt="' + esc(a.name) + '" title="' + esc(a.name) + '" style="width:100%;height:100%;object-fit:cover;display:block">' + rm + '</div>';
         }).join('');
         s.querySelector('label').style.display = list.length >= ATT_MAX[k] ? 'none' : '';
@@ -1029,9 +1042,10 @@ function mceUploadPhoto(url, file, headers) {
         if (files.length > room) { files = files.slice(0, room); }
         if (!files.length) return;
         uploading++; upMsg(k, 'Uploading ' + files.length + (files.length > 1 ? ' files…' : ' file…'));
+        var ready = [];
         Promise.all(files.map(function (f) { return prepFile(k, f); }))
-          .then(function (ready) {
-            var fd = new FormData();
+          .then(function (r) {
+            ready = r; var fd = new FormData();
             ready.forEach(function (r) { fd.append('files', r.blob, r.name); });
             return apiFetch('/api/files/upload', { method: 'POST', body: fd });
           })
@@ -1040,6 +1054,7 @@ function mceUploadPhoto(url, file, headers) {
             if (!up.length) throw new Error('That file type isn’t supported.');
             up.forEach(function (u, i) {
               var item = { url: u.url, name: up.length === files.length ? files[i].name : u.name };
+              if (k === 'video' && up.length === files.length && ready[i].w) { item.w = ready[i].w; item.h = ready[i].h; }
               if (k === 'style') att.style = item; else att[k].push(item);
             });
             upMsg(k, up.length < files.length ? 'Some files were skipped (unsupported type).' : '', up.length < files.length);
@@ -1069,17 +1084,21 @@ function mceUploadPhoto(url, file, headers) {
     }
 
     function run() {
-      var text = q('.mai-prompt').value.trim();
-      if (!text || q('.mai-go').disabled) return;
+      var text = q('.mai-prompt').value.trim(), site = q('.mai-site').value.trim();
+      att.website = site;
+      if ((!text && !site) || q('.mai-go').disabled) return;
+      if (!text) text = 'Build my profile from my website.';
       if (uploading) { q('.mai-err').textContent = 'Just a moment — your files are still uploading.'; return; }
       var steps = ['Reading your description…', 'Choosing colours and fonts…', 'Writing your About section…', 'Animating your Flash2 intro…', 'Designing your mini-game…', 'Making a phone version…', 'Adding your contact form…', 'Almost there…'];
       if (att.style) steps.unshift('Studying your style picture…');
       if (att.images.length) steps.splice(3, 0, 'Placing your photos…');
       if (att.audio.length) steps.splice(steps.length - 2, 0, 'Adding your music…');
+      if (att.video.length) steps.splice(steps.length - 2, 0, 'Adding your videos…');
+      if (site) steps.unshift('Reading your website…', 'Picking the best pictures from your website…');
       var hadLive = true;
       name = 'AI profile · ' + when();
       ov.dataset.busy = '1';
-      q('.mai-err').textContent = ''; q('.mai-acts').style.display = 'none'; q('.mai-prompt').disabled = true; q('.mai-progress').hidden = false;
+      q('.mai-err').textContent = ''; q('.mai-acts').style.display = 'none'; q('.mai-prompt').disabled = true; q('.mai-site').disabled = true; q('.mai-progress').hidden = false;
       q('.mai-att').style.cssText += ';opacity:.5;pointer-events:none';
       var t0 = Date.now();
       timer = setInterval(function () {
@@ -1113,7 +1132,7 @@ function mceUploadPhoto(url, file, headers) {
         .then(function (state) { clearInterval(timer); delete ov.dataset.busy; done(state, _id, text); })
         .catch(function (e) {
           clearInterval(timer); delete ov.dataset.busy; MCE_CLOUD._hold = false;
-          q('.mai-progress').hidden = true; q('.mai-acts').style.display = 'flex'; q('.mai-prompt').disabled = false;
+          q('.mai-progress').hidden = true; q('.mai-acts').style.display = 'flex'; q('.mai-prompt').disabled = false; q('.mai-site').disabled = false;
           q('.mai-att').style.opacity = ''; q('.mai-att').style.pointerEvents = '';
           q('.mai-err').textContent = e.message; q('.mai-go').textContent = 'Try again';
           showQuota();
@@ -1217,9 +1236,9 @@ function mceUploadPhoto(url, file, headers) {
     if (!_id && typeof MCE !== 'undefined') _pristine = JSON.stringify([MCE.rootOrder, MCE.machines]);
   });
 
-  // Arriving from the our-stuff.ca front page with a prompt (see /ai-profile): open the builder
-  // with it filled in, so they can add photos / music / a style picture before building
-  if (window.MCE_AI_PROFILE) window.addEventListener('load', function () { setTimeout(function () { openAIBuilder(window.MCE_AI_PROFILE.prompt, false); }, 400); });
+  // Arriving from our-stuff.ca with a prompt and uploads (see /ai-profile): open the builder with them
+  // in — and when they asked for it there (auto), build it straight away
+  if (window.MCE_AI_PROFILE) window.addEventListener('load', function () { setTimeout(function () { var A = window.MCE_AI_PROFILE; openAIBuilder(A.prompt, !!A.auto, A.media); }, 400); });
 
   // Auto-restore last saved project on page load
   if (window.MCE_PROFILE && window.MCE_PROFILE.isOwner && window.MCE_PROFILE.data && window.MCE_PROFILE.projectId) {
@@ -2124,19 +2143,38 @@ function flashCloudBarHTML() {
 </script>`;
 }
 
+// Google Fonts a movie asks for (AI-built movies list theirs in data.webfonts) — only known families
+function flashWebFonts(movie) {
+  const { HEAD_FONTS, BODY_FONTS } = require('./lib/flash2Profile');
+  const list = ((movie.data && Array.isArray(movie.data.webfonts)) ? movie.data.webfonts : [])
+    .filter(f => f && (HEAD_FONTS[f.family] || BODY_FONTS[f.family])).slice(0, 4);
+  if (!list.length) return { link: '', families: [] };
+  const fam = list.map(f => 'family=' + encodeURIComponent(f.family).replace(/%20/g, '+') +
+    (Array.isArray(f.weights) && f.weights.length ? ':wght@' + [...new Set(f.weights.map(Number).filter(w => w >= 100 && w <= 900))].sort((a, b) => a - b).join(';') : '')).join('&');
+  return { link: `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam}&display=swap">`, families: list.map(f => f.family) };
+}
 function flashPlayerHTML(movie, runtime) {
+  const wf = flashWebFonts(movie);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><!-- Google profile photos refuse hotlinks that send a referrer -->
+${wf.link}
 <title>${htmlEsc(movie.name)} — Flash2 · Magic Cat Engine</title>
-<style>html,body{margin:0;height:100%;background:${/^#[0-9a-f]{3,8}$/i.test((movie.data && movie.data.bg) || '') ? movie.data.bg : '#111'};overflow:hidden}body{display:grid;place-items:center}canvas{display:block${movie.data && movie.data.captureTouch ? ';touch-action:none' : ''}}</style>
+<style>html,body{margin:0;height:100%;background:${/^#[0-9a-f]{3,8}$/i.test((movie.data && movie.data.bg) || '') ? movie.data.bg : '#111'};overflow:hidden}#stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}canvas{display:block${movie.data && movie.data.captureTouch ? ';touch-action:none' : ''}}</style>
 </head><body>
-<canvas id="movie" tabindex="0"></canvas>
+<!-- the movie is sized from #stage (always exactly the frame), never from the page's content: in a frame,
+     iPhone Safari can report the content's size as the window's, and a shrunken movie would stay shrunk -->
+<div id="stage"><canvas id="movie" tabindex="0"></canvas></div>
 <button id="snd" hidden style="position:fixed;right:10px;bottom:10px;z-index:2;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(17,17,17,.82);border:1px solid #444;border-radius:16px;padding:6px 12px;cursor:pointer">🔇 Click for sound</button>
 <script>
 ${runtime}
 </script>
 <script>
-var player = Flicker.embed('#movie', ${scriptJSON(movie.data)}, { fit: true });
+var player = Flicker.embed('#movie', ${scriptJSON(movie.data)}, { fit: 'parent' });
+// re-fit whenever the frame changes size (or comes back into view)
+if (window.ResizeObserver) new ResizeObserver(function () { player.resize(); }).observe(document.getElementById('stage'));
+window.addEventListener('pageshow', function () { player.resize(); });
+// the movie's web fonts: ask for them now (a canvas alone doesn't always start the download)
+if (document.fonts && document.fonts.load) ${JSON.stringify(wf.families)}.forEach(function (f) { document.fonts.load('700 16px "' + f + '"'); document.fonts.load('400 16px "' + f + '"'); });
 // Only grab keyboard focus when opened directly. Inside an iframe, focusing on
 // load makes the host page scroll to the movie (e.g. jumping a profile to its
 // bottom) — there, take focus on click instead, without scrolling.
@@ -2213,13 +2251,58 @@ app.get('/demo', (req, res) => {
 // ── "Build your profile with AI" (from the our-stuff.ca front page) ──────────
 // Holds the prompt in the session through Google sign-in and username claiming,
 // then the editor picks it up and runs the AI builder.
-app.get('/ai-profile', (req, res) => {
-  const prompt = String(req.query.prompt || '').trim().slice(0, 2000);
-  if (prompt) req.session.aiPrompt = prompt;
-  if (!req.user) return res.redirect('/auth/google?return=' + encodeURIComponent('/ai-profile'));
-  if (!req.user.username) return res.redirect('/');   // claim a username; that lands in /develop/<name>
-  res.redirect('/develop/' + req.user.username);
+// The two sites keep separate sign-ins, so our-stuff.ca sends a signed pass (?as=, lib/handoff.js)
+// saying which member clicked: the build is for them, even if this browser is signed in to
+// magiccatengine.com as someone else. Without a pass, a signed-in visitor is asked first.
+const handoff = require('./lib/handoff');
+app.get('/ai-profile', async (req, res, next) => {
+  try {
+    const prompt = String(req.query.prompt || '').trim().slice(0, 2000);
+    if (prompt) {
+      req.session.aiPrompt = prompt;
+      // uploads chosen on our-stuff.ca (only files in the member's own media folder are used — see lib/aiDesign.js)
+      req.session.aiMedia = aiMediaParam(req.query.media);
+      req.session.aiAuto = req.query.auto === '1'; // build straight away, no second Build button
+    }
+    const asId = req.query.as ? handoff.verify(req.query.as) : null;
+    if (asId && (!req.user || String(req.user._id) !== asId)) {
+      const member = await User.findById(asId);
+      if (member && !moderation.isBanned(member))
+        await new Promise((ok, no) => req.login(member, { keepSessionInfo: true }, e => (e ? no(e) : ok())));
+    }
+    if (!req.user) return res.redirect('/auth/google?choose=1&return=' + encodeURIComponent('/ai-profile?confirmed=1'));
+    if (!req.user.username) return res.redirect('/');   // claim a username; that lands in /develop/<name>
+    if (!asId && !req.query.confirmed) return res.send(aiWhoPage(req.user));
+    res.redirect('/develop/' + req.user.username);
+  } catch (e) { next(e); }
 });
+// ?media= from our-stuff.ca -> { style, images, audio, video } with just urls, names (and video sizes)
+function aiMediaParam(raw) {
+  let m; try { m = JSON.parse(String(raw || '')); } catch (e) { return null; }
+  if (!m || typeof m !== 'object') return null;
+  const item = a => (a && typeof a.url === 'string' && a.url.length < 400 ? { url: a.url, name: String(a.name || '').slice(0, 120) } : null);
+  const list = (v, n) => (Array.isArray(v) ? v.slice(0, n).map(item).filter(Boolean) : []);
+  const out = { website: typeof m.website === 'string' ? m.website.trim().slice(0, 400) : '', style: item(m.style), images: list(m.images, 8), audio: list(m.audio, 3),
+    video: (Array.isArray(m.video) ? m.video.slice(0, 2) : []).map(v => { const i = item(v); return i && Object.assign(i, { w: Math.max(16, Math.min(8192, +v.w || 1280)), h: Math.max(16, Math.min(8192, +v.h || 720)) }); }).filter(Boolean) };
+  return out.website || out.style || out.images.length || out.audio.length || out.video.length ? out : null;
+}
+// "Use a different Google account": sign out here (keeping the prompt) and choose an account
+app.get('/ai-profile/switch', (req, res, next) => {
+  req.logout({ keepSessionInfo: true }, err => (err ? next(err) : res.redirect('/auth/google?choose=1&return=' + encodeURIComponent('/ai-profile?confirmed=1'))));
+});
+function aiWhoPage(u) {
+  const pic = u.picture ? `<img src="${htmlEsc(u.picture)}" alt="" referrerpolicy="no-referrer" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`
+    : `<span style="width:56px;height:56px;border-radius:50%;background:#2a2a44;display:grid;place-items:center;font-size:24px;font-weight:700">${htmlEsc(((u.name || u.username || '?')[0] || '?').toUpperCase())}</span>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Whose profile? — Magic Cat Engine</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#06060f;color:#e2e8f0;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;padding:20px;box-sizing:border-box">
+<div style="max-width:460px;width:100%;background:#0f0f1e;border:1px solid #2a2a44;border-radius:16px;padding:28px">
+  <div style="font-size:22px;font-weight:700;margin-bottom:6px">✨ Whose profile is this for?</div>
+  <p style="color:#94a3b8;margin:0 0 18px">You’re signed in to Magic Cat Engine as:</p>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">${pic}<div><div style="font-weight:700;font-size:17px">${htmlEsc(u.name || u.username)}</div><div style="color:#94a3b8">@${htmlEsc(u.username)}${u.email ? ' · ' + htmlEsc(u.email) : ''}</div></div></div>
+  <a href="/ai-profile?confirmed=1" style="display:block;text-align:center;padding:12px 18px;border-radius:999px;background:#a78bfa;color:#0b0b18;font-weight:700;text-decoration:none">Yes — build it for @${htmlEsc(u.username)}</a>
+  <a href="/ai-profile/switch" style="display:block;text-align:center;padding:12px 18px;border-radius:999px;border:1px solid #2a2a44;color:#cbd5e1;font-weight:600;text-decoration:none;margin-top:10px">Use a different Google account</a>
+</div></body></html>`;
+}
 
 // ── Editor route (/develop/:username) ────────────────────────────────────────
 app.get('/develop/:username', async (req, res, next) => {
@@ -2250,8 +2333,8 @@ app.get('/develop/:username', async (req, res, next) => {
 
     let aiProfile = null;
     if (req.session.aiPrompt) {
-      aiProfile = { prompt: req.session.aiPrompt };
-      delete req.session.aiPrompt;
+      aiProfile = { prompt: req.session.aiPrompt, media: req.session.aiMedia || null, auto: !!req.session.aiAuto };
+      delete req.session.aiPrompt; delete req.session.aiMedia; delete req.session.aiAuto;
     }
 
     const inject = `<script>

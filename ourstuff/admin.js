@@ -18,6 +18,9 @@ const { Flag, Warning, IpBan, AuditLog, Appeal } = require('../models/Moderation
 const { Page } = require('../models/Page');
 const { urlOf: urlOfPage } = require('../lib/pages');
 const mod = require('../lib/moderation');
+const { deleteAccount } = require('../lib/deleteAccount');
+// deleting whole accounts: the super admin only — always adompatchett@gmail.com
+const canDelete = u => !!u && mod.roleOf(u) === 'superadmin' && String(u.email || '').toLowerCase() === mod.OWNER_EMAIL;
 
 const HOST      = process.env.OURSTUFF_ADMIN_HOST || 'admin.our-stuff.ca';
 const ADMIN_URL = process.env.OURSTUFF_ADMIN_URL || 'https://' + HOST;
@@ -107,7 +110,7 @@ api.post('/logout', (req, res) => req.session.destroy(() => res.json({ ok: true 
 
 api.get('/me', (req, res) => res.json({
   user: userOut(req.staff),
-  can: { moderate: mod.can(req.staff, 'moderate'), ban: mod.can(req.staff, 'ban'), ipban: mod.can(req.staff, 'ipban'), roles: mod.can(req.staff, 'roles') },
+  can: { moderate: mod.can(req.staff, 'moderate'), ban: mod.can(req.staff, 'ban'), ipban: mod.can(req.staff, 'ipban'), roles: mod.can(req.staff, 'roles'), deleteAccounts: canDelete(req.staff) },
   myNetwork: mod.networkKey(req.ip), site: SITE_URL, mce: MCE_URL,
 }));
 
@@ -272,6 +275,19 @@ api.post('/users/:id/role', need('roles'), loadUser, asyncH(async (req, res) => 
   await User.updateOne({ _id: req.target._id }, { role });
   mod.audit(req.staff, 'role', who(req.target), role);
   res.json({ ok: true });
+}));
+
+// Delete a whole account, everything in it, on both sites — only the super admin (adompatchett@gmail.com),
+// never their own account. They type the @username (or email) to confirm. Backed up first (lib/deleteAccount.js).
+api.post('/users/:id/delete', loadUser, asyncH(async (req, res) => {
+  if (!canDelete(req.staff)) return res.status(403).json({ error: 'Only the super admin can delete accounts' });
+  const t = req.target;
+  if (String(t._id) === String(req.staff._id) || String(t.email || '').toLowerCase() === mod.OWNER_EMAIL) return res.status(400).json({ error: 'You can’t delete your own account' });
+  const typed = String(req.body.confirm || '').trim().replace(/^@/, '').toLowerCase();
+  if (!typed || typed !== String(t.username || t.email).toLowerCase()) return res.status(400).json({ error: 'Type ' + (t.username ? '@' + t.username : t.email) + ' to confirm' });
+  const r = await deleteAccount(t);
+  mod.audit(req.staff, 'delete-account', who(t) + ' (' + t.email + ')', Object.entries(r.deleted).map(([k, n]) => k + ' ' + n).join(', ') + (r.media ? ', ' + r.media + ' uploads' : '') + (r.subscription ? ', subscription ' + r.subscription : '') + ' — backup ' + r.backup);
+  res.json({ ok: true, ...r });
 }));
 
 // Ban every network a person has used (never the one you're on yourself)

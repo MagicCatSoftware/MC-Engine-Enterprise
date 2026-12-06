@@ -57,12 +57,13 @@ async function buildFlashProfile(req, prompt, attached, netKey) {
   const u = req.user;
   const userMsg = `Design my profile from this:\n\n${prompt.trim().slice(0, 2000)}\n\nFrom my account — name: ${u.name || u.username}; username: ${u.username}` +
     (u.picture ? '; I have a profile photo (it is added automatically).' : '; no profile photo.');
-  const raw = await aiDesign.askSpec('profile', userMsg, attached.blocks);
+  const design = flash2Profile.pickDesign(); // a fresh random look, layout and game for every build
+  const raw = await aiDesign.askSpec('profile', userMsg, attached.blocks, design);
 
   const used = attached.used || { images: [], audio: [] };
   const spec = flash2Profile.cleanSpec(raw, Object.assign(aiDesign.allowedMedia(used), {
     picture: /^https:\/\/[^\s"'<>\\]+$/.test(u.picture || '') ? u.picture : '',
-  }), u);
+  }), u, 'profile', design);
   const stamp = new Date().toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Halifax' });
   const ctx = { username: u.username, title: (u.name || u.username) + ' — AI profile · ' + stamp };
   const [wide, phone] = await Promise.all(['wide', 'phone'].map(lay =>
@@ -78,8 +79,10 @@ async function buildFlashProfile(req, prompt, attached, netKey) {
 router.get('/quota', async (req, res) => res.json(await aiDesign.quotaFor(req.user, aiNetworks.networkKey(req.ip))));
 
 router.post('/generate', aiLimit, async (req, res) => {
-  const { prompt, existingEvents = [], existingPipes = [], existingVars = [], mode, media } = req.body || {};
+  const { existingEvents = [], existingPipes = [], existingVars = [], mode, media } = req.body || {};
   const profile = mode === 'profile';
+  let prompt = String((req.body || {}).prompt || '');
+  if (profile && prompt.trim().length < 3 && media && media.website) prompt = 'Build my profile from my website.';
   if (!prompt || prompt.trim().length < 3) return res.status(400).json({ error: 'Prompt required' });
   if (profile && !req.user.username) return res.status(400).json({ error: 'Claim a username first' });
   if (!Anthropic) return res.status(503).json({ error: 'AI generation not available — @anthropic-ai/sdk not installed on this server' });
@@ -99,6 +102,7 @@ router.post('/generate', aiLimit, async (req, res) => {
   }
 
   try {
+    if (profile && attached.used && attached.used.website) await aiDesign.addWebsite(req.user, attached, attached.used.website);
     if (profile) return res.json(await buildFlashProfile(req, prompt, attached, netKey));
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const userMsg = `Build this: ${prompt.trim()}

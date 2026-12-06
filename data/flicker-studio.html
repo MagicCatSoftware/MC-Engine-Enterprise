@@ -826,6 +826,9 @@ var Flicker = (function () {
     if (fit) {
       var bw = fit === 'parent' ? this.canvas.parentNode.clientWidth : window.innerWidth;
       var bh = fit === 'parent' ? this.canvas.parentNode.clientHeight : window.innerHeight;
+      // a frame that's mid-layout (e.g. while a phone scrolls the page around it) can report ~0:
+      // keep the current size rather than shrinking to nothing; the next resize corrects it
+      if ((bw < 8 || bh < 8) && this.pix) return;
       s = Math.max(.05, Math.min(bw / P.width, bh / P.height));
     }
     this.canvas.style.width = P.width * s + 'px'; this.canvas.style.height = P.height * s + 'px';

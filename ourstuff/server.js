@@ -30,6 +30,10 @@ const { USERNAME_RE, usernameProblem } = require('../lib/usernames');
 const { saveAvatar, resetAvatar, isCustom } = require('../lib/avatar');
 const mod   = require('../lib/moderation');
 const { countView } = require('../lib/profileViews');
+const likes = require('../lib/likes');
+const follows = require('../lib/follows');
+const analytics = require('../lib/analytics');
+const handoff = require('../lib/handoff');
 const { Page } = require('../models/Page');
 const { urlOf: pageUrl } = require('../lib/pages');
 const { Flag, Warning, Appeal, IpBan } = require('../models/Moderation');
@@ -92,7 +96,8 @@ app.use(passport.session());
 app.use(mod.guard('our-stuff', { exempt: ['/appeal', '/api/appeals', '/rules'] }));
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-const safeReturn = r => (typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/');
+// only paths on this site (not //evil.com, nor /\evil.com, which browsers also treat as another site)
+const safeReturn = r => (typeof r === 'string' && /^\/(?![/\\])/.test(r) && !/[\r\n]/.test(r) ? r : '/');
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const asyncH = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -180,8 +185,9 @@ app.get('/login', (req, res) => {
 });
 app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'], prompt: 'select_account' }));
 app.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: '/?signin=failed', keepSessionInfo: true }), (req, res) => {
+  if (!req.user.username) return res.redirect('/welcome'); // returnTo is kept for after they pick a username
   const to = safeReturn(req.session.returnTo); delete req.session.returnTo;
-  res.redirect(req.user.username ? to : '/welcome');
+  res.redirect(to);
 });
 app.post('/api/logout', (req, res, next) => { req.logout(err => (err ? next(err) : res.json({ ok: true }))); });
 
@@ -203,7 +209,9 @@ app.post('/api/username', asyncH(async (req, res) => {
   if (problem) return res.status(400).json({ error: problem });
   try {
     await User.updateOne({ _id: req.user._id, username: null }, { username: slug }); // null also matches "not set"
-    res.json({ username: slug });
+    // back to the page they signed in from (kept through Google sign-in and this step)
+    const next = safeReturn(req.session.returnTo); delete req.session.returnTo;
+    res.json({ username: slug, next });
   } catch (e) {
     if (e.code === 11000) return res.status(409).json({ error: 'That username is taken' });
     throw e;
@@ -527,6 +535,17 @@ app.get('/', (req, res) => {
   if (req.user && !req.user.username) return res.redirect('/welcome');
   send(res, views.home({ viewer: viewerOf(req), mce: MCE_URL, signinFailed: req.query.signin === 'failed' }));
 });
+// the founder's mission statement and story
+app.get('/our-story', asyncH(async (req, res) => {
+  const a = await User.findOne({ username: 'adom' }, 'username name picture').lean();
+  send(res, views.story({ viewer: viewerOf(req), author: a ? { username: a.username, name: 'Adom Patchett', picture: a.picture || '' } : null }));
+}));
+app.get(['/about', '/story', '/mission'], (req, res) => res.redirect(301, '/our-story'));
+// what used to be the front page: the welcome, the AI profile builder, friends and Discover
+app.get('/get-started', (req, res) => {
+  if (req.user && !req.user.username) return res.redirect('/welcome');
+  send(res, views.getStarted({ viewer: viewerOf(req), mce: MCE_URL, signinFailed: req.query.signin === 'failed' }));
+});
 app.get('/search', (req, res) => send(res, views.search({ viewer: viewerOf(req), q: String(req.query.q || '').slice(0, 60), mce: MCE_URL })));
 app.get('/welcome', (req, res) => {
   if (!req.user) return res.redirect('/login?return=/welcome');
@@ -534,6 +553,59 @@ app.get('/welcome', (req, res) => {
   send(res, views.welcome({ viewer: viewerOf(req), suggestion: String(req.user.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) }));
 });
 app.get('/rules', (req, res) => send(res, views.rules({ viewer: viewerOf(req) })));
+// Like / unlike a profile or a page / business — { kind: 'profile' | 'page', id, on } -> { liked, likes }
+const likeLimit = rateLimit({ windowMs: 60 * 60_000, max: 300, keyFn: req => 'like:' + req.user._id, message: 'Slow down a little — please try again later.' });
+app.post('/api/likes', requireUser, likeLimit, asyncH(async (req, res) => {
+  const kind = ['profile', 'page'].includes(req.body.kind) ? req.body.kind : null, id = String(req.body.id || '');
+  if (!kind || !validId(id)) return res.status(400).json({ error: 'Bad request' });
+  const me = String(req.user._id);
+  if (kind === 'profile') {
+    const u = await User.findById(id, '_id bannedUntil');
+    if (!u || mod.isBanned(u)) return res.status(404).json({ error: 'Profile not found' });
+    if (String(u._id) === me) return res.status(400).json({ error: 'You can’t like your own profile' });
+  } else {
+    const p = await Page.findById(id, 'ownerId hidden unpaid');
+    if (!p || p.hidden || p.unpaid) return res.status(404).json({ error: 'Page not found' });
+    if (String(p.ownerId) === me) return res.status(400).json({ error: 'You can’t like your own page' });
+  }
+  res.json(await likes.setLike(req.user, kind, id, req.body.on !== false));
+}));
+// Follow / unfollow a profile — { id, on } -> { following, followers }. (Pages: /api/pages/:id/follow.)
+const followLimit = rateLimit({ windowMs: 60 * 60_000, max: 300, keyFn: req => 'follow:' + req.user._id, message: 'Slow down a little — please try again later.' });
+app.post('/api/follows', requireUser, followLimit, asyncH(async (req, res) => {
+  const id = String(req.body.id || '');
+  if (!validId(id)) return res.status(400).json({ error: 'Bad request' });
+  const u = await User.findById(id, '_id bannedUntil username');
+  if (!u || !u.username || mod.isBanned(u)) return res.status(404).json({ error: 'Profile not found' });
+  if (String(u._id) === String(req.user._id)) return res.status(400).json({ error: 'You can’t follow yourself' });
+  res.json(await follows.setProfileFollow(req.user, u._id, req.body.on !== false));
+}));
+// "Build my profile with AI" goes to magiccatengine.com, which has its own sign-in: this short-lived
+// pass tells it which member clicked, so the profile is built in their account (lib/handoff.js)
+app.post('/api/ai-handoff', requireUser, (req, res) => res.json({ token: handoff.sign(req.user._id) }));
+// Everything the signed-in member follows: profiles, pages and businesses
+app.get('/api/following', requireUser, asyncH(async (req, res) => res.json({ items: await follows.followingOf(req.user, profileSet) })));
+app.get('/following', pageLogin, (req, res) => send(res, views.following({ viewer: viewerOf(req) })));
+// Analytics for the member's own profile, pages and businesses (lib/analytics.js)
+app.get('/analytics', pageLogin, (req, res) => send(res, views.analytics({ viewer: viewerOf(req) })));
+app.get('/api/analytics', requireUser, asyncH(async (req, res) => {
+  const days = [7, 30, 90, 365].includes(+req.query.days) ? +req.query.days : 30;
+  const u = req.user, pages = await Page.find({ ownerId: u._id }).sort('-createdAt').lean();
+  const items = [{ id: 'profile', target: u._id, kind: 'profile', name: u.name || u.username, url: '/' + u.username, views: u.profileViews || 0, likes: u.profileLikes || 0, followers: u.profileFollowers || 0 }]
+    .concat(pages.map(p => ({ id: String(p._id), target: p._id, kind: p.kind, name: p.name, url: pageUrl(p), views: p.views || 0, likes: p.likes || 0, followers: p.followers || 0,
+      note: p.hidden ? 'hidden by moderators' : p.unpaid ? 'not published' : '' })));
+  const pick = String(req.query.item || 'all'), chosen = pick === 'all' ? items : items.filter(i => i.id === pick);
+  if (!chosen.length) return res.status(404).json({ error: 'Not found' });
+  const s = await analytics.summary(chosen.map(i => i.target), days);
+  const all = pick === 'all' ? s : await analytics.summary(items.map(i => i.target), days); // the per-item table always shows everything
+  const messagesAllTime = await DbRecord.countDocuments({ userId: u._id, collection: 'contactMessages' });
+  res.json({
+    days, item: pick, messagesAllTime,
+    items: items.map(i => ({ id: i.id, kind: i.kind, name: i.name, url: i.url, note: i.note || '', views: i.views, likes: i.likes, followers: i.followers, range: all.perTarget[String(i.target)] || null })),
+    series: s.series, totals: s.totals, prev: s.prev, ref: s.ref, device: s.device, site: s.site, hour: s.hour, since: s.since, today: s.today, tz: analytics.TZ,
+    allTime: chosen.reduce((a, i) => ({ views: a.views + i.views, likes: a.likes + i.likes, followers: a.followers + i.followers }), { views: 0, likes: 0, followers: 0 }),
+  });
+}));
 // our-stuff.ca/pages/<name> and /business/<name> (before the /:username catch-all)
 require('./pages')(app, { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod });
 app.get('/friends', pageLogin, (req, res) => send(res, views.friends({ viewer: viewerOf(req), mce: MCE_URL })));
@@ -548,6 +620,10 @@ app.get('/:username', asyncH(async (req, res, next) => {
   const counted = await countView(req, u).catch(() => false);
   const [d] = await decorate(req.user, [u]);
   d.views = (u.profileViews || 0) + (counted ? 1 : 0);
+  d.likes = u.profileLikes || 0;
+  d.liked = await likes.isLiked(req.user, 'profile', u._id);
+  d.followers = u.profileFollowers || 0;
+  d.following = await follows.isFollowingProfile(req.user, u._id);
   if (d.relation === 'self') d.customPicture = isCustom(u);
   send(res, views.profile({ viewer: viewerOf(req), user: d, mce: MCE_URL }));
 }));

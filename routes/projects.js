@@ -37,7 +37,9 @@ function cleanMedia(m) {
   if (!m || typeof m !== 'object') return undefined;
   const item = x => (x && typeof x.url === 'string' && /\/media\/[a-f0-9]{24}\/[^/?#]+$/i.test(x.url) ? { url: x.url.slice(0, 500), name: String(x.name || '').slice(0, 120) } : null);
   const list = (a, n) => (Array.isArray(a) ? a.slice(0, n).map(item).filter(Boolean) : []);
-  return { style: item(m.style), images: list(m.images, 8), audio: list(m.audio, 3) };
+  const video = (Array.isArray(m.video) ? m.video.slice(0, 2) : []).map(v => { const i = item(v); return i && Object.assign(i, { w: Math.max(16, Math.min(8192, +v.w || 1280)), h: Math.max(16, Math.min(8192, +v.h || 720)) }); }).filter(Boolean);
+  const website = typeof m.website === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(m.website) ? m.website.slice(0, 400) : undefined;
+  return { style: item(m.style), images: list(m.images, 14), audio: list(m.audio, 3), video, website };
 }
 
 router.use(requireLogin);

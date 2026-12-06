@@ -247,6 +247,7 @@
           d.pages.map(function (p) { return '<tr data-pid="' + p.id + '"><td><a target="_blank" rel="noopener" href="' + esc(p.url) + '">' + esc(p.name) + ' ↗</a>' + (p.hidden ? ' <span class="pill bad">hidden</span>' : '') + '</td><td>' + (p.kind === 'business' ? 'Business' : 'Page') + '</td><td>' + p.followers + '</td><td>' + p.views + '</td>' +
             '<td>' + (p.hidden ? '<button class="btn ghost sm" data-unhide>Unhide</button>' : '<button class="btn ghost sm" data-hide>Hide…</button>') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' : '') +
         (d.appeals.length ? '<div class="section"><h2>Appeals</h2><div class="card" id="u-apps">' + d.appeals.map(appCard).join('') + '</div></div>' : '') +
+        (CAN.deleteAccounts && !self ? '<div class="section"><h2>Delete account</h2><div class="card pad dangerzone"><p>Permanently deletes this account on our-stuff.ca and magiccatengine.com — their profile, projects, Flash2 movies, pages and businesses, uploads, friends, messages, likes, follows, reports and appeals. Any subscription is cancelled. A backup is saved on the server; IP bans stay.</p><button class="btn danger" id="a-delete">Delete this account…</button></div></div>' : '') +
         '<div class="section"><h2>Networks they’ve used</h2><p class="muted small" style="margin-bottom:8px">IP addresses seen on their account (IPv6 grouped by /64). “Other accounts” helps spot ban evasion.</p><div class="card tbl"><table><thead><tr><th>IP / network</th><th>Site</th><th>First seen</th><th>Last seen</th><th>Other accounts</th><th></th></tr></thead><tbody id="u-ips">' +
         (d.ips.length ? d.ips.map(function (i) {
           return '<tr><td><code>' + esc(i.ip) + '</code>' + (i.ip === MY_NET ? ' <span class="pill dim">your network</span>' : '') + '</td><td class="small">' + esc(i.site) + '</td><td class="small">' + when(i.first) + '</td><td class="small">' + ago(i.last) + '</td>' +
@@ -271,6 +272,13 @@
           '<label>How long</label>' + durationSelect('days') + '<label>Reason</label><input name="reason" maxlength="300" value="Ban evasion"><span data-submit="Ban networks" data-danger></span>',
           function (form) { return api('POST', '/users/' + u.id + '/ban-ips', { days: form.days.value, reason: form.reason.value }); },
           function (r) { toast('Banned ' + r.banned + ' network' + (r.banned === 1 ? '' : 's') + (r.skippedOwn ? ' (skipped yours)' : '')); again(); });
+      });
+      on('a-delete', function () {
+        var handle = u.username ? '@' + u.username : u.email;
+        modal('<h2>Delete ' + esc(handle) + '?</h2><p class="muted">This removes <b>' + esc(u.name || u.email) + '</b> and everything they’ve made, on both sites' + (d.pages.length ? ', including ' + d.pages.length + ' page' + (d.pages.length > 1 ? 's' : '') + '/business' + (d.pages.length > 1 ? 'es' : '') : '') + '. Their username becomes free again. This can’t be undone from here.</p>' +
+          '<label>Type <b>' + esc(handle) + '</b> to confirm</label><input name="confirm" autocomplete="off" required><span data-submit="Delete account" data-danger></span>',
+          function (form) { return api('POST', '/users/' + u.id + '/delete', { confirm: form.confirm.value }); },
+          function () { toast(handle + ' deleted'); location.hash = '#/users'; });
       });
       var sel = document.getElementById('a-role');
       if (sel) sel.onchange = function () { api('POST', '/users/' + u.id + '/role', { role: sel.value }).then(function () { toast('Role updated'); again(); }, function (e) { toast(e.message); again(); }); };

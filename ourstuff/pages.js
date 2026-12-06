@@ -15,6 +15,10 @@ const path = require('path');
 const { imageType, MEDIA_ROOT, PUBLIC_URL } = require('../lib/avatar');
 const { countPageView } = require('../lib/profileViews');
 const Fees = require('../lib/pageFees');
+const likes = require('../lib/likes');
+const analytics = require('../lib/analytics');
+const Like  = require('../models/Like');
+const { mongoose } = require('../db/mongoose');
 
 module.exports = function mountPages(app, d) {
   const { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod } = d;
@@ -34,7 +38,7 @@ module.exports = function mountPages(app, d) {
   // ── pages ──
   app.get('/pages', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'page', categories: P.CATEGORIES })));
   app.get('/business', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'business', categories: P.CATEGORIES, category: String(req.query.category || '') })));
-  const feeFor = user => ({ text: Fees.feeText(), free: Fees.isFree(user), days: Fees.UNPAID_DAYS });
+  const feeFor = user => ({ text: Fees.feeText(), free: Fees.isFree(user), firstFree: Fees.hasFreePage(user), days: Fees.UNPAID_DAYS });
   app.get(['/pages/new', '/business/new'], (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
     if (!req.user.username) return res.redirect('/welcome');
@@ -64,9 +68,10 @@ module.exports = function mountPages(app, d) {
     if (p.unpaid && !mine && !staff) return next(); // not published yet: as if it didn't exist
     const counted = p.unpaid ? false : await countPageView(req, p).catch(() => false);
     const following = req.user ? !!(await PageFollow.exists({ pageId: p._id, userId: req.user._id })) : false;
+    const liked = await likes.isLiked(req.user, 'page', p._id);
     send(res, views.pageView({
       viewer: viewerOf(req), mine, following,
-      page: Object.assign(editable(p), { views: (p.views || 0) + (counted ? 1 : 0), followers: p.followers || 0, hidden: p.hidden, hiddenReason: p.hiddenReason || '', unpaid: !!p.unpaid }),
+      page: Object.assign(editable(p), { views: (p.views || 0) + (counted ? 1 : 0), followers: p.followers || 0, likes: p.likes || 0, liked, hidden: p.hidden, hiddenReason: p.hiddenReason || '', unpaid: !!p.unpaid }),
       fee: feeFor(req.user),
       owner: { username: owner.username, name: owner.name || owner.username, picture: owner.picture || '' },
       src: P.contentSrc(p, MCE_URL), phoneSrc: P.phoneSrc(p, MCE_URL), days: P.DAYS,
@@ -90,6 +95,24 @@ module.exports = function mountPages(app, d) {
     const rows = await Page.find(where).sort({ followers: -1, views: -1, updatedAt: -1 }).limit(60).lean();
     const owners = await ownersOf(rows);
     res.json(rows.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, ready: p.content && p.content.source !== 'none' })));
+  }));
+  // The front page feed: published pages and businesses, newest first, 12 at a time.
+  // ?kind=page|business, and ?before=<ISO date>&id=<page id> from the previous batch's `next`.
+  app.get('/api/feed', asyncH(async (req, res) => {
+    const where = { hidden: { $ne: true }, unpaid: { $ne: true }, ownerId: { $nin: await bannedOwners() } };
+    if (req.query.kind === 'page' || req.query.kind === 'business') where.kind = req.query.kind;
+    const before = new Date(String(req.query.before || ''));
+    if (!isNaN(before) && validId(req.query.id)) where.$or = [{ createdAt: { $lt: before } }, { createdAt: before, _id: { $lt: new mongoose.Types.ObjectId(String(req.query.id)) } }];
+    const rows = await Page.find(where).sort({ createdAt: -1, _id: -1 }).limit(13).lean();
+    const more = rows.length > 12, items = rows.slice(0, 12);
+    const owners = await ownersOf(items);
+    const likedSet = new Set(req.user ? (await Like.find({ kind: 'page', userId: req.user._id, targetId: { $in: items.map(p => p._id) } }, 'targetId').lean()).map(l => String(l.targetId)) : []);
+    const last = items[items.length - 1];
+    res.json({
+      items: items.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, createdAt: p.createdAt, src: P.contentSrc(p, MCE_URL),
+        liked: likedSet.has(String(p._id)), mine: !!(req.user && String(req.user._id) === String(p.ownerId)) })),
+      next: more && last ? { before: last.createdAt.toISOString(), id: String(last._id) } : null,
+    });
   }));
   app.get('/api/pages/mine', requireUser, asyncH(async (req, res) => {
     const rows = await Page.find({ ownerId: req.user._id }).sort('-updatedAt').lean();
@@ -116,7 +139,12 @@ module.exports = function mountPages(app, d) {
   // Attachments for it (photos, music, a style picture): one file per request, raw body, saved in the
   // member's media folder (shared with Magic Cat Engine, which serves /media). Checked by its first bytes.
   const aiFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 40, keyFn: req => 'pgaf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
-  const MB = 1024 * 1024, IMAGE_MAX = 6 * MB, AUDIO_MAX = 20 * MB, STORAGE_MAX = 1024 * MB; // storage: same 1 GB as Magic Cat Engine
+  const MB = 1024 * 1024, IMAGE_MAX = 6 * MB, AUDIO_MAX = 20 * MB, VIDEO_MAX = 100 * MB, STORAGE_MAX = 1024 * MB; // storage: same 1 GB as Magic Cat Engine
+  function videoType(b) {
+    if (b.length > 12 && b.toString('latin1', 4, 8) === 'ftyp') return b.toString('latin1', 8, 12) === 'qt  ' ? 'mov' : 'mp4';
+    if (b.length > 4 && b.readUInt32BE(0) === 0x1a45dfa3) return 'webm';
+    return null;
+  }
   function audioType(b) {
     if (b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WAVE') return 'wav';
     if (b.length > 4 && b.toString('latin1', 0, 4) === 'OggS') return 'ogg';
@@ -125,15 +153,16 @@ module.exports = function mountPages(app, d) {
     return null;
   }
   const dirSize = dir => { try { return fs.readdirSync(dir).reduce((s, n) => { try { return s + fs.statSync(path.join(dir, n)).size; } catch (e) { return s; } }, 0); } catch (e) { return 0; } };
-  app.post('/api/pages/ai-file', requireUser, aiFileLimit, express.raw({ type: () => true, limit: AUDIO_MAX }), asyncH(async (req, res) => {
-    const audio = req.query.kind === 'audio', buf = req.body;
+  app.post('/api/pages/ai-file', requireUser, aiFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }), asyncH(async (req, res) => {
+    const kind = ['audio', 'video'].includes(req.query.kind) ? req.query.kind : 'image', audio = kind === 'audio', buf = req.body;
     if (!Buffer.isBuffer(buf) || !buf.length) return res.status(400).json({ error: 'No file received' });
-    if (!audio && buf.length > IMAGE_MAX) return res.status(413).json({ error: 'That image is too large (6 MB max)' });
-    const ext = audio ? audioType(buf) : imageType(buf);
-    if (!ext) return res.status(415).json({ error: audio ? 'Please choose an MP3, M4A, WAV or OGG file' : 'Please choose a JPG, PNG or WebP image' });
+    if (kind === 'image' && buf.length > IMAGE_MAX) return res.status(413).json({ error: 'That image is too large (6 MB max)' });
+    if (audio && buf.length > AUDIO_MAX) return res.status(413).json({ error: 'That track is too large (20 MB max)' });
+    const ext = kind === 'video' ? videoType(buf) : audio ? audioType(buf) : imageType(buf);
+    if (!ext) return res.status(415).json({ error: kind === 'video' ? 'Please choose an MP4, MOV or WebM video' : audio ? 'Please choose an MP3, M4A, WAV or OGG file' : 'Please choose a JPG, PNG or WebP image' });
     const dir = path.join(MEDIA_ROOT, String(req.user._id));
     if (dirSize(dir) + buf.length > STORAGE_MAX) return res.status(413).json({ error: 'Your storage is full (1 GB) — delete some files in Magic Cat Engine first' });
-    const shown = String(req.query.name || (audio ? 'track' : 'photo')).replace(/[\r\n]+/g, ' ').slice(0, 120);
+    const shown = String(req.query.name || (kind === 'video' ? 'video' : audio ? 'track' : 'photo')).replace(/[\r\n]+/g, ' ').slice(0, 120);
     const base = shown.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[^a-z0-9._-]/gi, '_').slice(0, 60) || 'file';
     const name = `ai-${base}_${Date.now()}.${ext}`;
     fs.mkdirSync(dir, { recursive: true });
@@ -144,8 +173,10 @@ module.exports = function mountPages(app, d) {
   app.post('/api/pages/:id/ai', requireUser, aiLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     if (p.unpaid && !(await Fees.sync(p).catch(() => false))) return res.status(402).json({ error: `Publish your ${p.kind === 'business' ? 'business' : 'page'} first (${Fees.feeText()}), then the AI can build it.` });
-    const prompt = String(req.body.prompt || '').trim().slice(0, 2000);
-    if (prompt.length < 10) return res.status(400).json({ error: 'Tell the AI a little about it first.' });
+    let prompt = String(req.body.prompt || '').trim().slice(0, 2000);
+    const fromSite = !!(req.body.media && String(req.body.media.website || '').trim());
+    if (prompt.length < 10 && fromSite) prompt = `Build our ${p.kind === 'business' ? 'business page' : 'page'} from our website.`;
+    if (prompt.length < 10) return res.status(400).json({ error: 'Tell the AI a little about it first — or give it your website to read.' });
     const off = aiDesign.available(); if (off) return res.status(503).json({ error: off });
     let attached;
     try { attached = aiDesign.mediaBlocks(req.user, req.body.media); }
@@ -156,15 +187,17 @@ module.exports = function mountPages(app, d) {
     const claimed = await aiDesign.claim(req.user, netKey);
     if (!claimed.ok) return res.status(claimed.status).json({ error: claimed.error, quota: claimed.quota });
     try {
+      if (attached.used.website) await aiDesign.addWebsite(req.user, attached, attached.used.website); // "build it from my website"
       const i = p.info || {}, biz = p.kind === 'business';
       const facts = [`Name: ${p.name}`, biz && i.category && `Category: ${i.category}`, i.description && `Short description: ${i.description}`,
         i.website && `Website: ${i.website}`, biz && (i.address || i.phone || i.email || (i.hours && i.hours.length)) && 'Address, phone, email and opening hours are shown automatically on the contact screen — don’t repeat them in the sections.']
         .filter(Boolean).join('\n');
-      const raw = await aiDesign.askSpec(p.kind, `Design ${biz ? 'my business page' : 'my page'} from this:\n\n${prompt}\n\nWhat our-stuff.ca already knows:\n${facts}`, attached.blocks);
+      const design = flash2.pickDesign(); // a fresh random look, layout and game for every build
+      const raw = await aiDesign.askSpec(p.kind, `Design ${biz ? 'my business page' : 'my page'} from this:\n\n${prompt}\n\nWhat our-stuff.ca already knows:\n${facts}`, attached.blocks, design);
       raw.name = p.name; // the page's own name wins
       const logo = /^https:\/\/[^\s"'<>\\]+$/.test(i.logo || '') ? i.logo : '';
       const spec = flash2.cleanSpec(raw, Object.assign(aiDesign.allowedMedia(attached.used), { picture: logo, pictureIsLogo: !!logo }),
-        { name: p.name, username: req.user.username }, p.kind);
+        { name: p.name, username: req.user.username }, p.kind, design);
       const stamp = new Date().toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Halifax' });
       const ctx = Object.assign(P.movieContext(p), { username: req.user.username, title: p.name + ' — AI ' + (biz ? 'business' : 'page') + ' · ' + stamp });
       const [wide, phone] = await Promise.all(['wide', 'phone'].map(lay =>
@@ -174,7 +207,7 @@ module.exports = function mountPages(app, d) {
     } catch (e) {
       console.error('[pages AI]', e.message);
       await aiDesign.release(req.user, claimed); // failed builds don't count
-      res.status(e.status || 500).json({ error: e.status ? e.message : 'The AI builder hit a snag — please try again.' });
+      res.status(e.status && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : 'The AI builder hit a snag — please try again.' });
     }
   }));
   const createLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'pg:' + req.user._id, message: 'You’ve created a lot of pages — try again later.' });
@@ -183,16 +216,21 @@ module.exports = function mountPages(app, d) {
     const name = String(req.body.name || '').trim().slice(0, 80), slug = String(req.body.slug || '').toLowerCase().trim();
     if (name.length < 2) return res.status(400).json({ error: 'Give it a name' });
     const problem = P.slugProblem(slug); if (problem) return res.status(400).json({ error: problem });
-    // admins create as many as they like, free; everyone else pays the fee for each one
-    const free = Fees.isFree(req.user);
-    if (!free && await Page.countDocuments({ ownerId: req.user._id, kind }) >= P.LIMIT)
+    // admins create as many as they like, free; every member's first page or business is free;
+    // after that each one pays the fee
+    const admin = Fees.isFree(req.user);
+    if (!admin && await Page.countDocuments({ ownerId: req.user._id, kind }) >= P.LIMIT)
       return res.status(400).json({ error: `You can have up to ${P.LIMIT} ${kind === 'business' ? 'businesses' : 'pages'}. Delete one to make another.` });
+    const freeAt = admin ? null : await Fees.claimFreePage(req.user);
+    const free = admin || !!freeAt;
     if (!free && !Fees.available()) return res.status(503).json({ error: 'Payments are unavailable right now — please try again later.' });
     const doc = { kind, slug, name, ownerId: req.user._id, info: P.cleanInfo(kind, req.body.info) };
+    if (freeAt) Object.assign(doc, { paidAt: freeAt, payment: { free: true } }); // their free one
     if (!free) {
       doc.unpaid = true;
       // "Build it with AI" filled in on the create form: run it as soon as it's paid for
-      const ai = req.body.ai || {}, prompt = String(ai.prompt || '').trim().slice(0, 2000);
+      const ai = req.body.ai || {}, site = !!(ai.media && String(ai.media.website || '').trim());
+      const prompt = String(ai.prompt || '').trim().slice(0, 2000) || (site ? `Build our ${kind === 'business' ? 'business page' : 'page'} from our website.` : '');
       if (prompt.length >= 10) {
         let used = null; try { used = aiDesign.mediaBlocks(req.user, ai.media).used; } catch (e) { /* attachments are optional */ }
         Object.assign(doc, { aiPrompt: prompt, aiMedia: used, aiPending: true });
@@ -200,7 +238,10 @@ module.exports = function mountPages(app, d) {
     }
     let p;
     try { p = await Page.create(doc); }
-    catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'That name is taken' }); throw e; }
+    catch (e) {
+      await Fees.releaseFreePage(req.user, freeAt); // not created, so the free one isn't used up
+      if (e.code === 11000) return res.status(409).json({ error: 'That name is taken' }); throw e;
+    }
     let pay = null;
     if (!free) {
       try { pay = await Fees.checkout(p, req.user); }
@@ -248,7 +289,7 @@ module.exports = function mountPages(app, d) {
   }));
   app.delete('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
-    await Promise.all([Page.deleteOne({ _id: p._id }), PageFollow.deleteMany({ pageId: p._id })]);
+    await Promise.all([Page.deleteOne({ _id: p._id }), PageFollow.deleteMany({ pageId: p._id }), require('../models/Like').deleteMany({ kind: 'page', targetId: p._id })]);
     res.json({ ok: true });
   }));
   const logoLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'lg:' + req.user._id, message: 'Too many logo changes — try again later.' });
@@ -259,7 +300,7 @@ module.exports = function mountPages(app, d) {
   app.post('/api/pages/:id/follow', requireUser, asyncH(async (req, res) => {
     const p = validId(req.params.id) ? await Page.findById(req.params.id) : null;
     if (!p || p.hidden || p.unpaid) return res.status(404).json({ error: 'Page not found' });
-    try { await PageFollow.create({ pageId: p._id, userId: req.user._id }); await Page.updateOne({ _id: p._id }, { $inc: { followers: 1 } }); }
+    try { await PageFollow.create({ pageId: p._id, userId: req.user._id }); await Page.updateOne({ _id: p._id }, { $inc: { followers: 1 } }); analytics.event(p._id, 'follows'); }
     catch (e) { if (e.code !== 11000) throw e; }
     res.json({ following: true, followers: (await Page.findById(p._id, 'followers').lean()).followers });
   }));
@@ -267,7 +308,7 @@ module.exports = function mountPages(app, d) {
     const p = validId(req.params.id) ? await Page.findById(req.params.id) : null;
     if (!p) return res.status(404).json({ error: 'Page not found' });
     const r = await PageFollow.deleteOne({ pageId: p._id, userId: req.user._id });
-    if (r.deletedCount) await Page.updateOne({ _id: p._id, followers: { $gt: 0 } }, { $inc: { followers: -1 } });
+    if (r.deletedCount) { await Page.updateOne({ _id: p._id, followers: { $gt: 0 } }, { $inc: { followers: -1 } }); analytics.event(p._id, 'unfollows'); }
     res.json({ following: false, followers: (await Page.findById(p._id, 'followers').lean()).followers });
   }));
   // Business contact form -> the owner's our-stuff.ca inbox (anyone can write; rate-limited)
@@ -278,6 +319,7 @@ module.exports = function mountPages(app, d) {
     const name = String(req.body.name || '').trim().slice(0, 100), email = String(req.body.email || '').trim().slice(0, 200), message = String(req.body.message || '').trim().slice(0, 4000);
     if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please fill in your name, a valid email and a message' });
     await DbRecord.create({ userId: p.ownerId, collection: 'contactMessages', data: { name, email, message, via: p.name + ' (our-stuff.ca' + P.urlOf(p) + ')' } });
+    analytics.event(p._id, 'messages');
     push(p.ownerId, 'contact', { name, preview: message.slice(0, 140) });
     res.json({ ok: true });
   }));

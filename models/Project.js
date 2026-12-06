@@ -8,7 +8,7 @@ const projectSchema = new mongoose.Schema({
   public:    { type: Boolean, default: false },
   source:    { type: String, enum: ['hand', 'ai'], default: 'hand' }, // 'ai' = made by the AI profile builder
   aiPrompt:  String,                                                   // what the AI was asked for
-  aiMedia:   mongoose.Schema.Types.Mixed,                              // { style, images, audio } it was given
+  aiMedia:   mongoose.Schema.Types.Mixed,                              // { style, images, audio, video } it was given
 }, { timestamps: true });
 
 module.exports = mongoose.model('Project', projectSchema);
