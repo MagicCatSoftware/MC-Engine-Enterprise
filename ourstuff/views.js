@@ -353,7 +353,7 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 .artsrc{margin:6px 0 0;padding-left:28px;display:flex;flex-direction:column;gap:9px}.artsrc li{line-height:1.4}.artsrc li::marker{color:var(--red);font-weight:800}
 .artsrc a{font-weight:800;color:var(--ink);text-decoration:none}.artsrc a:hover{color:var(--red);text-decoration:underline}.artsrc span{display:block;color:var(--dim);font-size:14px}
 .arttext{margin-top:16px;padding:16px 22px}.arttext summary{cursor:pointer;font-weight:800}.arttext article{max-width:720px;margin:14px auto 6px;font-size:18px;line-height:1.7}
-.arttext h2{font-size:24px;margin:26px 0 8px}.arttext p{margin:0 0 16px}.arttext figure{margin:20px 0}.arttext img{border-radius:12px;display:block;margin:0 auto;max-width:100%;height:auto}.arttext article{overflow-wrap:anywhere}.arttext figcaption{color:var(--dim);font-size:15px;text-align:center;margin-top:6px}
+.arttext h2{font-size:26px;margin:34px 0 12px;padding-left:14px;border-left:5px solid var(--red);line-height:1.2}.arttext p{margin:0 0 16px}.arttext figure{margin:20px 0}.arttext img{border-radius:12px;display:block;margin:0 auto;max-width:100%;height:auto}.arttext article{overflow-wrap:anywhere}.arttext figcaption{color:var(--dim);font-size:15px;text-align:center;margin-top:6px}
 .esec{padding:20px 22px;margin-top:16px}
 .esec h2{font-size:21px}
 .slugrow{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
