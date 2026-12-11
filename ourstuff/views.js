@@ -275,6 +275,8 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 .feedtabs{margin:16px 0 4px}.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .feed{display:flex;flex-direction:column;gap:18px;margin-top:14px}
 .fpost{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.freason{align-self:flex-start;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:-4px}
+.freason.liked{background:#fff1ef;color:var(--red)}.freason.popular{background:#fff5e6;color:#b45309}.freason.admin{background:#eef3ff;color:#2f4fb8}
 .fby{display:flex;align-items:center;gap:10px}.fby .meta{min-width:0}.fby .pname{text-decoration:none}.fby .pname:hover{text-decoration:underline}
 .fwhen{font-size:13.5px;color:var(--dim)}
 .ftitle{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.ftitle:hover .fname{text-decoration:underline}
@@ -323,6 +325,35 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 .bizcontact .btn{margin-top:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .peditor h1{margin:6px 0 8px}
+.gideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.gideas .sub{font-size:14px;margin-right:2px}.gideas .chip{font-size:13px;padding:5px 11px}
+.gbuild{display:flex;gap:18px;align-items:flex-start;margin-top:16px;padding:22px 24px}.gbuild h2{font-size:22px}.gspin{font-size:40px;animation:gbob 1.2s ease-in-out infinite}
+@keyframes gbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}.gbuild .aiprog{max-width:520px}
+.gfail{margin-top:16px;padding:18px 22px;border-color:#f3b4ae;background:#fff4f2}.gfail p{margin:6px 0 12px;color:#7a1a12}
+.gframe iframe{aspect-ratio:16/9;height:auto!important;min-height:0!important;max-height:calc(100vh - 120px)}
+.ghow{margin-top:12px;padding:14px 18px;display:flex;gap:12px;flex-wrap:wrap}.ghow span{color:var(--dim)}
+.gtools textarea{display:block;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.5 Nunito, system-ui, sans-serif;resize:vertical}
+.arteditor textarea[name=text]{min-height:340px;font:17px/1.65 Nunito, system-ui, sans-serif}
+.artpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.artpics:empty{display:none}
+.artpic{display:flex;flex-direction:column;gap:6px}.artimg{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#f4f4f4}
+.artpic.cover .artimg{border-color:var(--red)}.artimg img{width:100%;height:100%;object-fit:cover;display:block}
+.artstar{position:absolute;left:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--red);font-size:17px;line-height:30px;padding:0;cursor:pointer}
+.artpic .airm{top:6px;right:6px;width:24px;height:24px;line-height:24px}
+.artdraw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.artdraw select{height:34px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;background:#fff}
+.peditor .artdraw select{display:inline-block;width:auto;margin:0;padding:0 8px}
+.aibadge{position:absolute;left:6px;bottom:6px;background:rgba(17,17,17,.78);color:#fff;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px}
+.artpic.isai .artimg{background:#fff}.artpic.isai .artimg img{object-fit:contain}
+.artbusy{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;background:rgba(255,255,255,.82);font-weight:800;font-size:13px}
+.artredo{display:flex;gap:6px}.peditor .artredo input{margin:0;padding:6px 9px;font-size:13px;min-width:0}.artredo .btn{white-space:nowrap}.peditor input.artcap{margin-top:0;padding:7px 10px;font-size:14px}
+.artai{display:flex!important;gap:8px;align-items:flex-start;margin-top:0!important;font-weight:400!important;line-height:1.45}.artai input{margin-top:4px}
+.arthead{padding:24px 26px}.arthead h1{font-size:38px;line-height:1.12;margin:6px 0 8px}.artdek{font-size:19px;color:var(--dim);margin:0 0 14px}
+.artby{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.artby .pname{font-weight:800;color:var(--ink);text-decoration:none}.artacts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.artframe iframe{aspect-ratio:16/9;height:auto!important;min-height:0!important;max-height:calc(100vh - 120px)}
+@media (max-width:760px){.artframe iframe.pf-phone{aspect-ratio:400/720;max-height:none}.arthead h1{font-size:28px}.artacts{margin-left:0}}
+.artsources{margin-top:16px;padding:18px 22px}.artsources h2{font-size:21px;margin-bottom:6px}.artsources .sub{font-weight:400;font-size:15px}
+.artsrc{margin:6px 0 0;padding-left:28px;display:flex;flex-direction:column;gap:9px}.artsrc li{line-height:1.4}.artsrc li::marker{color:var(--red);font-weight:800}
+.artsrc a{font-weight:800;color:var(--ink);text-decoration:none}.artsrc a:hover{color:var(--red);text-decoration:underline}.artsrc span{display:block;color:var(--dim);font-size:14px}
+.arttext{margin-top:16px;padding:16px 22px}.arttext summary{cursor:pointer;font-weight:800}.arttext article{max-width:720px;margin:14px auto 6px;font-size:18px;line-height:1.7}
+.arttext h2{font-size:24px;margin:26px 0 8px}.arttext p{margin:0 0 16px}.arttext figure{margin:20px 0}.arttext img{border-radius:12px;display:block;margin:0 auto;max-width:100%;height:auto}.arttext article{overflow-wrap:anywhere}.arttext figcaption{color:var(--dim);font-size:15px;text-align:center;margin-top:6px}
 .esec{padding:20px 22px;margin-top:16px}
 .esec h2{font-size:21px}
 .slugrow{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
@@ -462,8 +493,9 @@ document.querySelectorAll('[data-signout]').forEach(a => a.addEventListener('cli
 })();
 if (OS.me && OS.me.hasUsername && window.EventSource) {
   const es = new EventSource('/api/stream');
-  ['message', 'friends', 'read', 'presence', 'contact'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
+  ['message', 'friends', 'read', 'presence', 'contact', 'game'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
   OS.on('contact', c => { OS.badges(); OS.toast('New message from ' + c.name + ' via your profile'); });
+  OS.on('game', g => { if (location.pathname === g.url) return; OS.toast(g.failed ? '🎮 “' + g.name + '” couldn’t be made — open it to try again' : '🎮 “' + g.name + '” is ' + (g.changed ? 'updated' : 'ready to play') + '!'); });
   // (the chat dock, when present, shows new messages itself)
   OS.on('message', m => { if (m.to === OS.me.id && !location.pathname.startsWith('/messages/' + m.user.username)) { OS.badges(); if (!OS.chatDock) OS.toast('New message from @' + m.user.username); } });
   OS.on('friends', f => { OS.badges(); if (f.type === 'request') OS.toast('@' + f.user.username + ' sent you a friend request'); if (f.type === 'accepted') OS.toast('@' + f.user.username + ' accepted your friend request'); });
@@ -550,7 +582,7 @@ if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/appeals/updates').then(funct
 }).catch(() => {});
 `;
 
-const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/rules">Rules</a></footer>`;
+const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/articles">Articles</a><a href="/games">Games</a><a href="/rules">Rules</a></footer>`;
 
 function avatarHTML(u, cls) {
   const initial = esc(((u.name || u.username || '?').trim()[0] || '?').toUpperCase());
@@ -809,11 +841,11 @@ function home({ viewer, mce, signinFailed }) {
     <div class="feedhead">
       <div><h1>${signedIn ? 'Hi, ' + esc(viewer.name.split(' ')[0]) + ' — here’s what’s new' : 'Fresh on our-stuff.ca'}</h1>
         <p class="sub">The newest pages and businesses, made by people all around.</p></div>
-      <div class="feedacts">${signedIn ? '<a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
+      <div class="feedacts">${signedIn ? '<a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
     </div>
     ${signinFailed ? '<p class="hint bad">Sign-in didn\'t complete. Please try again.</p>' : ''}
     <figure class="alphavid"><video src="/our-stuff-alpha-video.mp4#t=0.1" controls playsinline preload="metadata" aria-label="our-stuff.ca alpha video"></video></figure>
-    <div class="chips feedtabs" id="ftabs" role="tablist"><button class="chip on" data-k="">All</button><button class="chip" data-k="page">Pages</button><button class="chip" data-k="business">Businesses</button></div>
+    <div class="chips feedtabs" id="ftabs" role="tablist"><button class="chip on" data-k="">All</button><button class="chip" data-k="page">Pages</button><button class="chip" data-k="business">Businesses</button><button class="chip" data-k="article">Articles</button><button class="chip" data-k="game">Games</button></div>
     <div class="feed" id="feed"></div>
     <div class="feedmore" id="fmore"><span class="spin" aria-hidden="true"></span> Loading…</div>
   </main>`;
@@ -821,6 +853,10 @@ function home({ viewer, mce, signinFailed }) {
   const HEART = ${json(HEART)}, ME = OS.me ? OS.me.id : null;
   const feed = document.getElementById('feed'), more = document.getElementById('fmore');
   let kind = '', next = null, loading = false, done = false, seq = 0;
+  // this visit's mix (see lib/feedMix.js): fresh each time you come, steady while you scroll
+  const newSeed = () => Math.random().toString(36).slice(2, 10).padEnd(6, '0');
+  let SEED = newSeed();
+  const WHY = { liked: '♥ Loved this week', popular: '🔥 Popular this week', admin: '⭐ From the our-stuff.ca team' };
   function ago(iso) {
     const s = (Date.now() - new Date(iso)) / 1000;
     if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago';
@@ -836,14 +872,14 @@ function home({ viewer, mce, signinFailed }) {
   function post(p) {
     const o = p.owner || { username: '?', name: '?' }, biz = p.kind === 'business';
     const logo = p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>';
-    const when = new Date(p.createdAt);
-    return '<article class="card fpost">' +
+    const when = new Date(p.createdAt), why = WHY[p.why];
+    return '<article class="card fpost">' + (why ? '<div class="freason ' + p.why + '">' + why + '</div>' : '') +
       '<header class="fby"><a href="/' + OS.esc(o.username) + '">' + OS.av({ id: '', name: o.name, username: o.username, picture: o.picture }) + '</a>' +
         '<div class="meta"><a class="pname" href="/' + OS.esc(o.username) + '">' + OS.esc(o.name) + '</a> <span class="puser">@' + OS.esc(o.username) + '</span>' +
-        '<div class="fwhen">created a ' + (biz ? 'business' : 'page') + ' · <time datetime="' + when.toISOString() + '" title="' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }) + '">' + ago(p.createdAt) + '</time></div></div></header>' +
-      '<a class="ftitle" href="' + OS.esc(p.url) + '">' + logo + '<div style="min-width:0"><div class="fname">' + OS.esc(p.name) + '</div><div class="puser">' + (biz ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + ' · our-stuff.ca' + OS.esc(p.url) + '</div></div></a>' +
+        '<div class="fwhen">' + (p.kind === 'article' ? 'wrote an article' : p.kind === 'game' ? 'made a game' : 'created a ' + (biz ? 'business' : 'page')) + ' · <time datetime="' + when.toISOString() + '" title="' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }) + '">' + ago(p.createdAt) + '</time></div></div></header>' +
+      '<a class="ftitle" href="' + OS.esc(p.url) + '">' + logo + '<div style="min-width:0"><div class="fname">' + OS.esc(p.name) + '</div><div class="puser">' + (biz ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : p.kind === 'article' ? 'Article · ' + (p.minutes || 1) + ' min read' : p.kind === 'game' ? '🎮 Game' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + ' · our-stuff.ca' + OS.esc(p.url) + '</div></div></a>' +
       (p.description ? '<p class="fdesc">' + OS.esc(p.description) + '</p>' : '') +
-      (p.src ? '<div class="fprev" data-src="' + OS.esc(p.src) + '"><a class="fposter" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (p.source === 'flash' ? '⚡ Flash2 movie' : 'Magic Cat Engine page') + '</span></a></div>'
+      (p.src ? '<div class="fprev" data-src="' + OS.esc(p.src) + '"><a class="fposter" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (p.kind === 'game' ? '🎮 Play' : p.source === 'flash' ? '⚡ Flash2 movie' : 'Magic Cat Engine page') + '</span></a></div>'
         : '<a class="fprev empty" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (biz ? 'Visit the business →' : 'Coming soon') + '</span></a>') +
       '<footer class="ffoot">' + likeHTML(p) + '<span class="sub">' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><a class="btn sm" href="' + OS.esc(p.url) + '">Open →</a></footer>' +
     '</article>';
@@ -857,13 +893,13 @@ function home({ viewer, mce, signinFailed }) {
   async function load() {
     if (loading || done) return; loading = true; const my = seq;
     try {
-      const j = await OS.api('GET', '/api/feed?kind=' + kind + (next ? '&before=' + encodeURIComponent(next.before) + '&id=' + next.id : ''));
+      const j = await OS.api('GET', '/api/feed?kind=' + kind + '&seed=' + (next ? next.seed : SEED) + '&page=' + (next ? next.page : 0));
       if (my !== seq) return;
       const wrap = document.createElement('div'); wrap.innerHTML = j.items.map(post).join('');
       wrap.querySelectorAll('.fprev[data-src]').forEach(b => playing.observe(b));
       while (wrap.firstChild) feed.appendChild(wrap.firstChild);
       next = j.next; done = !j.next;
-      if (done) more.innerHTML = feed.children.length ? 'You’ve reached the very first ' + (kind === 'business' ? 'business' : 'page') + ' on our-stuff.ca 🍁' + (ME ? ' · <a href="/pages/new">Make one</a>' : ' · <a href="/get-started">Get started</a>')
+      if (done) more.innerHTML = feed.children.length ? 'You’re all caught up — that’s everything on our-stuff.ca right now 🍁' + (ME ? ' · <a href="/pages/new">Make something</a>' : ' · <a href="/get-started">Get started</a>')
         : 'Nothing here yet — ' + (ME ? '<a href="/pages/new">make the first page</a>' : '<a href="/get-started">get started</a>') + '!';
     } catch (x) { more.innerHTML = 'Couldn’t load more. <button class="linkbtn" id="fretry">Try again</button>'; document.getElementById('fretry').onclick = () => { more.innerHTML = '<span class="spin"></span> Loading…'; load(); }; }
     finally { if (my === seq) loading = false; }
@@ -873,7 +909,7 @@ function home({ viewer, mce, signinFailed }) {
   document.getElementById('ftabs').addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
     document.querySelectorAll('#ftabs .chip').forEach(c => c.classList.toggle('on', c === b));
-    kind = b.dataset.k; next = null; done = false; loading = false; seq++;
+    kind = b.dataset.k; next = null; done = false; loading = false; seq++; SEED = newSeed(); // a fresh mix for each tab
     feed.querySelectorAll('.fprev[data-src]').forEach(x => playing.unobserve(x)); feed.innerHTML = '';
     more.innerHTML = '<span class="spin" aria-hidden="true"></span> Loading…'; load();
   });
@@ -1151,7 +1187,7 @@ function analytics({ viewer }) {
         '<div class="card anbox"><h2>Which site</h2>' + bars(site.map(r => [SITE[r[0]] || r[0], r[1]]), siteT) + '<p class="sub" style="font-size:13.5px;margin-top:12px">Your profile can be seen on both our-stuff.ca and magiccatengine.com.</p></div>' +
       '</div>' +
       '<h2 style="margin-top:26px">Your profile, pages & businesses</h2><div class="card antable"><table><thead><tr><th>Name</th><th>Visitors</th><th>Views</th><th>Likes</th><th>Follows</th><th>Messages</th><th class="grp">All-time visitors</th><th>Likes now</th><th>Followers now</th></tr></thead><tbody>' +
-        D.items.map(i => { const r = i.range || {}; return '<tr><td><a href="' + OS.esc(i.url) + '">' + OS.esc(i.name) + '</a> <span class="kindtag" style="margin-left:6px">' + (i.kind === 'profile' ? 'Profile' : i.kind === 'business' ? 'Business' : 'Page') + '</span>' + (i.note ? ' <span class="sub" style="font-size:12.5px">(' + OS.esc(i.note) + ')</span>' : '') + '</td>' +
+        D.items.map(i => { const r = i.range || {}; return '<tr><td><a href="' + OS.esc(i.url) + '">' + OS.esc(i.name) + '</a> <span class="kindtag" style="margin-left:6px">' + (i.kind === 'profile' ? 'Profile' : i.kind === 'business' ? 'Business' : i.kind === 'article' ? 'Article' : i.kind === 'game' ? 'Game' : 'Page') + '</span>' + (i.note ? ' <span class="sub" style="font-size:12.5px">(' + OS.esc(i.note) + ')</span>' : '') + '</td>' +
           '<td>' + fmt(r.visitors) + '</td><td>' + fmt(r.views) + '</td><td>' + fmt(r.likes) + '</td><td>' + fmt(r.follows) + '</td><td>' + fmt(r.messages) + '</td><td class="grp">' + fmt(i.views) + '</td><td>' + fmt(i.likes) + '</td><td>' + fmt(i.followers) + '</td></tr>'; }).join('') +
       '</tbody></table></div>' +
       '<p class="annote">' + (fromLabel ? 'Daily analytics started on ' + fromLabel + '; the all-time totals go back further. ' : 'Daily analytics start with your next visitor; the all-time totals go back further. ') +
@@ -1167,7 +1203,7 @@ function analytics({ viewer }) {
     if (my !== seq) return; // a newer choice was made while this one loaded
     D = r; $('an-body').dataset.state = 'ready';
     const sel = $('an-item');
-    if (sel.options.length === 1) D.items.forEach(i => sel.add(new Option((i.kind === 'profile' ? 'Profile — ' : i.kind === 'business' ? 'Business — ' : 'Page — ') + i.name, i.id)));
+    if (sel.options.length === 1) D.items.forEach(i => sel.add(new Option((i.kind === 'profile' ? 'Profile — ' : i.kind === 'business' ? 'Business — ' : i.kind === 'article' ? 'Article — ' : i.kind === 'game' ? 'Game — ' : 'Page — ') + i.name, i.id)));
     $('an-body').style.opacity = 1; render();
   }
   $('an-days').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#an-days .chip').forEach(c => c.classList.toggle('on', c === b)); load(); });
@@ -1256,7 +1292,7 @@ function profile({ viewer, user, mce }) {
       : `<div class="card cta" style="margin-top:18px">${self
         ? `<h2>Your profile page is empty</h2><p>Build it with Magic Cat Engine — drag-and-drop pages, apps and Flash2 movies. It shows up here for everyone who visits our-stuff.ca/${esc(user.username)}.</p><a class="btn primary" href="${esc(mce)}/develop/${esc(user.username)}" target="_blank" rel="noopener">Build my profile ↗</a>`
         : `<h2>${esc(user.name.split(' ')[0])} hasn't built a profile yet</h2><p>You can still add them as a friend and chat.</p>`}</div>`}
-    <section class="section" id="ppages" hidden><div class="secthead"><h2>${self ? 'Your pages & businesses' : 'Pages & businesses'}</h2>${self ? '<span class="row" style="display:flex;gap:8px"><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a></span>' : ''}</div><div class="grid" id="ppgrid"></div></section>
+    <section class="section" id="ppages" hidden><div class="secthead"><h2>${self ? 'Your pages, businesses, articles & games' : 'Pages, businesses, articles & games'}</h2>${self ? '<span class="row" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a></span>' : ''}</div><div class="grid" id="ppgrid"></div></section>
     ${self ? '' : `<div class="pflag" id="report">
       <span>See something on this profile that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
       ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this profile</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent('/' + user.username + '#report')}">⚑ Sign in to report</a>`}
@@ -1264,6 +1300,8 @@ function profile({ viewer, user, mce }) {
   </main>`;
   const script = `
   let rel = ${json(user.relation)}; const U = ${json({ username: user.username, customPicture: !!user.customPicture })}, MCE = ${json(mce)};
+  // just built with AI on Magic Cat Engine and sent back here
+  if (/[?&]built=1/.test(location.search)) { history.replaceState(null, '', location.pathname); if (rel === 'self') setTimeout(() => OS.toast('🎉 Your new profile is live!'), 300); }
   const box = document.getElementById('pacts');
   function render() {
     const u = OS.esc(U.username);
@@ -1278,13 +1316,13 @@ function profile({ viewer, user, mce }) {
   }
   render();
   // their pages and businesses
-  Promise.all(['page', 'business'].map(k => OS.api('GET', '/api/pages?kind=' + k + '&owner=' + encodeURIComponent(U.username)))).then(([pg, bz]) => {
-    const all = bz.concat(pg), sec = document.getElementById('ppages');
+  Promise.all(['page', 'business', 'article', 'game'].map(k => OS.api('GET', '/api/pages?kind=' + k + '&owner=' + encodeURIComponent(U.username)))).then(([pg, bz, ar, gm]) => {
+    const all = bz.concat(pg, ar, gm), sec = document.getElementById('ppages');
     if (!all.length && rel !== 'self') return;
     sec.hidden = false;
     document.getElementById('ppgrid').innerHTML = all.length ? all.map(p => '<a class="card pcard" href="' + OS.esc(p.url) + '"><div class="prow">' +
       (p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>') +
-      '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div><div class="puser">' + (p.kind === 'business' ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + '</div></div></div>' +
+      '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div><div class="puser">' + (p.kind === 'business' ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : p.kind === 'article' ? 'Article · ' + (p.minutes || 1) + ' min read' : p.kind === 'game' ? '🎮 Game' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + '</div></div></div>' +
       '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span></div></a>').join('')
       : '<div class="card empty" style="grid-column:1/-1">Make a page for a project, club or Flash2 movie — or a page for your business.</div>';
   }).catch(() => {});
@@ -1465,14 +1503,16 @@ function appeal({ viewer, state }) {
 const KIND_TXT = {
   page: { one: 'page', many: 'pages', Title: 'Pages', path: '/pages', blurb: 'Pages people made for their projects, clubs, art and Flash2 movies.' },
   business: { one: 'business', many: 'businesses', Title: 'Businesses', path: '/business', blurb: 'Local shops, makers and services — find them, follow them and get in touch.' },
+  game: { one: 'game', many: 'games', Title: 'Games', path: '/games', blurb: 'Games made by people all around — each one designed by AI from a member’s idea, and playable right here.', a: 'a game', create: 'Make a game' },
+  article: { one: 'article', many: 'articles', Title: 'Articles', path: '/articles', blurb: 'Stories, guides and thoughts from people all around — each one an interactive Flash2 read.', a: 'an article', create: 'Write an article' },
 };
 function pageDirectory({ viewer, kind, categories, category }) {
   const K = KIND_TXT[kind], other = kind === 'page' ? 'business' : 'page';
   const body = `<main class="page">
     <div class="dirhead"><div><h1>${K.Title}</h1><p class="sub">${esc(K.blurb)}</p></div>
-      <a class="btn primary" href="${viewer ? K.path + '/new' : '/login?return=' + encodeURIComponent(K.path + '/new')}">+ Create a ${K.one}</a></div>
+      <a class="btn primary" href="${viewer ? K.path + '/new' : '/login?return=' + encodeURIComponent(K.path + '/new')}">${K.create ? (kind === 'game' ? '🎮 ' : '✍️ ') + K.create : '+ Create a ' + K.one}</a></div>
     <form class="bigsearch" id="ds" style="margin-top:18px">${ICON_SEARCH}<input name="q" type="search" placeholder="Search ${K.many}" aria-label="Search ${K.many}" autocomplete="off"></form>
-    ${kind === 'business' ? `<div class="chips" id="cats"><button class="chip${category ? '' : ' on'}" data-cat="">All</button>${categories.map(c => `<button class="chip${c === category ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${kind === 'business' || kind === 'game' ? `<div class="chips" id="cats"><button class="chip${category ? '' : ' on'}" data-cat="">All</button>${categories.map(c => `<button class="chip${c === category ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
     <section class="section"><div class="grid" id="dir"><div class="card empty" style="grid-column:1/-1">Loading…</div></div></section>
     <p class="sub" style="margin-top:26px">Looking for ${KIND_TXT[other].many}? <a href="${KIND_TXT[other].path}">Browse ${KIND_TXT[other].many} →</a></p>
   </main>`;
@@ -1484,7 +1524,8 @@ function pageDirectory({ viewer, kind, categories, category }) {
     return '<a class="card pcard" href="' + OS.esc(p.url) + '"><div class="prow">' + logo + '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div>' +
       '<div class="puser">' + (p.category ? OS.esc(p.category) + ' · ' : '') + 'by @' + OS.esc(p.owner ? p.owner.username : '?') + '</div></div></div>' +
       (p.description ? '<p class="pdesc">' + OS.esc(p.description) + '</p>' : '') +
-      '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><span>' + p.views + ' view' + (p.views === 1 ? '' : 's') + '</span>' + (p.ready ? '' : '<span>coming soon</span>') + '</div></a>';
+      '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span>' + (KIND === 'article' ? '<span>' + (p.minutes || 1) + ' min read</span>' : KIND === 'game' ? '<span>🎮 play</span>' : '<span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span>') +
+      '<span>' + p.views + ' view' + (p.views === 1 ? '' : 's') + '</span>' + (p.ready ? '' : '<span>coming soon</span>') + '</div></a>';
   }
   async function load() {
     const my = ++seq, j = await OS.api('GET', '/api/pages?kind=' + KIND + '&q=' + encodeURIComponent(q) + '&category=' + encodeURIComponent(cat)); if (my !== seq) return;
@@ -1799,6 +1840,310 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
   return layout({ title: (page ? 'Edit ' + page.name : 'Create a ' + K.one) + ' — our-stuff.ca', viewer, body, script });
 }
 
+// ── Games: describe one; Claude designs it as a Flash2 game, test-plays it and it goes live ──
+const GAME_IDEAS = ['A frog hops across a busy highway and a river of logs to get home',
+  'Defend the moon from falling asteroids that split into smaller pieces', 'A cat on a skateboard jumps over garbage cans and collects fish',
+  'Match three maple leaves in a row before the timer runs out', 'A lighthouse keeper guides boats past rocks in a storm', 'Pop the balloons but never the bees'];
+function gameEditor({ viewer, fee }) {
+  fee = fee || { text: '$10 CAD', free: false };
+  const body = `<main class="page narrow peditor gameeditor">
+    <p><a class="sub" href="/games">← Games</a></p>
+    <h1>Make a game</h1>
+    <p class="sub">Describe the game you want and Claude designs it as a <b>Flash2</b> game — graphics, sounds, controls for keyboard <b>and</b> touch, a title screen and a high score. It test-plays it and fixes bugs before it goes live. You can ask for changes afterwards.</p>
+    <form id="gf" novalidate>
+      <section class="card esec"><h2>Your idea</h2>
+        <label>What’s the game?<textarea name="prompt" rows="6" maxlength="2000" required placeholder="A penguin slides down a snowy mountain, dodging trees and collecting fish. It gets faster and faster…"></textarea></label>
+        <div class="gideas"><span class="sub">Need an idea?</span>${GAME_IDEAS.map(i => `<button type="button" class="chip" data-idea="${esc(i)}">${esc(i.split(' ').slice(0, 5).join(' '))}…</button>`).join('')}</div>
+        <p class="hint">Say who you play, what you do, how you win or lose, and the look you want. The more you describe, the better it gets.</p>
+      </section>
+      <section class="card esec"><h2>Name &amp; address</h2>
+        <label>Name<input name="name" maxlength="60" required placeholder="Penguin Slide"></label>
+        <label>Address<div class="slugrow"><span>our-stuff.ca/games/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>
+      </section>
+      ${fee.free ? '' : `<div class="card feebox"><b>💳 ${esc(fee.text)} per game, one time</b><span>You’ll pay securely with Stripe, then Claude starts making your game right away (it takes a few minutes). Changes afterwards are free. If the AI can’t make it, trying again is free too.</span></div>`}
+      <p class="hint bad" id="err"></p>
+      <div class="eacts"><button class="btn primary" id="go">🎮 ${fee.free ? 'Make my game' : 'Pay ' + esc(fee.text) + ' & make my game'}</button><span class="sub" id="quota" style="font-size:14px">${fee.free ? 'Free for admins · takes a few minutes' : 'Takes a few minutes after you pay'}</span></div>
+    </form>
+  </main>`;
+  const script = `
+  const f = document.getElementById('gf'), err = document.getElementById('err');
+  document.querySelector('.gideas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; f.prompt.value = b.dataset.idea + '.'; f.prompt.focus(); });
+  let touched = false, t; const hint = document.getElementById('slugHint');
+  const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+  f.name.addEventListener('input', () => { if (!touched) { f.slug.value = slugify(f.name.value); check(); } });
+  f.slug.addEventListener('input', () => { touched = true; f.slug.value = f.slug.value.toLowerCase(); check(); });
+  function check() { clearTimeout(t); t = setTimeout(async () => { const s = f.slug.value; if (!s) { hint.textContent = ''; return; }
+    const j = await OS.api('GET', '/api/pages/check?kind=game&slug=' + encodeURIComponent(s)).catch(() => ({}));
+    hint.textContent = j.ok ? '✓ our-stuff.ca/games/' + s + ' is available' : (j.problem || ''); hint.className = 'hint ' + (j.ok ? 'good' : 'bad'); }, 300); }
+  const PAID = ${json(!fee.free)}, GO = document.getElementById('go').textContent;
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    if (f.prompt.value.trim().length < 15) { err.textContent = 'Describe your game a little more — what do you do, and how do you win?'; f.prompt.focus(); return; }
+    if (f.name.value.trim().length < 2) { err.textContent = 'Give your game a name.'; f.name.focus(); return; }
+    const go = document.getElementById('go'); go.disabled = true; go.textContent = PAID ? 'Taking you to payment…' : 'Starting…';
+    try { const j = await OS.api('POST', '/api/games', { name: f.name.value, slug: f.slug.value, prompt: f.prompt.value }); location.href = j.pay || j.url; }
+    catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = GO; }
+  });`;
+  return layout({ title: 'Make a game — our-stuff.ca', viewer, body, script });
+}
+
+function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
+  const g = game, fmt = n => Number(n || 0).toLocaleString('en-CA');
+  fee = fee || { text: '$10 CAD', days: 2 };
+  const payBox = mine && g.unpaid ? `<section class="card feebox due"><b>${cancelled ? 'Payment cancelled — nothing was charged.' : '💳 Pay to make your game'}</b>
+      <span>${esc(fee.text)}, one time. As soon as it’s paid, Claude starts making “${esc(g.name)}” — it takes a few minutes. Unpaid games are removed after ${fee.days} days.</span>
+      <div class="eacts" style="margin-top:6px"><button type="button" class="btn primary" id="payGame">Pay ${esc(fee.text)} with Stripe</button><button type="button" class="linkbtn danger" id="del">Delete</button><span class="hint" id="payErr"></span></div></section>` : '';
+  const when = new Date(g.createdAt).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Halifax' });
+  const building = g.status === 'building', failed = g.status === 'failed';
+  const progress = `<section class="card gbuild" id="gbuild"${building ? '' : ' hidden'}><div class="gspin" aria-hidden="true">🎮</div><div><h2>${g.ready ? 'Making your change…' : 'Making your game…'}</h2>
+      <p class="sub" id="gstep">${esc(g.step || 'Designing your game…')}</p><div class="aiprog"><i id="gbar"></i></div>
+      <p class="hint">This takes a few minutes — Claude designs it, test-plays it and fixes any bugs it finds. You can leave this page; we’ll let you know when it’s ready.</p></div></section>`;
+  const failBox = failed ? `<section class="card gfail"><b>${g.ready ? 'That change didn’t work out' : 'Your game couldn’t be made'}</b><p>${esc(g.error)}</p>
+      ${mine ? `<button class="btn primary" id="retry">${g.ready ? 'OK' : '↻ Try again'}</button>` : ''}</section>` : '';
+  const player = g.ready && src ? `<div class="pframe isflash gframe"><div class="bar"><span>🎮 Click or tap the game to play</span><span><button type="button" class="linkbtn" id="fs">⛶ Full screen</button> · <a href="${esc(src)}" target="_blank" rel="noopener">Open on its own ↗</a></span></div>
+      <iframe id="gplay" src="${esc(src)}" title="${esc(g.name)} — game" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+      ${g.howToPlay ? `<div class="card ghow"><b>How to play</b><span>${esc(g.howToPlay)}</span></div>` : ''}` : '';
+  const tools = mine && g.ready ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — “make it harder”, “add a boss at level 5”, “make the frog purple”. Uses one of your AI designs.</p>
+      <textarea id="chg" rows="3" maxlength="1500" placeholder="Make the cars faster after level 3, and add a timer"></textarea>
+      <div class="eacts"><button class="btn primary" id="chgGo"${building ? ' disabled' : ''}>Change it</button>${g.canUndo ? '<button class="btn ghost" id="undo">↶ Undo the last change</button>' : ''}<button type="button" class="linkbtn danger" id="del">Delete game</button></div>
+      ${g.changes.length ? `<p class="hint">Recent changes: ${g.changes.slice().reverse().map(c => '“' + esc(c.request.slice(0, 80)) + '”').join(' · ')}</p>` : ''}
+      <p class="hint" style="margin-top:8px">Your idea: “${esc(g.prompt.slice(0, 300))}”</p></section>` : mine && !g.ready && !building ? `<div class="eacts" style="margin-top:12px"><button type="button" class="linkbtn danger" id="del">Delete game</button></div>` : '';
+  const body = `<main class="page pview gameview">
+    ${g.hidden ? `<div class="card hiddenbox"><b>This game was removed by our moderators</b> and only you can see it.${g.hiddenReason ? ' Reason: ' + esc(g.hiddenReason) : ''} If you think this is a mistake, <a href="/rules#appeals">see how appeals work</a>.</div>` : ''}
+    <header class="card arthead">
+      <div class="kindtag">Game${g.genre ? ' · ' + esc(g.genre) : ''}</div>
+      <h1>${esc(g.name)}</h1>
+      ${g.description ? `<p class="artdek">${esc(g.description)}</p>` : ''}
+      <div class="artby"><a href="/${esc(owner.username)}">${avatarHTML(owner, 'sm')}</a><div><a class="pname" href="/${esc(owner.username)}">${esc(owner.name)}</a> <span class="puser">@${esc(owner.username)}</span>
+        <div class="fwhen"><time datetime="${new Date(g.createdAt).toISOString()}">${esc(when)}</time>${g.ready ? ' · ' + fmt(g.views) + ' play' + (g.views === 1 ? '' : 's') : ''}</div></div>
+        <div class="artacts">${g.ready ? likeButton({ kind: 'page', id: g.id, likes: g.likes, liked: g.liked, own: mine, viewer, returnTo: g.url }) : ''}</div></div>
+    </header>
+    ${payBox}${mine ? progress : ''}${mine ? failBox : ''}${player}${g.unpaid ? '' : tools}
+    <p class="sub" style="margin-top:22px"><a href="/games">More games →</a>${viewer ? ' · <a href="/games/new">Make your own</a>' : ''}</p>
+    ${mine || !g.ready ? '' : `<div class="pflag" id="report"><span>See something here that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
+      ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this game</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent(g.url + '#report')}">⚑ Sign in to report</a>`}</div>`}
+  </main>`;
+  const script = `
+  const GM = ${json({ id: g.id, name: g.name, url: g.url, building, ready: g.ready })};
+  const flag = document.getElementById('flagbtn');
+  if (flag) flag.onclick = () => OS.report({ type: 'page', pageId: GM.id, what: 'the game “' + GM.name + '”' });
+  const fs = document.getElementById('fs');
+  if (fs) fs.onclick = () => { const fr = document.getElementById('gplay'); (fr.requestFullscreen || fr.webkitRequestFullscreen || function () {}).call(fr); };
+  // while it's being made: show progress, and open it when it's done
+  if (GM.building) {
+    const t0 = Date.now(), bar = document.getElementById('gbar'), step = document.getElementById('gstep');
+    const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; bar.style.width = Math.min(94, 4 + 90 * (1 - Math.exp(-s / 150))) + '%'; }, 500);
+    const poll = async () => {
+      try { const j = await OS.api('GET', '/api/games/' + GM.id + '/status');
+        if (j.step) step.textContent = j.step;
+        if (j.status !== 'building') { clearInterval(tick); bar.style.width = '100%'; location.reload(); return; } } catch (x) {}
+      setTimeout(poll, 3000);
+    };
+    setTimeout(poll, 2500);
+  }
+  const payGame = document.getElementById('payGame');
+  if (payGame) payGame.onclick = async () => { payGame.disabled = true; payGame.textContent = 'Taking you to payment…';
+    try { const j = await OS.api('POST', '/api/games/' + GM.id + '/checkout'); location.href = j.paid ? j.url : j.url; }
+    catch (x) { document.getElementById('payErr').textContent = x.message; document.getElementById('payErr').className = 'hint bad'; payGame.disabled = false; payGame.textContent = 'Try again'; } };
+  const retry = document.getElementById('retry');
+  if (retry) retry.onclick = async () => { if (GM.ready) { location.reload(); return; } retry.disabled = true;
+    try { await OS.api('POST', '/api/games/' + GM.id + '/change', {}); location.reload(); } catch (x) { OS.toast(x.message); retry.disabled = false; } };
+  const chgGo = document.getElementById('chgGo');
+  if (chgGo) chgGo.onclick = async () => { const v = document.getElementById('chg').value.trim(); if (v.length < 5) { OS.toast('Say what you’d like to change.'); return; }
+    chgGo.disabled = true; try { await OS.api('POST', '/api/games/' + GM.id + '/change', { request: v }); location.reload(); } catch (x) { OS.toast(x.message); chgGo.disabled = false; } };
+  const undo = document.getElementById('undo');
+  if (undo) undo.onclick = async () => { undo.disabled = true; try { await OS.api('POST', '/api/games/' + GM.id + '/undo'); location.reload(); } catch (x) { OS.toast(x.message); undo.disabled = false; } };
+  const del = document.getElementById('del');
+  if (del) del.onclick = async () => {
+    if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Click again to delete for good'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete game'; }, 4000); return; }
+    await OS.api('DELETE', '/api/pages/' + GM.id); location.href = '/games';
+  };`;
+  return layout({ title: g.name + ' — a game on our-stuff.ca', viewer, body, script });
+}
+
+// ── Articles: write it (words + pictures); the AI lays it out as a Flash2 movie in our-stuff.ca's look ──
+function articleEditor({ viewer, article }) {
+  const a = article;
+  const body = `<main class="page narrow peditor arteditor">
+    <p><a class="sub" href="${a ? esc(a.url) : '/articles'}">← ${a ? 'Back to the article' : 'Articles'}</a></p>
+    <h1>${a ? 'Edit your article' : 'Write an article'}</h1>
+    <p class="sub">Write it your way and add your pictures. The AI turns it into an interactive <b>Flash2</b> read in our-stuff.ca’s own style — a cover, pages to flip through, your pictures and a few pull quotes. <b>It never changes your words.</b></p>
+    <form id="af" novalidate>
+      <section class="card esec"><h2>The article</h2>
+        <label>Title<input name="title" maxlength="120" required value="${a ? esc(a.title) : ''}" placeholder="A slow weekend on the Halifax waterfront"></label>
+        ${a ? `<p class="sub addr">Address: <a href="${esc(a.url)}">our-stuff.ca${esc(a.url)}</a></p>`
+          : `<label>Address<div class="slugrow"><span>our-stuff.ca/articles/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>`}
+        <label>Summary <span class="sub" style="font-weight:400">· optional — one line under the title (the AI writes one if you don’t)</span><input name="dek" maxlength="200" value="${a ? esc(a.dek) : ''}" placeholder="Fog, ferries and far too many fish and chips."></label>
+        <label>Your words<textarea name="text" rows="18" maxlength="40000" required placeholder="Start writing… Leave a blank line between paragraphs.">${a ? esc(a.text) : ''}</textarea></label>
+        <p class="hint" id="wc">Leave a blank line between paragraphs. Start a line with <b>#</b> for a heading of your own, like <b># The harbour</b>.</p>
+        <p class="hint">📚 <b>Citations:</b> paste links where you use them, and/or end with a <b>Sources</b> (or <b>References</b>) list — one per line, like <b>[1] Statistics Canada, 2021 Census — https://…</b>. They’re numbered, each link is checked, and they appear as a Sources page at the end of your article. Sources you name in the text (“according to the CBC…”) are found too.</p>
+      </section>
+      <section class="card esec"><h2>Pictures <span class="sub" style="font-weight:400;font-size:15px">· up to 8, optional</span></h2>
+        <p class="sub">The AI puts each one next to the part of your story it belongs with. Add a caption if you like, and tap ★ to choose the cover — or let the AI pick.</p>
+        <div class="artpics" id="pics"></div>
+        <div class="artdraw"><label class="btn small" id="addPic">＋ Add pictures<input type="file" accept="image/*" multiple hidden></label>
+          <span class="sub">or</span><button type="button" class="btn small primary" id="drawAI">✨ Let AI draw the pictures</button>
+          <select id="drawN" aria-label="How many pictures to draw"><option value="auto">as many as fit</option><option value="1">1 picture</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></div>
+        <p class="hint">✨ Claude reads your article and draws matching illustrations in one style — a cover and one for each part. They’re labelled “AI illustration”. Keep the ones you like, redraw any with a note, or mix them with your own photos.</p>
+        <div class="aiprog" id="drawProg" hidden><i></i></div>
+        <p class="hint" id="picMsg"></p>
+      </section>
+      <section class="card esec">
+        <label class="artai"><input type="checkbox" name="ai" checked> ✨ <b>Let the AI lay it out</b> <span class="sub" style="font-weight:400">— sections, headings where you have none, picture placement and pull quotes. Untick for a plain automatic layout.</span></label>
+      </section>
+      <div class="aiprog" id="prog" hidden><i></i></div><p class="hint" id="step"></p>
+      <p class="hint bad" id="err"></p>
+      <div class="eacts"><button class="btn primary" id="go">${a ? 'Update article' : 'Publish article'}</button>${a ? `<a class="btn ghost" href="${esc(a.url)}">View article</a><button type="button" class="linkbtn danger" id="del">Delete article</button>` : ''}<span class="sub" style="font-size:14px">Free · articles are public on our-stuff.ca</span></div>
+    </form>
+  </main>`;
+  const script = `
+  const ART = ${json(a ? { id: a.id, url: a.url, cover: a.cover, images: a.images } : null)};
+  const f = document.getElementById('af'), err = document.getElementById('err'), MAX = 8;
+  let pics = ART ? ART.images.map(i => Object.assign({}, i)) : [], cover = ART ? ART.cover : '', uploading = 0;
+  // address follows the title until they edit it themselves
+  if (!ART) {
+    let touched = false, t; const hint = document.getElementById('slugHint');
+    const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+    f.title.addEventListener('input', () => { if (!touched) { f.slug.value = slugify(f.title.value); check(); } });
+    f.slug.addEventListener('input', () => { touched = true; f.slug.value = f.slug.value.toLowerCase(); check(); });
+    function check() { clearTimeout(t); t = setTimeout(async () => { const s = f.slug.value; if (!s) { hint.textContent = ''; return; }
+      const j = await OS.api('GET', '/api/pages/check?kind=article&slug=' + encodeURIComponent(s)).catch(() => ({}));
+      hint.textContent = j.ok ? '✓ our-stuff.ca/articles/' + s + ' is available' : (j.problem || ''); hint.className = 'hint ' + (j.ok ? 'good' : 'bad'); }, 300); }
+  }
+  // word count and reading time
+  const wc = document.getElementById('wc'), WC0 = wc.innerHTML;
+  function count() { const w = (f.text.value.match(/[\\p{L}\\p{N}’']+/gu) || []).length; wc.innerHTML = (w ? '<b>' + w.toLocaleString('en-CA') + ' words</b> · about ' + Math.max(1, Math.round(w / 220)) + ' min read · ' : '') + WC0; }
+  f.text.addEventListener('input', count); count();
+  // pictures: shrunk in the browser (max 1600px), saved to your media, then captioned / picked as cover here
+  const box = document.getElementById('pics'), add = document.getElementById('addPic'), msg = document.getElementById('picMsg');
+  function render() {
+    box.innerHTML = pics.map((p, i) => '<div class="artpic' + (p.url === cover ? ' cover' : '') + (p.ai ? ' isai' : '') + '" data-i="' + i + '"><div class="artimg"><img src="' + OS.esc(p.url) + '" alt="">' +
+      '<button type="button" class="artstar" data-star title="' + (p.url === cover ? 'The cover' : 'Make this the cover') + '">' + (p.url === cover ? '★' : '☆') + '</button><button type="button" class="airm" data-rm title="Remove">×</button>' +
+      (p.ai ? '<span class="aibadge">✨ AI</span>' : '') + (p.busy ? '<span class="artbusy"><i class="spin"></i>Redrawing…</span>' : '') + '</div>' +
+      '<input class="artcap" maxlength="100" placeholder="Caption (optional)" value="' + OS.esc(p.caption || '') + '">' +
+      (p.ai ? '<div class="artredo"><input class="artnote" maxlength="200" placeholder="Change it… (optional)"><button type="button" class="btn small" data-redo' + (p.busy ? ' disabled' : '') + '>↻ Redraw</button></div>' : '') + '</div>').join('');
+    add.style.display = pics.length >= MAX ? 'none' : '';
+  }
+  box.addEventListener('click', e => {
+    const card = e.target.closest('[data-i]'); if (!card) return; const i = +card.dataset.i;
+    if (e.target.closest('[data-rm]')) { if (pics[i].url === cover) cover = ''; pics.splice(i, 1); render(); }
+    if (e.target.closest('[data-star]')) { cover = cover === pics[i].url ? '' : pics[i].url; render(); }
+    if (e.target.closest('[data-redo]')) redraw(i, card.querySelector('.artnote').value.trim());
+  });
+  // ── AI drawings (made in the background; we check in until they're done) ──
+  let artStyle = '';
+  const drawBtn = document.getElementById('drawAI'), drawProg = document.getElementById('drawProg');
+  async function waitJob(job, onStep) {
+    for (;;) { await new Promise(r => setTimeout(r, 2500)); const j = await OS.api('GET', '/api/articles/illustrate/' + job);
+      if (j.step && onStep) onStep(j.step); if (j.status === 'done') return j.result; if (j.status === 'failed') throw new Error(j.error); }
+  }
+  drawBtn.onclick = async () => {
+    if (f.text.value.trim().length < 200) { msg.className = 'hint bad'; msg.textContent = 'Write more of your article first — the AI draws from what it says.'; f.text.focus(); return; }
+    if (pics.length >= MAX) { msg.className = 'hint bad'; msg.textContent = 'You already have ' + MAX + ' pictures — remove some to make room.'; return; }
+    drawBtn.disabled = true; uploading++; drawProg.hidden = false; msg.className = 'hint'; msg.textContent = 'Reading your article…';
+    const t0 = Date.now(), tick = setInterval(() => { drawProg.firstChild.style.width = Math.min(94, 4 + 90 * (1 - Math.exp(-(Date.now() - t0) / 40000))) + '%'; }, 400);
+    try {
+      const j = await OS.api('POST', '/api/articles/illustrate', { title: f.title.value, dek: f.dek.value, text: f.text.value, have: pics.length, count: document.getElementById('drawN').value });
+      msg.textContent = 'Planning ' + j.count + ' picture' + (j.count === 1 ? '' : 's') + '…';
+      const r = await waitJob(j.job, st => { msg.textContent = st; });
+      artStyle = r.style; r.pictures.forEach(p => { if (pics.length < MAX) pics.push({ url: p.url, name: p.name, caption: p.caption, ai: true, brief: p.brief }); });
+      if (!cover && r.pictures[0]) cover = r.pictures[0].url; // the first one was drawn as the cover
+      render(); drawProg.firstChild.style.width = '100%';
+      msg.textContent = '✓ ' + r.pictures.length + ' picture' + (r.pictures.length === 1 ? '' : 's') + ' drawn — keep the ones you like, or redraw any.';
+    } catch (x) { msg.className = 'hint bad'; msg.textContent = x.message; }
+    finally { clearInterval(tick); setTimeout(() => { drawProg.hidden = true; drawProg.firstChild.style.width = '0'; }, 600); drawBtn.disabled = false; uploading--; }
+  };
+  async function redraw(i, note) {
+    const p = pics[i]; if (!p || p.busy) return;
+    p.busy = true; uploading++; render();
+    try {
+      const j = await OS.api('POST', '/api/articles/redraw', { brief: p.brief || p.caption || p.name, note, caption: p.caption, style: artStyle });
+      const r = await waitJob(j.job);
+      const k = pics.indexOf(p); if (k >= 0) { if (cover === p.url) cover = r.url; pics[k] = { url: r.url, name: r.name, caption: p.caption, ai: true, brief: r.brief }; }
+    } catch (x) { p.busy = false; msg.className = 'hint bad'; msg.textContent = x.message; }
+    uploading--; render();
+  }
+  box.addEventListener('input', e => { const card = e.target.closest('[data-i]'); if (card && e.target.classList.contains('artcap')) pics[+card.dataset.i].caption = e.target.value; });
+  function shrink(file, max) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that image')), 'image/jpeg', 0.88); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t an image this browser can open')); };
+      img.src = url;
+    });
+  }
+  add.querySelector('input').addEventListener('change', async e => {
+    const files = [...e.target.files].slice(0, MAX - pics.length); e.target.value = ''; if (!files.length) return;
+    uploading++; const problems = [];
+    for (const file of files) {
+      msg.className = 'hint'; msg.textContent = 'Adding ' + file.name + '…';
+      try { const body = await shrink(file, 1600);
+        const r = await fetch('/api/pages/ai-file?kind=image&name=' + encodeURIComponent(file.name), { method: 'POST', credentials: 'same-origin', headers: { 'X-OurStuff': '1', 'Content-Type': 'image/jpeg' }, body });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed');
+        pics.push({ url: j.url, name: j.name, caption: '' }); render(); }
+      catch (x) { problems.push(x.message); }
+    }
+    uploading--; msg.textContent = problems.join(' · '); msg.className = 'hint' + (problems.length ? ' bad' : '');
+  });
+  render();
+  // publish
+  const go = document.getElementById('go'), prog = document.getElementById('prog'), step = document.getElementById('step');
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    if (uploading) { err.textContent = 'Just a moment — your pictures are still uploading.'; return; }
+    if (f.title.value.trim().length < 3) { err.textContent = 'Give your article a title.'; f.title.focus(); return; }
+    if (f.text.value.trim().length < 80) { err.textContent = 'Write a little more first — at least a paragraph.'; f.text.focus(); return; }
+    go.disabled = true; prog.hidden = false; step.className = 'hint';
+    const steps = f.ai.checked ? ['Reading your article…', pics.length ? 'Looking at your pictures…' : 'Finding the sections…', 'Choosing where everything goes…', 'Picking a few pull quotes…', 'Making the Flash2 pages…', 'Making a phone version…', 'Almost there…'] : ['Laying it out…', 'Making the Flash2 pages…'];
+    const t0 = Date.now(), timer = setInterval(() => { const s = (Date.now() - t0) / 1000; prog.firstChild.style.width = Math.min(92, 5 + s * 4) + '%'; step.textContent = steps[Math.min(steps.length - 1, Math.floor(s / 3.5))]; }, 300);
+    try {
+      const body = { title: f.title.value, dek: f.dek.value, text: f.text.value, images: pics.map(p => ({ url: p.url, name: p.name, caption: p.caption || '' })), cover, ai: f.ai.checked };
+      if (!ART) body.slug = f.slug.value;
+      const j = await OS.api(ART ? 'PUT' : 'POST', ART ? '/api/articles/' + ART.id : '/api/articles', body);
+      clearInterval(timer); prog.firstChild.style.width = '100%'; step.textContent = '✓ Done — opening your article…' + (j.note ? ' (' + j.note + ')' : '');
+      setTimeout(() => { location.href = j.url; }, j.note ? 2500 : 400);
+    } catch (x) { clearInterval(timer); prog.hidden = true; step.textContent = ''; err.textContent = x.message; go.disabled = false; }
+  });
+  const del = document.getElementById('del');
+  if (del) del.onclick = async () => {
+    if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Click again to delete for good'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete article'; }, 4000); return; }
+    await OS.api('DELETE', '/api/pages/' + ART.id); location.href = '/articles';
+  };`;
+  return layout({ title: (a ? 'Edit “' + a.title + '”' : 'Write an article') + ' — our-stuff.ca', viewer, body, script });
+}
+
+function articleView({ viewer, mine, article, owner, src, phoneSrc, plain, sources }) {
+  const a = article, fmt = n => Number(n || 0).toLocaleString('en-CA');
+  const when = new Date(a.createdAt).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Halifax' });
+  const frame = (s, cls) => `<iframe class="${cls}" src="${esc(s)}" title="${esc(a.title)} — interactive article" allow="autoplay; fullscreen"${phoneSrc ? ' loading="lazy"' : ''}></iframe>`;
+  const full = (s, cls) => `<a class="${cls}" href="${esc(s)}" target="_blank" rel="noopener">Open full screen ↗</a>`;
+  const body = `<main class="page pview artview">
+    ${a.hidden ? `<div class="card hiddenbox"><b>This article was removed by our moderators</b> and only you can see it.${a.hiddenReason ? ' Reason: ' + esc(a.hiddenReason) : ''} If you think this is a mistake, <a href="/rules#appeals">see how appeals work</a>.</div>` : ''}
+    <header class="card arthead">
+      <div class="kindtag">Article · ${a.minutes} min read</div>
+      <h1>${esc(a.title)}</h1>
+      ${a.shownDek ? `<p class="artdek">${esc(a.shownDek)}</p>` : ''}
+      <div class="artby"><a href="/${esc(owner.username)}">${avatarHTML(owner, 'sm')}</a><div><a class="pname" href="/${esc(owner.username)}">${esc(owner.name)}</a> <span class="puser">@${esc(owner.username)}</span>
+        <div class="fwhen"><time datetime="${new Date(a.createdAt).toISOString()}">${esc(when)}</time> · ${fmt(a.views)} view${a.views === 1 ? '' : 's'}</div></div>
+        <div class="artacts">${likeButton({ kind: 'page', id: a.id, likes: a.likes, liked: a.liked, own: mine, viewer, returnTo: a.url })}${mine ? `<a class="btn sm" href="${esc(a.url)}/edit">Edit article</a>` : ''}</div></div>
+    </header>
+    ${src ? `<div class="pframe isflash artframe"><div class="bar"><span>⚡ Interactive article · use Next, the arrow keys or swipe</span>${phoneSrc ? full(src, 'pf-wide') + full(phoneSrc, 'pf-phone') : full(src, '')}</div>
+      ${phoneSrc ? frame(src, 'pf-wide') + frame(phoneSrc, 'pf-phone') : frame(src, '')}</div>` : ''}
+    ${sources ? `<section class="card artsources" id="sources"><h2>Sources <span class="sub">· ${a.citations.length}</span></h2>${sources}</section>` : ''}
+    <details class="card arttext"><summary>📄 Read it as plain text</summary><article>${plain}</article></details>
+    <p class="sub" style="margin-top:22px"><a href="/articles">More articles →</a>${viewer ? ' · <a href="/articles/new">Write your own</a>' : ''}</p>
+    ${mine ? '' : `<div class="pflag" id="report"><span>See something here that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
+      ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this article</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent(a.url + '#report')}">⚑ Sign in to report</a>`}</div>`}
+  </main>`;
+  const script = `
+  const flag = document.getElementById('flagbtn');
+  if (flag) flag.onclick = () => OS.report({ type: 'page', pageId: ${json(a.id)}, what: 'the article “' + ${json(a.title)} + '”' });`;
+  return layout({ title: a.title + ' — our-stuff.ca', viewer, body, script });
+}
+
 function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, fee }) {
   const biz = page.kind === 'business', K = KIND_TXT[page.kind], i = page.info;
   const fmt = n => Number(n || 0).toLocaleString('en-CA');
@@ -1863,4 +2208,4 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
   return layout({ title: page.name + ' — our-stuff.ca', viewer, body, script });
 }
 
-module.exports = { home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };
+module.exports = { gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };

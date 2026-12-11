@@ -17,6 +17,11 @@ const { countPageView } = require('../lib/profileViews');
 const Fees = require('../lib/pageFees');
 const likes = require('../lib/likes');
 const analytics = require('../lib/analytics');
+const Art = require('../lib/articleMovie');
+const feedMix = require('../lib/feedMix');
+const Game = require('../lib/gameBuilder');
+const siteScan = require('../lib/siteScan');
+const ArtAI = require('../lib/articleArt');
 const Like  = require('../models/Like');
 const { mongoose } = require('../db/mongoose');
 
@@ -87,31 +92,34 @@ module.exports = function mountPages(app, d) {
 
   // ── API ──
   app.get('/api/pages', asyncH(async (req, res) => {
-    const kind = req.query.kind === 'business' ? 'business' : 'page', q = String(req.query.q || '').trim().slice(0, 60);
+    const kind = ['business', 'article', 'game'].includes(req.query.kind) ? req.query.kind : 'page', q = String(req.query.q || '').trim().slice(0, 60);
     const where = { kind, hidden: { $ne: true }, unpaid: { $ne: true }, ownerId: { $nin: await bannedOwners() } };
+    if (kind === 'game') where['content.source'] = 'flash'; // made, not still being made
     if (q) { const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); where.$or = [{ name: re }, { slug: re }, { 'info.description': re }, { 'info.category': re }, { 'info.address': re }]; }
     if (kind === 'business' && P.CATEGORIES.includes(req.query.category)) where['info.category'] = req.query.category;
+    if (kind === 'game' && Game.GENRES.includes(req.query.category)) where['info.category'] = req.query.category;
     if (req.query.owner) { const o = await User.findOne({ username: String(req.query.owner).toLowerCase() }, '_id'); where.ownerId = o ? o._id : null; }
-    const rows = await Page.find(where).sort({ followers: -1, views: -1, updatedAt: -1 }).limit(60).lean();
+    const rows = await Page.find(where).sort(kind === 'article' ? { createdAt: -1 } : { followers: -1, views: -1, updatedAt: -1 }).limit(60).lean(); // articles: newest first
     const owners = await ownersOf(rows);
     res.json(rows.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, ready: p.content && p.content.source !== 'none' })));
   }));
   // The front page feed: published pages and businesses, newest first, 12 at a time.
   // ?kind=page|business, and ?before=<ISO date>&id=<page id> from the previous batch's `next`.
+  // The front page feed (lib/feedMix.js): most liked this week, most popular this week, made by the team
+  // and random, woven together. ?kind=page|business|article, ?seed=<this visit's mix>&page=<n>, 12 at a time.
   app.get('/api/feed', asyncH(async (req, res) => {
-    const where = { hidden: { $ne: true }, unpaid: { $ne: true }, ownerId: { $nin: await bannedOwners() } };
-    if (req.query.kind === 'page' || req.query.kind === 'business') where.kind = req.query.kind;
-    const before = new Date(String(req.query.before || ''));
-    if (!isNaN(before) && validId(req.query.id)) where.$or = [{ createdAt: { $lt: before } }, { createdAt: before, _id: { $lt: new mongoose.Types.ObjectId(String(req.query.id)) } }];
-    const rows = await Page.find(where).sort({ createdAt: -1, _id: -1 }).limit(13).lean();
-    const more = rows.length > 12, items = rows.slice(0, 12);
+    const kind = ['page', 'business', 'article', 'game'].includes(req.query.kind) ? req.query.kind : '';
+    const seed = /^[a-z0-9]{4,16}$/.test(String(req.query.seed || '')) ? String(req.query.seed) : Math.random().toString(36).slice(2, 10);
+    const n = Math.max(0, Math.min(500, parseInt(req.query.page, 10) || 0));
+    const pick = await feedMix.page(kind, seed, n, 12);
+    const byId = new Map((await Page.find({ _id: { $in: pick.ids.map(x => x.id) }, hidden: { $ne: true }, unpaid: { $ne: true } }).lean()).map(p => [String(p._id), p]));
+    const items = pick.ids.map(x => byId.get(x.id) && Object.assign(byId.get(x.id), { _why: x.why })).filter(Boolean); // (removed since the mix was made: skipped)
     const owners = await ownersOf(items);
     const likedSet = new Set(req.user ? (await Like.find({ kind: 'page', userId: req.user._id, targetId: { $in: items.map(p => p._id) } }, 'targetId').lean()).map(l => String(l.targetId)) : []);
-    const last = items[items.length - 1];
     res.json({
-      items: items.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, createdAt: p.createdAt, src: P.contentSrc(p, MCE_URL),
+      items: items.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, createdAt: p.createdAt, src: P.contentSrc(p, MCE_URL), why: p._why,
         liked: likedSet.has(String(p._id)), mine: !!(req.user && String(req.user._id) === String(p.ownerId)) })),
-      next: more && last ? { before: last.createdAt.toISOString(), id: String(last._id) } : null,
+      next: pick.more ? { seed, page: n + 1 } : null,
     });
   }));
   app.get('/api/pages/mine', requireUser, asyncH(async (req, res) => {
@@ -119,7 +127,7 @@ module.exports = function mountPages(app, d) {
     res.json({ limit: P.LIMIT, unlimited: Fees.isFree(req.user), fee: feeFor(req.user), pages: rows.map(p => P.pageOut(p, { unpaid: !!p.unpaid })) });
   }));
   app.get('/api/pages/check', asyncH(async (req, res) => {
-    const kind = req.query.kind === 'business' ? 'business' : 'page', slug = String(req.query.slug || '').toLowerCase();
+    const kind = ['business', 'article', 'game'].includes(req.query.kind) ? req.query.kind : 'page', slug = String(req.query.slug || '').toLowerCase();
     const problem = P.slugProblem(slug);
     if (problem) return res.json({ ok: false, problem });
     res.json(await Page.exists({ kind, slug }) ? { ok: false, problem: 'That name is taken' } : { ok: true });
@@ -210,6 +218,292 @@ module.exports = function mountPages(app, d) {
       res.status(e.status && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : 'The AI builder hit a snag — please try again.' });
     }
   }));
+  // ── articles: our-stuff.ca/articles/<slug> — words and pictures, laid out by the AI as a Flash2 movie
+  // in our-stuff.ca's own look (lib/articleMovie.js). Free; the AI only arranges, never rewrites. ──
+  app.get('/articles', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'article', categories: [] })));
+  app.get('/articles/new', (req, res) => {
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent('/articles/new'));
+    if (!req.user.username) return res.redirect('/welcome');
+    send(res, views.articleEditor({ viewer: viewerOf(req), article: null }));
+  });
+  app.get('/articles/:slug/edit', asyncH(async (req, res, next) => {
+    const p = await Page.findOne({ kind: 'article', slug: String(req.params.slug).toLowerCase() });
+    if (!p) return next();
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
+    if (!isOwner(req, p)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'Only the writer can edit this article.' }), 403);
+    send(res, views.articleEditor({ viewer: viewerOf(req), article: articleOut(p) }));
+  }));
+  app.get('/articles/:slug', asyncH(async (req, res, next) => {
+    const p = await Page.findOne({ kind: 'article', slug: String(req.params.slug).toLowerCase() });
+    if (!p) return next();
+    const owner = await User.findById(p.ownerId);
+    const staff = mod.isStaff(req.user), mine = isOwner(req, p);
+    if (!owner || (mod.isBanned(owner) && !staff)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This article’s writer is suspended.' }), 404);
+    if (p.hidden && !mine && !staff) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This article was removed by our moderators.' }), 404);
+    const counted = await countPageView(req, p).catch(() => false);
+    const liked = await likes.isLiked(req.user, 'page', p._id);
+    send(res, views.articleView({ viewer: viewerOf(req), mine,
+      article: Object.assign(articleOut(p), { views: (p.views || 0) + (counted ? 1 : 0), likes: p.likes || 0, liked, hidden: p.hidden, hiddenReason: p.hiddenReason || '' }),
+      owner: { username: owner.username, name: owner.name || owner.username, picture: owner.picture || '' },
+      src: P.contentSrc(p, MCE_URL), phoneSrc: P.phoneSrc(p, MCE_URL), plain: Art.plainHTML(p.article || {}, htmlEsc),
+      sources: (p.article && p.article.citations && p.article.citations.length) ? Art.sourcesHTML(p.article.citations, htmlEsc) : '' }));
+  }));
+  const htmlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function articleOut(p) {
+    const a = p.article || {};
+    return { id: String(p._id), slug: p.slug, title: p.name, url: P.urlOf(p), dek: a.dek || '', shownDek: (p.info && p.info.description) || '', text: a.text || '',
+      images: (a.images || []).map(i => ({ url: i.url, name: i.name, caption: i.caption || '', ai: !!i.ai })), cover: a.cover || '', words: a.words || 0, minutes: Math.max(1, Math.round((a.words || 0) / 220)), citations: a.citations || [],
+      createdAt: p.createdAt, updatedAt: p.updatedAt, laidOutBy: (a.layout && a.layout.by) || 'auto' };
+    // (the editor always offers the AI layout; "laidOutBy" says which one the current version got)
+  }
+  // the writer's input -> { title, dek, text, blocks, images (with sizes), imageBlocks, coverIdx } or throws { status, message }
+  function cleanArticle(user, body) {
+    const title = String(body.title || '').replace(/\s+/g, ' ').trim().slice(0, 120), dek = String(body.dek || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (title.length < 3) throw { status: 400, message: 'Give your article a title' };
+    const text = String(body.text || '').replace(/\r/g, '').trim();
+    if (text.length > Art.MAX_TEXT) throw { status: 413, message: `That’s a long one! Articles can be up to ${Art.MAX_TEXT.toLocaleString('en-CA')} characters.` };
+    const found = Art.extractCitations(text), blocks = Art.blocksOf(found.body); // links become [n] markers; a "Sources" list at the end becomes the citations
+    if (found.body.length < 80 || !blocks.some(b => b.p)) throw { status: 400, message: 'Write a little more first — at least a paragraph.' };
+    const list = (Array.isArray(body.images) ? body.images : []).slice(0, Art.MAX_IMAGES);
+    const att = aiDesign.mediaBlocks(user, { images: list }); // only pictures in their own media folder; gives sizes + what the AI looks at
+    const capOf = new Map(list.map(i => [String(i && i.url), String((i && i.caption) || '').replace(/\s+/g, ' ').trim().slice(0, 100)]));
+    const images = att.used.images.map(i => Object.assign({ url: i.url, name: i.name, w: i.w, h: i.h, caption: capOf.get(i.url) || '' }, ArtAI.isArt(i.url) ? { ai: true } : {})); // ai: drawn by the AI (labelled as such)
+    const ci = images.findIndex(i => i.url === body.cover);
+    return { title, dek, text, blocks, images, imageBlocks: att.blocks, coverIdx: ci >= 0 ? ci : null, useAI: body.ai !== false, cites: found.cites, words: Art.wordsOf(found.body) };
+  }
+  // AI layouts per member per day (formatting only, so separate from — and more generous than — the AI design allowance)
+  const artAi = new Map();
+  const artAiOk = user => { const now = Date.now(), k = String(user._id), list = (artAi.get(k) || []).filter(t => now - t < 864e5); artAi.set(k, list);
+    if (Fees.isFree(user) || list.length < 20) { list.push(now); return true; } return false; };
+  async function buildArticle(req, p, a) {
+    let layout = null, note = '';
+    if (a.useAI && !aiDesign.available() && artAiOk(req.user)) {
+      try { layout = Art.cleanLayout(Object.assign(await Art.askLayout(a), a.coverIdx != null ? { cover: a.coverIdx } : {}), a.blocks, a.images.length, a.dek); }
+      catch (e) { console.error('[articles AI]', e.message); note = 'The AI was busy, so it was laid out automatically — try “Update” later for the AI layout.'; }
+    } else if (a.useAI) note = 'You’ve used today’s AI layouts, so this one was laid out automatically.';
+    if (!layout) layout = Art.autoLayout(a.blocks, a.images.length, a.dek, a.coverIdx);
+    const citations = await checkCitations(a.cites, layout.mentions || []);
+    const author = { name: req.user.name || req.user.username, username: req.user.username, picture: req.user.picture || '' };
+    const date = new Date(p.createdAt || Date.now()).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Halifax' });
+    const art = { title: a.title, dek: layout.dek, text: a.text, images: a.images, layout, author, date, citations };
+    const name = 'Article · ' + a.title.slice(0, 60);
+    const [wide, phone] = await Promise.all(['wide', 'phone'].map(lay => FlashMovie.create({ userId: req.user._id, name: name + (lay === 'wide' ? '' : ' (phone)'), data: Art.buildArticleMovie(art, lay, { title: name }), published: true })));
+    const old = p.content && [p.content.movieId, p.content.phoneMovieId].filter(Boolean);
+    await Page.updateOne({ _id: p._id }, { $set: { name: a.title, 'info.description': layout.dek || '', 'info.logo': a.images[layout.cover] ? a.images[layout.cover].url : '',
+      content: { source: 'flash', movieId: wide._id, phoneMovieId: phone._id },
+      article: { text: a.text, dek: a.dek, images: a.images, cover: a.images[layout.cover] ? a.images[layout.cover].url : '', layout, citations, words: a.words } } });
+    if (old && old.length) await FlashMovie.deleteMany({ _id: { $in: old }, userId: req.user._id }); // the movies of the last version
+    return { url: P.urlOf(p), laidOutBy: layout.by, note, citations: citations.length };
+  }
+  // The article's citations: its links and source list (each link visited for its real title and site —
+  // safely, see lib/siteScan.js — and flagged if it seems broken), then sources the AI found named in the text
+  async function checkCitations(cites, mentions) {
+    const list = cites.map(c => Object.assign({}, c));
+    await Promise.all(list.filter(c => c.url).slice(0, 30).map(async c => {
+      const m = await siteScan.pageMeta(c.url, 8000);
+      if (m.ok) { c.site = m.site; if (m.type) c.type = m.type; if (c.kind === 'link' || !c.label) c.title = (c.label && c.kind === 'link' && c.label.length > 12 ? c.label : m.title) || m.title; }
+      else if (!/not a public/.test(m.reason)) c.broken = true;
+    }));
+    let n = list.reduce((x, c) => Math.max(x, c.n), 0);
+    // (a named source that's already in the list — "according to Statistics Canada [1]" — isn't added twice)
+    const low = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), known = list.map(c => low([c.label, c.title, c.site].join(' ')));
+    mentions.forEach(m => { const k = low(m.source); if (!k || known.some(t => t.includes(k) || (k.length > 8 && k.includes(t.split(' ').slice(0, 3).join(' '))))) return;
+      known.push(k); list.push({ n: ++n, kind: 'mention', source: m.source, quote: m.quote, paragraph: m.paragraph }); });
+    return list.slice(0, 60).map(c => ({ n: c.n, kind: c.kind, url: c.url || '', title: c.title || c.label || c.source || '', label: c.label || '', site: c.site || '', type: c.type || '', broken: !!c.broken, quote: c.quote || '' }));
+  }
+  // ── "Let AI draw the pictures" (lib/articleArt.js): a matching set of vector illustrations, drawn in the
+  // background (about a minute) while the editor checks in. Per member per day: 6 sets and 30 redraws (admins: no limit).
+  const artJobs = new Map(), artUse = new Map();
+  const artAllowed = (user, kind) => { if (Fees.isFree(user)) return true; const k = String(user._id) + kind, now = Date.now(), list = (artUse.get(k) || []).filter(t => now - t < 864e5);
+    artUse.set(k, list); if (list.length >= (kind === 'set' ? 6 : 30)) return false; list.push(now); return true; };
+  function artJob(user, work) {
+    const id = require('crypto').randomBytes(9).toString('hex'), job = { owner: String(user._id), status: 'working', step: 'Reading your article…', at: Date.now() };
+    artJobs.set(id, job);
+    for (const [k, j] of artJobs) if (Date.now() - j.at > 30 * 60_000) artJobs.delete(k);
+    work(s => { job.step = s; }).then(r => Object.assign(job, { status: 'done', result: r }), e => Object.assign(job, { status: 'failed', error: e.status ? e.message : 'The AI couldn’t draw that — please try again.' }))
+      .then(() => { if (job.status === 'failed') console.error('[article art]', job.error); });
+    return id;
+  }
+  app.post('/api/articles/illustrate', requireUser, asyncH(async (req, res) => {
+    const off = aiDesign.available(); if (off) return res.status(503).json({ error: off });
+    const title = String(req.body.title || '').trim().slice(0, 120), body = Art.extractCitations(String(req.body.text || '')).body;
+    if (body.trim().length < 200) return res.status(400).json({ error: 'Write a bit more of your article first — the AI draws from what it says.' });
+    const room = Math.max(0, Art.MAX_IMAGES - Math.max(0, Math.min(Art.MAX_IMAGES, parseInt(req.body.have, 10) || 0)));
+    if (!room) return res.status(400).json({ error: `You already have ${Art.MAX_IMAGES} pictures — remove some to make room.` });
+    const parts = Art.blocksOf(body).filter(b => b.p).length;
+    const count = Math.min(room, req.body.count === 'auto' || !req.body.count ? Math.max(2, Math.min(6, 1 + Math.ceil(parts / 3))) : Math.max(1, Math.min(6, parseInt(req.body.count, 10) || 3)));
+    if (!artAllowed(req.user, 'set')) return res.status(429).json({ error: 'You’ve had AI draw 6 sets of pictures today — try again tomorrow.' });
+    res.json({ job: artJob(req.user, step => ArtAI.illustrate(req.user, { title, dek: String(req.body.dek || '').slice(0, 200), text: body, count }, step)), count });
+  }));
+  app.post('/api/articles/redraw', requireUser, asyncH(async (req, res) => {
+    const off = aiDesign.available(); if (off) return res.status(503).json({ error: off });
+    const brief = String(req.body.brief || req.body.caption || '').trim().slice(0, 700);
+    if (brief.length < 5) return res.status(400).json({ error: 'Say what the picture should show.' });
+    if (!artAllowed(req.user, 'redraw')) return res.status(429).json({ error: 'That’s a lot of redraws today — try again tomorrow.' });
+    res.json({ job: artJob(req.user, step => { step('Drawing it again…'); return ArtAI.redraw(req.user, { style: String(req.body.style || 'warm flat editorial illustration with soft gradients').slice(0, 400), brief, note: String(req.body.note || '').slice(0, 300), caption: String(req.body.caption || '').slice(0, 90) }); }) });
+  }));
+  app.get('/api/articles/illustrate/:job', requireUser, (req, res) => {
+    const j = artJobs.get(String(req.params.job));
+    if (!j || j.owner !== String(req.user._id)) return res.status(404).json({ error: 'That drawing job has finished or expired — try again.' });
+    res.json({ status: j.status, step: j.step, error: j.error || '', result: j.status === 'done' ? j.result : null });
+  });
+
+  const artLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'art:' + req.user._id, message: 'You’ve published a lot in the last hour — please try again later.' });
+  app.post('/api/articles', requireUser, artLimit, asyncH(async (req, res) => {
+    if (!req.user.username) return res.status(400).json({ error: 'Choose a username first' });
+    let a; try { a = cleanArticle(req.user, req.body); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+    const slug = String(req.body.slug || '').toLowerCase().trim(), problem = P.slugProblem(slug);
+    if (problem) return res.status(400).json({ error: problem });
+    if (!Fees.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'article' }) >= P.ARTICLE_LIMIT)
+      return res.status(400).json({ error: `You can have up to ${P.ARTICLE_LIMIT} articles. Delete one to write another.` });
+    let p;
+    try { p = await Page.create({ kind: 'article', slug, name: a.title, ownerId: req.user._id, info: { description: a.dek }, content: { source: 'none' }, article: { text: a.text, dek: a.dek, images: a.images } }); }
+    catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
+    try { res.json(await buildArticle(req, p, a)); }
+    catch (e) { await Page.deleteOne({ _id: p._id }); throw e; } // nothing half-made is left behind
+  }));
+  app.put('/api/articles/:id', requireUser, artLimit, asyncH(async (req, res) => {
+    const p = await loadOwned(req, res); if (!p) return;
+    if (p.kind !== 'article') return res.status(400).json({ error: 'That’s not an article' });
+    let a; try { a = cleanArticle(req.user, req.body); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+    res.json(await buildArticle(req, p, a));
+  }));
+
+  // ── games: our-stuff.ca/games/<slug> — Claude designs a Flash2 game from the member's prompt
+  // (lib/gameBuilder.js), test-plays it, and it's shown like any other movie. Builds take a while, so they
+  // run in the background and the game page shows progress. Uses the daily AI design allowance. ──
+  app.get('/games', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'game', categories: Game.GENRES, category: String(req.query.category || '') })));
+  app.get('/games/new', (req, res) => {
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent('/games/new'));
+    if (!req.user.username) return res.redirect('/welcome');
+    send(res, views.gameEditor({ viewer: viewerOf(req), fee: { text: Fees.feeText('game'), free: Fees.isFree(req.user) } }));
+  });
+  app.get('/games/:slug', asyncH(async (req, res, next) => {
+    const p = await Page.findOne({ kind: 'game', slug: String(req.params.slug).toLowerCase() });
+    if (!p) return next();
+    const owner = await User.findById(p.ownerId);
+    const staff = mod.isStaff(req.user), mine = isOwner(req, p), ready = p.content && p.content.source === 'flash';
+    if (!owner || (mod.isBanned(owner) && !staff)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This game’s maker is suspended.' }), 404);
+    if (p.hidden && !mine && !staff) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This game was removed by our moderators.' }), 404);
+    if (!ready && !mine && !staff) return next(); // still being made: as if it didn't exist yet
+    // back from Stripe (or the owner checking in): once it's paid for, the AI starts making it
+    if (mine && p.unpaid && await Fees.sync(p, String(req.query.paid || '')).catch(() => false) && p.game && p.game.status === 'awaiting-payment') {
+      const go = await Page.updateOne({ _id: p._id, 'game.status': 'awaiting-payment' }, { $set: { 'game.status': 'building', 'game.step': 'Designing your game…', 'game.error': '', 'game.startedAt': new Date() } });
+      if (go.modifiedCount) runGame(p, req.user, null, { prompt: p.game.prompt, title: p.name }); // (once, however many times the page loads) — paid for, so no daily AI allowance used
+      p.game.status = 'building'; p.game.step = 'Designing your game…';
+    }
+    if (req.query.paid || req.query.pay) return res.redirect(P.urlOf(p) + (req.query.pay === 'cancelled' && p.unpaid ? '?cancelled=1' : '')); // tidy the address
+    const counted = ready ? await countPageView(req, p).catch(() => false) : false;
+    send(res, views.gameView({ viewer: viewerOf(req), mine, fee: { text: Fees.feeText('game'), days: Fees.UNPAID_DAYS }, cancelled: !!req.query.cancelled,
+      game: Object.assign(gameOut(p), { views: (p.views || 0) + (counted ? 1 : 0), likes: p.likes || 0, liked: await likes.isLiked(req.user, 'page', p._id), hidden: p.hidden, hiddenReason: p.hiddenReason || '' }),
+      owner: { username: owner.username, name: owner.name || owner.username, picture: owner.picture || '' }, src: P.contentSrc(p, MCE_URL) }));
+  }));
+  function gameOut(p) {
+    const g = p.game || {};
+    return { id: String(p._id), slug: p.slug, name: p.name, url: P.urlOf(p), genre: (p.info && p.info.category) || '', description: (p.info && p.info.description) || '',
+      howToPlay: (g.spec && g.spec.howToPlay) || '', prompt: g.prompt || '', status: g.status || 'ready', step: g.step || '', error: g.error || '', canUndo: !!g.prev,
+      changes: (g.changes || []).slice(-5), createdAt: p.createdAt, ready: !!(p.content && p.content.source === 'flash'), unpaid: !!p.unpaid };
+  }
+  // the background build: design (or change) -> test-play -> movie -> live
+  async function runGame(p, user, claimed, job) {
+    const step = s => Page.updateOne({ _id: p._id }, { $set: { 'game.step': s } }).catch(() => {});
+    try {
+      const spec = job.change ? await Game.changeGame({ spec: p.game.spec, request: job.change }, step) : await Game.createGame({ prompt: job.prompt, title: job.title }, step);
+      await step('Putting it on our-stuff.ca…');
+      const keep = { title: spec.title, genre: spec.genre, description: spec.description, howToPlay: spec.howToPlay, background: spec.background, source: spec.source, script: spec.script };
+      const name = job.title || p.name || spec.title;
+      const movie = await FlashMovie.create({ userId: user._id, name: 'Game · ' + name, data: Game.buildMovie(spec, name), published: true });
+      const fresh = await Page.findById(p._id), g = (fresh && fresh.game) || {};
+      if (!fresh) { await FlashMovie.deleteOne({ _id: movie._id }); return; } // deleted while it was being made
+      const oldMovie = fresh.content && fresh.content.movieId, olderMovie = g.prevMovie;
+      await Page.updateOne({ _id: p._id }, { $set: {
+        'info.description': spec.description, 'info.category': spec.genre, content: { source: 'flash', movieId: movie._id },
+        'game.status': 'ready', 'game.step': '', 'game.error': '', 'game.spec': keep,
+        'game.prev': g.spec || null, 'game.prevMovie': oldMovie || null, ...(job.change ? { 'game.changes': (g.changes || []).concat([{ request: job.change, at: new Date() }]).slice(-20) } : {}) } });
+      if (olderMovie) await FlashMovie.deleteOne({ _id: olderMovie, userId: user._id }).catch(() => {}); // keep just the current and the one before (for undo)
+      push(user._id, 'game', { name, url: P.urlOf(fresh), changed: !!job.change });
+    } catch (e) {
+      console.error('[games]', e.message);
+      await aiDesign.release(user, claimed); // failed builds don't count
+      await Page.updateOne({ _id: p._id }, { $set: { 'game.status': 'failed', 'game.step': '', 'game.error': e.status ? e.message : 'The AI builder hit a snag — please try again.' } }).catch(() => {});
+      push(user._id, 'game', { name: p.name, url: P.urlOf(p), failed: true });
+    }
+  }
+  // builds that were running when the server restarted won't finish
+  Page.updateMany({ kind: 'game', 'game.status': 'building' }, { $set: { 'game.status': 'failed', 'game.step': '', 'game.error': 'The build was interrupted by a server restart — please try again (it didn’t use up an AI design).' } })
+    .catch(() => {});
+  const gameLimit = rateLimit({ windowMs: 60 * 60_000, max: 12, keyFn: req => 'gm:' + req.user._id, message: 'That’s a lot of games in an hour — please try again later.' });
+  // one AI design from the member's daily allowance -> claimed, or answers the request and returns null
+  async function claimAI(req, res) {
+    const off = aiDesign.available(); if (off) { res.status(503).json({ error: off }); return null; }
+    const claimed = await aiDesign.claim(req.user, aiNetworks.networkKey(req.ip));
+    if (!claimed.ok) { res.status(claimed.status).json({ error: claimed.error, quota: claimed.quota }); return null; }
+    return claimed;
+  }
+  async function launch(req, res, p, claimed, job) {
+    await Page.updateOne({ _id: p._id }, { $set: { 'game.status': 'building', 'game.step': job.change ? 'Making your change…' : 'Designing your game…', 'game.error': '', 'game.startedAt': new Date() } });
+    runGame(p, req.user, claimed, job); // in the background
+    res.json({ ok: true, url: P.urlOf(p), id: String(p._id) });
+  }
+  async function startGame(req, res, p, job) { const claimed = await claimAI(req, res); if (claimed) return launch(req, res, p, claimed, job); }
+  app.post('/api/games', requireUser, gameLimit, asyncH(async (req, res) => {
+    if (!req.user.username) return res.status(400).json({ error: 'Choose a username first' });
+    const name = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), slug = String(req.body.slug || '').toLowerCase().trim();
+    const prompt = String(req.body.prompt || '').trim().slice(0, 2000);
+    if (name.length < 2) return res.status(400).json({ error: 'Give your game a name' });
+    if (prompt.length < 15) return res.status(400).json({ error: 'Describe your game a little more — what do you do, and how do you win?' });
+    const problem = P.slugProblem(slug); if (problem) return res.status(400).json({ error: problem });
+    if (!Fees.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'game' }) >= P.GAME_LIMIT)
+      return res.status(400).json({ error: `You can have up to ${P.GAME_LIMIT} games. Delete one to make another.` });
+    if (await Page.exists({ kind: 'game', slug })) return res.status(409).json({ error: 'That address is taken — try another' });
+    // members pay first (Stripe Checkout, see lib/pageFees.js) and the AI starts when they're back; admins are free
+    if (!Fees.isFree(req.user)) {
+      if (!Fees.available() || aiDesign.available()) return res.status(503).json({ error: aiDesign.available() || 'Payments are unavailable right now — please try again later.' });
+      let p;
+      try { p = await Page.create({ kind: 'game', slug, name, ownerId: req.user._id, unpaid: true, info: { description: '' }, content: { source: 'none' }, game: { prompt, status: 'awaiting-payment' } }); }
+      catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
+      try { return res.json({ ok: true, url: P.urlOf(p), pay: await Fees.checkout(p, req.user) }); }
+      catch (e) { await Page.deleteOne({ _id: p._id }); throw e; }
+    }
+    const claimed = await claimAI(req, res); if (!claimed) return;
+    let p;
+    try { p = await Page.create({ kind: 'game', slug, name, ownerId: req.user._id, info: { description: '' }, content: { source: 'none' }, game: { prompt, status: 'building' } }); }
+    catch (e) { await aiDesign.release(req.user, claimed); if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
+    return launch(req, res, p, claimed, { prompt, title: name });
+  }));
+  // pay for an unpaid game (again — e.g. after cancelling at Stripe)
+  app.post('/api/games/:id/checkout', requireUser, asyncH(async (req, res) => {
+    const p = await loadGame(req, res); if (!p) return;
+    if (!p.unpaid || await Fees.sync(p).catch(() => false)) return res.json({ paid: true, url: P.urlOf(p) });
+    res.json({ url: await Fees.checkout(p, req.user) });
+  }));
+  const loadGame = async (req, res) => { const p = await loadOwned(req, res); if (p && p.kind !== 'game') { res.status(400).json({ error: 'That’s not a game' }); return null; } return p; };
+  app.post('/api/games/:id/change', requireUser, gameLimit, asyncH(async (req, res) => {
+    const p = await loadGame(req, res); if (!p) return;
+    const g = p.game || {};
+    if (g.status === 'building') return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' });
+    if (p.unpaid && !(await Fees.sync(p).catch(() => false))) return res.status(402).json({ error: `Pay for your game first (${Fees.feeText('game')}) — then the AI makes it.` });
+    const request = String(req.body.request || '').trim().slice(0, 1500);
+    if (!g.spec) return p.paidAt ? launch(req, res, p, null, { prompt: g.prompt, title: p.name }) // the first build failed: try again — free, it's paid for
+      : startGame(req, res, p, { prompt: g.prompt, title: p.name });
+    if (request.length < 5) return res.status(400).json({ error: 'Say what you’d like to change.' });
+    return startGame(req, res, p, { change: request });
+  }));
+  app.post('/api/games/:id/undo', requireUser, asyncH(async (req, res) => {
+    const p = await loadGame(req, res); if (!p) return;
+    const g = p.game || {};
+    if (!g.prev || !g.prevMovie) return res.status(400).json({ error: 'There’s nothing to undo.' });
+    if (g.status === 'building') return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' });
+    await Page.updateOne({ _id: p._id }, { $set: { content: { source: 'flash', movieId: g.prevMovie }, 'game.spec': g.prev, 'game.prev': g.spec, 'game.prevMovie': p.content.movieId,
+      'info.description': g.prev.description || '', 'info.category': g.prev.genre || 'Other', 'game.changes': (g.changes || []).slice(0, -1) } });
+    res.json({ ok: true });
+  }));
+  app.get('/api/games/:id/status', requireUser, asyncH(async (req, res) => {
+    const p = await loadGame(req, res); if (!p) return;
+    const g = p.game || {};
+    res.json({ status: g.status || 'ready', step: g.step || '', error: g.error || '', startedAt: g.startedAt || null, ready: !!(p.content && p.content.source === 'flash') });
+  }));
+
   const createLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'pg:' + req.user._id, message: 'You’ve created a lot of pages — try again later.' });
   app.post('/api/pages', requireUser, createLimit, asyncH(async (req, res) => {
     const kind = req.body.kind === 'business' ? 'business' : 'page';
@@ -262,6 +556,7 @@ module.exports = function mountPages(app, d) {
   setTimeout(sweep, 60_000); setInterval(sweep, 60 * 60_000).unref();
   app.put('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
+    if (p.kind === 'article' || p.kind === 'game') return res.status(400).json({ error: p.kind === 'game' ? 'Games are changed on the game’s page' : 'Articles are changed in the article editor' });
     const set = {};
     if (req.body.name !== undefined) { const n = String(req.body.name).trim().slice(0, 80); if (n.length < 2) return res.status(400).json({ error: 'Give it a name' }); set.name = n; }
     if (req.body.info !== undefined) { const keepLogo = p.info && p.info.logo; set.info = Object.assign(P.cleanInfo(p.kind, req.body.info), keepLogo ? { logo: keepLogo } : {}); }
@@ -290,6 +585,8 @@ module.exports = function mountPages(app, d) {
   app.delete('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     await Promise.all([Page.deleteOne({ _id: p._id }), PageFollow.deleteMany({ pageId: p._id }), require('../models/Like').deleteMany({ kind: 'page', targetId: p._id })]);
+    // an article's movies were made just for it
+    if ((p.kind === 'article' || p.kind === 'game') && p.content) await FlashMovie.deleteMany({ _id: { $in: [p.content.movieId, p.content.phoneMovieId, p.game && p.game.prevMovie].filter(Boolean) }, userId: req.user._id });
     res.json({ ok: true });
   }));
   const logoLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'lg:' + req.user._id, message: 'Too many logo changes — try again later.' });

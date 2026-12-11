@@ -29,6 +29,12 @@ const BASE_URL  = process.env.BASE_URL || `http://localhost:${PORT}`;
 
 // ── Public file storage (served before auth middleware) ───────────────────────
 fs.mkdirSync(path.join(__dirname, 'public', 'media'), { recursive: true });
+// SVG files (members' uploads, AI-drawn article pictures) can carry script; opened directly from this site it
+// would run as magiccatengine.com. Served with a policy that lets them draw and nothing else.
+app.use((req, res, next) => {
+  if (/\.svgz?$/i.test(req.path)) res.set({ 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox", 'X-Content-Type-Options': 'nosniff' });
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
 
 // ── Core middleware ────────────────────────────────────────────────────────────
@@ -1127,9 +1133,15 @@ function mceUploadPhoto(url, file, headers) {
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error('Your page was built but could not be saved (' + (j.error || r.status) + '). Press Save in the ☁ panel to keep it.'); return j; }); })
         .then(function (j) {
           _id = j.id; MCE_CLOUD._hold = false; syncName(); MCE_CLOUD.refresh();
-          return hadLive ? 'draft' : makeLive(j.id).then(function () { return 'live'; });
+          // started on our-stuff.ca: they asked for their profile, so the new build goes live
+          return hadLive && !aiBack ? 'draft' : makeLive(j.id).then(function () { return 'live'; });
         })
-        .then(function (state) { clearInterval(timer); delete ov.dataset.busy; done(state, _id, text); })
+        .then(function (state) {
+          clearInterval(timer); delete ov.dataset.busy;
+          // ...and straight back to it on our-stuff.ca — no stop here
+          if (aiBack) { var to = aiBack; aiBack = null; q('.mai-bar').style.width = '100%'; q('.mai-step').textContent = '🎉 Done — taking you to your profile…'; location.replace(to); return; }
+          done(state, _id, text);
+        })
         .catch(function (e) {
           clearInterval(timer); delete ov.dataset.busy; MCE_CLOUD._hold = false;
           q('.mai-progress').hidden = true; q('.mai-acts').style.display = 'flex'; q('.mai-prompt').disabled = false; q('.mai-site').disabled = false;
@@ -1238,7 +1250,9 @@ function mceUploadPhoto(url, file, headers) {
 
   // Arriving from our-stuff.ca with a prompt and uploads (see /ai-profile): open the builder with them
   // in — and when they asked for it there (auto), build it straight away
-  if (window.MCE_AI_PROFILE) window.addEventListener('load', function () { setTimeout(function () { var A = window.MCE_AI_PROFILE; openAIBuilder(A.prompt, !!A.auto, A.media); }, 400); });
+  // (once it's built, the member goes straight back to their profile on our-stuff.ca — see run())
+  var aiBack = window.MCE_AI_PROFILE && window.MCE_AI_PROFILE.auto && window.MCE_AI_PROFILE.back || null;
+  if (window.MCE_AI_PROFILE) window.addEventListener('load', function () { setTimeout(function () { var A = window.MCE_AI_PROFILE; openAIBuilder(A.prompt, !!A.auto, A.media); }, 150); });
 
   // Auto-restore last saved project on page load
   if (window.MCE_PROFILE && window.MCE_PROFILE.isOwner && window.MCE_PROFILE.data && window.MCE_PROFILE.projectId) {
@@ -2333,7 +2347,8 @@ app.get('/develop/:username', async (req, res, next) => {
 
     let aiProfile = null;
     if (req.session.aiPrompt) {
-      aiProfile = { prompt: req.session.aiPrompt, media: req.session.aiMedia || null, auto: !!req.session.aiAuto };
+      aiProfile = { prompt: req.session.aiPrompt, media: req.session.aiMedia || null, auto: !!req.session.aiAuto,
+        back: (process.env.OURSTUFF_PUBLIC_URL || 'https://our-stuff.ca') + '/' + encodeURIComponent(req.user.username) + '?built=1' }; // where to go once it's built
       delete req.session.aiPrompt; delete req.session.aiMedia; delete req.session.aiAuto;
     }
 
