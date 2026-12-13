@@ -388,17 +388,35 @@ app.post('/internal/contact', (req, res) => {
 const REPORT_REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'impersonation', 'copyright', 'other'];
 const { KINDS } = require('../lib/pages');
 const Comment = require('../models/Comment');
+const { ChatRoom, RoomMessage } = require('../models/ChatRoom');
+const { RadioStation, RadioSub } = require('../models/Radio');
+const { Stream, StreamNote } = require('../models/Stream');
 const reportLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'rp:' + req.user._id, message: 'You’ve sent a lot of reports — please try again later.' });
 app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
   const type = req.body.type, reason = String(req.body.reason || ''), note = String(req.body.note || '').trim().slice(0, 1000);
   if (!REPORT_REASONS.includes(reason)) return res.status(400).json({ error: 'Pick a reason' });
-  let target = null, snapshot = '', messageId = null, pageId = null, commentId = null;
+  let target = null, snapshot = '', messageId = null, pageId = null, commentId = null, roomId = null, roomMessageId = null, stationId = null, streamId = null, streamNoteId = null;
   if (type === 'page') {
     const pg = validId(req.body.pageId) ? await Page.findById(req.body.pageId) : null;
     if (pg) { target = await User.findById(pg.ownerId); pageId = pg._id; snapshot = `${KINDS[pg.kind].label}: ${pg.name} (our-stuff.ca${pageUrl(pg)})`; }
   } else if (type === 'comment') {
     const c = validId(req.body.commentId) ? await Comment.findById(req.body.commentId).lean() : null;
     if (c) { target = await User.findById(c.userId); commentId = c._id; pageId = c.postId; snapshot = c.text.slice(0, 2000); }
+  } else if (type === 'room') {
+    const r = validId(req.body.roomId) ? await ChatRoom.findById(req.body.roomId).lean() : null;
+    if (r) { target = await User.findById(r.ownerId); roomId = r._id; snapshot = `Chatroom: ${r.name} (our-stuff.ca/chatrooms/${r.slug})${r.about ? ' — ' + r.about : ''}`; }
+  } else if (type === 'station') {
+    const s = validId(req.body.stationId) ? await RadioStation.findById(req.body.stationId, '-tracks').lean() : null;
+    if (s) { target = await User.findById(s.ownerId); stationId = s._id; snapshot = `Radio station: ${s.name} (our-stuff.ca/radio/${s.slug})${s.about ? ' — ' + s.about : ''}`; }
+  } else if (type === 'stream') {
+    const s = validId(req.body.streamId) ? await Stream.findById(req.body.streamId).lean() : null;
+    if (s) { target = await User.findById(s.ownerId); streamId = s._id; snapshot = `Stream: ${s.title} (our-stuff.ca/streams/${s._id})${s.about ? ' — ' + s.about : ''}`; }
+  } else if (type === 'streamnote') {
+    const n = validId(req.body.streamNoteId) ? await StreamNote.findById(req.body.streamNoteId).lean() : null;
+    if (n) { target = await User.findById(n.userId); streamNoteId = n._id; streamId = n.streamId; snapshot = n.text.slice(0, 2000); }
+  } else if (type === 'roommessage') {
+    const m = validId(req.body.roomMessageId) ? await RoomMessage.findById(req.body.roomMessageId).lean() : null;
+    if (m) { target = await User.findById(m.userId); roomMessageId = m._id; roomId = m.roomId; snapshot = m.body.slice(0, 2000); }
   } else if (type === 'profile') {
     target = await byUsername(req.body.username);
     if (target) snapshot = `${target.name || ''} (@${target.username}) — profile`;
@@ -411,8 +429,8 @@ app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
   if (!target) return res.status(404).json({ error: 'That couldn’t be found' });
   if (String(target._id) === String(req.user._id)) return res.status(400).json({ error: 'You can’t report yourself' });
   // one open report per person per thing — reporting again just updates it
-  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, pageId, commentId, status: 'open' },
-    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId, pageId, commentId } }, { upsert: true });
+  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, pageId, commentId, roomId, roomMessageId, stationId, streamId, streamNoteId, status: 'open' },
+    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId, pageId, commentId, roomId, roomMessageId, stationId, streamId, streamNoteId } }, { upsert: true });
   res.json({ ok: true });
 }));
 app.get('/api/warnings', requireUser, asyncH(async (req, res) => {
@@ -516,6 +534,7 @@ app.get('/admin-login', (req, res) => {
   res.redirect(admin.ADMIN_URL + '/auth/handoff?t=' + admin.issueToken(req.user._id));
 });
 
+let joinRoom = null, joinStream = null; // (rooms.js and streams.js, mounted below)
 app.get('/api/stream', requireUser, (req, res) => {
   const id = String(req.user._id);
   const set = streams.get(id) || new Set();
@@ -526,6 +545,8 @@ app.get('/api/stream', requireUser, (req, res) => {
   const wasOnline = set.size > 0;
   set.add(res); streams.set(id, set);
   if (!wasOnline) presence(req.user._id, true);
+  if (req.query.room && joinRoom) joinRoom(req, res).catch(e => console.error('[rooms] join', e.message));
+  if (req.query.room && joinStream) joinStream(req, res).catch(e => console.error('[streams] join', e.message));
   const ping = setInterval(() => res.write(': ping\n\n'), 25000);
   req.on('close', () => {
     clearInterval(ping); set.delete(res);
@@ -618,6 +639,12 @@ app.get('/api/analytics', requireUser, asyncH(async (req, res) => {
 }));
 // our-stuff.ca/pages/<name> and /business/<name> (before the /:username catch-all)
 require('./pages')(app, { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod });
+// our-stuff.ca/chatrooms
+joinRoom = require('./rooms')(app, { views, requireUser, pageLogin, asyncH, send, viewerOf, publicUser, validId, rateLimit, mod });
+// our-stuff.ca/streams
+joinStream = require('./streams')(app, { views, push, requireUser, pageLogin, asyncH, send, viewerOf, publicUser, validId, rateLimit, mod });
+// our-stuff.ca/radio
+require('./radio')(app, { views, push, requireUser, pageLogin, asyncH, send, viewerOf, publicUser, validId, rateLimit, mod });
 app.get('/friends', pageLogin, (req, res) => send(res, views.friends({ viewer: viewerOf(req), mce: MCE_URL })));
 app.get('/inbox', pageLogin, (req, res) => send(res, views.inbox({ viewer: viewerOf(req), mce: MCE_URL })));
 app.get('/messages', pageLogin, (req, res) => send(res, views.messages({ viewer: viewerOf(req), with: null })));
@@ -647,7 +674,7 @@ app.use((err, req, res, next) => {
 
 (async () => {
   await connectMongo();
-  await Promise.all([Friendship.init(), Message.init()]);
+  await Promise.all([Friendship.init(), Message.init(), ChatRoom.init(), RoomMessage.init(), RadioStation.init(), RadioSub.init(), Stream.init(), StreamNote.init()]);
   app.listen(PORT, () => console.log(`our-stuff.ca listening on ${BASE_URL} (port ${PORT})`));
 })().catch(e => { console.error(e); process.exit(1); });
 

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   // OS is the page script's global helper (declared with const, so not on window)
-  if (typeof OS === 'undefined' || !OS.me || !OS.me.hasUsername || /^\/messages(\/|$)/.test(location.pathname)) return;
+  if (typeof OS === 'undefined' || !OS.me || !OS.me.hasUsername || /^\/messages(\/|$)/.test(location.pathname) || window.ROOM_ID) return;
   OS.chatDock = true; // the page script leaves new-message alerts to the dock
 
   var MAX_WINDOWS = 3, KEY = 'os.chatdock';

@@ -18,6 +18,12 @@ const { Flag, Warning, IpBan, AuditLog, Appeal } = require('../models/Moderation
 const { Page } = require('../models/Page');
 const Comment = require('../models/Comment');
 const Comments = require('../lib/comments');
+const { ChatRoom, RoomMessage } = require('../models/ChatRoom');
+const Rooms = require('../lib/rooms');
+const { RadioStation } = require('../models/Radio');
+const Air = require('../lib/radioAir');
+const { Stream, StreamNote } = require('../models/Stream');
+const Streams = require('../lib/streams');
 const { urlOf: urlOfPage } = require('../lib/pages');
 const mod = require('../lib/moderation');
 const { deleteAccount } = require('../lib/deleteAccount');
@@ -135,6 +141,11 @@ async function flagsOut(rows) {
   const msgIds = rows.filter(f => f.messageId).map(f => f.messageId);
   const live = new Set((await Message.find({ _id: { $in: msgIds } }, '_id').lean()).map(m => String(m._id)));
   const liveC = new Set((await Comment.find({ _id: { $in: rows.filter(f => f.commentId).map(f => f.commentId) } }, '_id').lean()).map(c => String(c._id)));
+  const liveR = new Set((await RoomMessage.find({ _id: { $in: rows.filter(f => f.roomMessageId).map(f => f.roomMessageId) } }, '_id').lean()).map(m => String(m._id)));
+  const rooms = new Map((await ChatRoom.find({ _id: { $in: rows.filter(f => f.roomId).map(f => f.roomId) } }, 'slug name hidden').lean()).map(r => [String(r._id), { id: String(r._id), name: r.name, hidden: !!r.hidden, url: SITE_URL + Rooms.urlOf(r) }]));
+  const liveN = new Set((await StreamNote.find({ _id: { $in: rows.filter(f => f.streamNoteId).map(f => f.streamNoteId) } }, '_id').lean()).map(n => String(n._id)));
+  const streams = new Map((await Stream.find({ _id: { $in: rows.filter(f => f.streamId).map(f => f.streamId) } }, 'title hidden').lean()).map(s => [String(s._id), { id: String(s._id), name: s.title, hidden: !!s.hidden, url: SITE_URL + Streams.urlOf(s) }]));
+  const stations = new Map((await RadioStation.find({ _id: { $in: rows.filter(f => f.stationId).map(f => f.stationId) } }, 'slug name hidden').lean()).map(s => [String(s._id), { id: String(s._id), name: s.name, hidden: !!s.hidden, url: SITE_URL + '/radio/' + s.slug }]));
   const reports = await Flag.aggregate([{ $match: { targetUser: { $in: rows.map(f => f.targetUser) }, status: 'open' } }, { $group: { _id: '$targetUser', n: { $sum: 1 } } }]);
   const openBy = new Map(reports.map(r => [String(r._id), r.n]));
   const pages = new Map((await Page.find({ _id: { $in: rows.filter(f => f.pageId).map(f => f.pageId) } }, 'kind slug name hidden').lean()).map(p => [String(p._id), p]));
@@ -145,6 +156,9 @@ async function flagsOut(rows) {
       createdAt: f.createdAt, resolvedBy: f.resolvedBy || '', resolvedAt: f.resolvedAt || null, resolution: f.resolution || '',
       messageId: f.messageId ? String(f.messageId) : null, messageExists: f.messageId ? live.has(String(f.messageId)) : null,
       commentExists: f.commentId ? liveC.has(String(f.commentId)) : null,
+      roomMessageExists: f.roomMessageId ? liveR.has(String(f.roomMessageId)) : null, room: (f.roomId && rooms.get(String(f.roomId))) || null,
+      streamNoteExists: f.streamNoteId ? liveN.has(String(f.streamNoteId)) : null, stream: (f.streamId && streams.get(String(f.streamId))) || null,
+      station: (f.stationId && stations.get(String(f.stationId))) || null,
       page: f.pageId && pages.get(String(f.pageId)) ? (p => ({ id: String(p._id), kind: p.kind, name: p.name, hidden: !!p.hidden, url: SITE_URL + urlOfPage(p) }))(pages.get(String(f.pageId))) : null,
       target: t ? userOut(t) : null, targetOpenReports: openBy.get(String(f.targetUser)) || 0,
       reporter: r ? { id: String(r._id), username: r.username, name: r.name } : null,
@@ -180,6 +194,53 @@ api.post('/flags/:id/delete-comment', need('moderate'), asyncH(async (req, res) 
   const c = await Comment.findById(f.commentId); if (c) await Comments.remove(c);
   await Flag.updateMany({ commentId: f.commentId, status: 'open' }, { status: 'actioned', resolution: 'Comment deleted', resolvedBy: req.staff.email, resolvedAt: new Date() });
   mod.audit(req.staff, 'delete-comment', f.commentId, f.snapshot);
+  res.json({ ok: true });
+}));
+
+api.post('/flags/:id/delete-room-message', need('moderate'), asyncH(async (req, res) => {
+  const f = validId(req.params.id) && await Flag.findById(req.params.id);
+  if (!f || !f.roomMessageId) return res.status(404).json({ error: 'Report not found' });
+  const m = await RoomMessage.findById(f.roomMessageId); if (m) await Rooms.unsay(m);
+  await Flag.updateMany({ roomMessageId: f.roomMessageId, status: 'open' }, { status: 'actioned', resolution: 'Chatroom message deleted', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, 'delete-room-message', f.roomMessageId, f.snapshot);
+  res.json({ ok: true });
+}));
+api.post('/flags/:id/delete-stream-note', need('moderate'), asyncH(async (req, res) => {
+  const f = validId(req.params.id) && await Flag.findById(req.params.id);
+  if (!f || !f.streamNoteId) return res.status(404).json({ error: 'Report not found' });
+  const n = await StreamNote.findById(f.streamNoteId); if (n) await Streams.unsay(n);
+  await Flag.updateMany({ streamNoteId: f.streamNoteId, status: 'open' }, { status: 'actioned', resolution: 'Message deleted', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, 'delete-stream-note', f.streamNoteId, f.snapshot);
+  res.json({ ok: true });
+}));
+// Stop and hide a stream (staff bring one back from the stream's own page)
+api.post('/streams/:id/hide', need('moderate'), asyncH(async (req, res) => {
+  const s = validId(req.params.id) && await Stream.findById(req.params.id).lean();
+  if (!s) return res.status(404).json({ error: 'Stream not found' });
+  const reason = String(req.body.reason || '').trim().slice(0, 300);
+  await Streams.setHidden(s, true, reason, req.staff.email);
+  await Flag.updateMany({ type: 'stream', streamId: s._id, status: 'open' }, { status: 'actioned', resolution: 'Stream hidden', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, 'stream-hide', Streams.urlOf(s), reason);
+  res.json({ ok: true });
+}));
+// Take a radio station off the air (staff bring one back from the station's own page)
+api.post('/stations/:id/hide', need('moderate'), asyncH(async (req, res) => {
+  const s = validId(req.params.id) && await RadioStation.findById(req.params.id, 'slug').lean();
+  if (!s) return res.status(404).json({ error: 'Station not found' });
+  const reason = String(req.body.reason || '').trim().slice(0, 300);
+  await RadioStation.updateOne({ _id: s._id }, { $set: { hidden: true, hiddenReason: reason || 'Breaks our rules', hiddenBy: req.staff.email } }); Air.silence(s._id);
+  await Flag.updateMany({ type: 'station', stationId: s._id, status: 'open' }, { status: 'actioned', resolution: 'Station hidden', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, 'station-hide', '/radio/' + s.slug, reason);
+  res.json({ ok: true });
+}));
+// Hide a chatroom (staff bring one back from the room's own page)
+api.post('/rooms/:id/hide', need('moderate'), asyncH(async (req, res) => {
+  const r = validId(req.params.id) && await ChatRoom.findById(req.params.id);
+  if (!r) return res.status(404).json({ error: 'Chatroom not found' });
+  const reason = String(req.body.reason || '').trim().slice(0, 300);
+  await Rooms.setHidden(r, true, reason, req.staff.email);
+  await Flag.updateMany({ type: 'room', roomId: r._id, status: 'open' }, { status: 'actioned', resolution: 'Chatroom hidden', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, 'room-hide', Rooms.urlOf(r), reason);
   res.json({ ok: true });
 }));
 

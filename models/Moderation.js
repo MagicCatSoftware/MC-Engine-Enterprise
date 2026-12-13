@@ -4,11 +4,16 @@ const ObjectId = mongoose.Schema.Types.ObjectId;
 
 // Someone reported a profile or a message
 const flagSchema = new mongoose.Schema({
-  type:       { type: String, enum: ['profile', 'message', 'page', 'comment'], required: true },
+  type:       { type: String, enum: ['profile', 'message', 'page', 'comment', 'room', 'roommessage', 'station', 'stream', 'streamnote'], required: true },
   targetUser: { type: ObjectId, ref: 'User', required: true, index: true }, // whose content it is
   messageId:  ObjectId,                                                    // for type 'message'
   commentId:  ObjectId,                                                    // for type 'comment' (pageId is then the post)
   pageId:     ObjectId,                                                    // for type 'page' (pages and businesses)
+  roomId:     ObjectId,                                                    // for types 'room' and 'roommessage' (chatrooms)
+  stationId:  ObjectId,                                                    // for type 'station' (radio)
+  streamId:   ObjectId,                                                    // for types 'stream' and 'streamnote' (live video, and its chat and comments)
+  streamNoteId: ObjectId,                                                  // for type 'streamnote'
+  roomMessageId: ObjectId,                                                 // for type 'roommessage'
   reporter:   { type: ObjectId, ref: 'User', required: true },
   reason:     { type: String, required: true },
   note:       String,

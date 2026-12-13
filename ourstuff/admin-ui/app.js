@@ -72,6 +72,24 @@
       function (form) { return api('POST', '/users/' + u.id + '/ban', { days: form.days.value, reason: form.reason.value, flagId: flagId }); },
       function () { toast('Account banned'); done(); });
   }
+  function hideStation(s, done) {
+    modal('<h2>Hide “' + esc(s.name) + '”</h2><p class="muted">The station goes off the air for everyone and leaves the Radio page. The person who runs it sees your reason. To bring it back, open the station and press “Bring back”.</p>' +
+      '<label>Reason (the person who runs it sees it)</label><input name="reason" maxlength="300" required placeholder="e.g. Plays music without permission"><span data-submit="Hide station" data-danger></span>',
+      function (form) { return api('POST', '/stations/' + s.id + '/hide', { reason: form.reason.value }); },
+      function () { toast('Hidden'); refreshCount(); done(); });
+  }
+  function hideStream(s, done) {
+    modal('<h2>Hide “' + esc(s.name) + '”</h2><p class="muted">If it’s live, it stops for everyone. It leaves the Streams page. The person who runs it sees your reason. To bring it back, open the stream and press “Bring back”.</p>' +
+      '<label>Reason (the person who runs it sees it)</label><input name="reason" maxlength="300" required placeholder="e.g. Shows a film without permission"><span data-submit="Hide stream" data-danger></span>',
+      function (form) { return api('POST', '/streams/' + s.id + '/hide', { reason: form.reason.value }); },
+      function () { toast('Hidden'); refreshCount(); done(); });
+  }
+  function hideRoom(r, done) {
+    modal('<h2>Hide “' + esc(r.name) + '”</h2><p class="muted">The chatroom closes for everyone in it and leaves the library. The person who runs it sees your reason. To bring it back, open the room and press “Bring back”.</p>' +
+      '<label>Reason (the person who runs it sees it)</label><input name="reason" maxlength="300" required placeholder="e.g. Set up to harass another member"><span data-submit="Hide chatroom" data-danger></span>',
+      function (form) { return api('POST', '/rooms/' + r.id + '/hide', { reason: form.reason.value }); },
+      function () { toast('Hidden'); refreshCount(); done(); });
+  }
   function hidePage(p, done) {
     var what = p.kind === 'business' ? 'business' : p.kind === 'post' ? 'post' : 'page';
     modal('<h2>Hide “' + esc(p.name) + '”</h2><p class="muted">The ' + what + ' disappears from our-stuff.ca, the directory and search. Its owner still sees it, with your reason, and can appeal. Open reports about it are closed.</p>' +
@@ -128,14 +146,19 @@
 
   function repCard(f) {
     var t = f.target;
-    var typeLabel = f.type === 'message' ? 'Message' : f.type === 'comment' ? 'Comment' : f.type === 'page' ? (f.page && f.page.kind === 'business' ? 'Business' : f.page && f.page.kind === 'post' ? 'Post' : 'Page') : 'Profile';
-    return '<div class="rep" data-id="' + f.id + '"><div><div class="top"><span class="pill ' + (f.status === 'open' ? 'warn' : 'dim') + '">' + typeLabel + '</span>' + (f.page && f.page.hidden ? '<span class="pill bad">hidden</span>' : '') + '<span class="reason">' + esc(REASONS[f.reason] || f.reason) + '</span><span class="muted small">reported ' + ago(f.createdAt) + (f.reporter ? ' by @' + esc(f.reporter.username || f.reporter.name) : '') + '</span></div>' +
+    var typeLabel = f.type === 'message' ? 'Message' : f.type === 'comment' ? 'Comment' : f.type === 'room' ? 'Chatroom' : f.type === 'station' ? 'Radio station' : f.type === 'stream' ? 'Stream' : f.type === 'streamnote' ? 'Stream chat or comment' : f.type === 'roommessage' ? 'Chatroom message' : f.type === 'page' ? (f.page && f.page.kind === 'business' ? 'Business' : f.page && f.page.kind === 'post' ? 'Post' : 'Page') : 'Profile';
+    return '<div class="rep" data-id="' + f.id + '"><div><div class="top"><span class="pill ' + (f.status === 'open' ? 'warn' : 'dim') + '">' + typeLabel + '</span>' + ((f.page && f.page.hidden) || (f.room && f.room.hidden) || (f.station && f.station.hidden) || (f.stream && f.stream.hidden) ? '<span class="pill bad">hidden</span>' : '') + (f.type === 'roommessage' && f.room ? '<span class="muted small">in ' + esc(f.room.name) + '</span>' : '') + '<span class="reason">' + esc(REASONS[f.reason] || f.reason) + '</span><span class="muted small">reported ' + ago(f.createdAt) + (f.reporter ? ' by @' + esc(f.reporter.username || f.reporter.name) : '') + '</span></div>' +
       (t ? '<div style="margin-top:8px" class="row"><a href="#/users/' + t.id + '">' + who(t) + '</a>' + badges(Object.assign({}, t, { openReports: f.targetOpenReports })) + '</div>' : '<div class="muted">Account deleted</div>') + '</div><div></div>' +
       (f.snapshot ? '<div class="quote">' + esc(f.snapshot) + '</div>' : '') +
       (f.note ? '<div class="muted small" style="grid-column:1/-1">Reporter’s note: ' + esc(f.note) + '</div>' : '') +
       (f.status === 'open' ? '<div class="acts">' + (t ? '<a class="btn ghost sm" href="#/users/' + t.id + '">View user</a>' + (t.username ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + SITE + '/' + esc(t.username) + '">Open profile ↗</a>' : '') : '') +
         (f.type === 'message' && f.messageExists ? '<button class="btn ghost sm" data-a="delmsg">Delete message</button>' : '') +
         (f.type === 'comment' && f.commentExists ? '<button class="btn ghost sm" data-a="delcom">Delete comment</button>' : '') +
+        (f.type === 'roommessage' && f.roomMessageExists ? '<button class="btn ghost sm" data-a="delroom">Delete message</button>' : '') +
+        (f.type === 'streamnote' && f.streamNoteExists ? '<button class="btn ghost sm" data-a="delnote">Delete message</button>' : '') +
+        (f.stream ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.stream.url) + '">Open stream ↗</a>' + (f.stream.hidden || f.type !== 'stream' ? '' : '<button class="btn ghost sm" data-a="hidestream">Hide stream…</button>') : '') +
+        (f.station ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.station.url) + '">Open station ↗</a>' + (f.station.hidden ? '' : '<button class="btn ghost sm" data-a="hidestation">Hide station…</button>') : '') +
+        (f.room ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.room.url) + '">Open chatroom ↗</a>' + (f.room.hidden || f.type !== 'room' ? '' : '<button class="btn ghost sm" data-a="hideroom">Hide chatroom…</button>') : '') +
         (f.page ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.page.url) + '">Open ' + (f.page.kind === 'business' ? 'business' : f.page.kind === 'post' ? 'post' : 'page') + ' ↗</a>' + (f.page.hidden || f.type === 'comment' ? '' : '<button class="btn ghost sm" data-a="hidepage">Hide ' + (f.page.kind === 'business' ? 'business' : f.page.kind === 'post' ? 'post' : 'page') + '…</button>') : '') +
         (t && t.role !== 'superadmin' ? '<button class="btn ghost sm" data-a="warn">Warn…</button>' + (t.banned ? '' : '<button class="btn danger sm" data-a="ban">Ban…</button>') : '') +
         '<button class="btn sm" data-a="dismiss">Dismiss</button><button class="btn ghost sm" data-a="done">Mark handled</button></div>'
@@ -148,16 +171,19 @@
       var a = b.dataset.a;
       if (a === 'warn') return warnUser(f.target, f.id, again);
       if (a === 'hidepage') return hidePage(f.page, again);
+      if (a === 'hidestream') return hideStream(f.stream, again);
+      if (a === 'hidestation') return hideStation(f.station, again);
+      if (a === 'hideroom') return hideRoom(f.room, again);
       if (a === 'ban') return banUser(f.target, f.id, again);
       b.disabled = true;
-      var p = a === 'delmsg' ? api('POST', '/flags/' + f.id + '/delete-message') : a === 'delcom' ? api('POST', '/flags/' + f.id + '/delete-comment') : api('POST', '/flags/' + f.id + '/resolve', { status: a === 'done' ? 'actioned' : 'dismissed' });
-      p.then(function () { toast(a === 'delmsg' ? 'Message deleted' : a === 'delcom' ? 'Comment deleted' : a === 'done' ? 'Marked handled' : 'Report dismissed'); refreshCount(); again(); }, function (err) { toast(err.message); b.disabled = false; });
+      var p = a === 'delmsg' ? api('POST', '/flags/' + f.id + '/delete-message') : a === 'delcom' ? api('POST', '/flags/' + f.id + '/delete-comment') : a === 'delroom' ? api('POST', '/flags/' + f.id + '/delete-room-message') : a === 'delnote' ? api('POST', '/flags/' + f.id + '/delete-stream-note') : api('POST', '/flags/' + f.id + '/resolve', { status: a === 'done' ? 'actioned' : 'dismissed' });
+      p.then(function () { toast(a === 'delmsg' || a === 'delroom' || a === 'delnote' ? 'Message deleted' : a === 'delcom' ? 'Comment deleted' : a === 'done' ? 'Marked handled' : 'Report dismissed'); refreshCount(); again(); }, function (err) { toast(err.message); b.disabled = false; });
     });
   }
 
   function reports(params) {
     var closed = params.get('status') === 'closed';
-    main().innerHTML = '<div class="head"><h1>Reports</h1><p>Profiles and messages people reported. Oldest first, so nothing waits too long.</p></div>' +
+    main().innerHTML = '<div class="head"><h1>Reports</h1><p>Profiles, messages, chatrooms and other things people reported. Oldest first, so nothing waits too long.</p></div>' +
       '<div class="tools"><div class="chips"><a class="chip' + (closed ? '' : ' on') + '" href="#/reports">Open</a><a class="chip' + (closed ? ' on' : '') + '" href="#/reports?status=closed">Handled</a></div></div><div class="card" id="reps"><div class="empty">Loading…</div></div>';
     api('GET', '/flags' + (closed ? '?status=closed' : '')).then(function (list) {
       var el = document.getElementById('reps');
