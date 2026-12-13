@@ -414,6 +414,20 @@ var Flicker = (function () {
   var mctx = null;
   function fontStr(o) { return (o.italic ? 'italic ' : '') + (o.weight || (o.bold ? 'bold' : 'normal')) + ' ' + o.fontSize + 'px ' + (o.font || 'sans-serif'); }
   function setSpacing(ctx, o) { if ('letterSpacing' in ctx) ctx.letterSpacing = (o.letterSpacing || 0) + 'px'; }
+  // Rich text (o.rich): a word starting with \u0001 is drawn bold, with \u0002 italic -> runs of [words, kind]
+  function richRuns(l) {
+    var out = [], last = null;
+    l.split(' ').forEach(function (w, i) {
+      var k = /^[\u0001\u0002]/.test(w) ? w[0] : '', t = (i ? ' ' : '') + w.replace(/[\u0001\u0002]/g, '');
+      if (last && last[1] === k) last[0] += t; else out.push(last = [t, k]);
+    });
+    return out;
+  }
+  function richFont(o, k) { return fontStr(k === '\u0001' ? { italic: o.italic, weight: Math.max(700, +o.weight || 0), fontSize: o.fontSize, font: o.font } : k ? { italic: true, weight: o.weight, bold: o.bold, fontSize: o.fontSize, font: o.font } : o); }
+  function lineW(ctx, o, l) {
+    if (!o.rich) return ctx.measureText(l).width;
+    var w = 0; richRuns(l).forEach(function (r) { ctx.font = richFont(o, r[1]); w += ctx.measureText(r[0]).width; }); ctx.font = fontStr(o); return w;
+  }
   // Lines to draw: explicit newlines, plus word wrap when the text box has a width (o.wrap)
   function textLines(o, ctx) {
     var paras = String(o.text == null ? '' : o.text).split('\n'), ww = o.wrap > 0 ? o.wrap : 0;
@@ -423,7 +437,7 @@ var Flicker = (function () {
       var line = '';
       p.split(' ').forEach(function (word) {
         var t = line ? line + ' ' + word : word;
-        if (line && ctx.measureText(t).width > ww) { out.push(line); line = word; } else line = t;
+        if (line && lineW(ctx, o, t) > ww) { out.push(line); line = word; } else line = t;
       });
       out.push(line);
     });
@@ -438,7 +452,7 @@ var Flicker = (function () {
     if (!mctx) mctx = document.createElement('canvas').getContext('2d');
     mctx.font = fontStr(o); setSpacing(mctx, o);
     var lines = textLines(o, mctx), w = 0;
-    lines.forEach(function (l) { w = Math.max(w, mctx.measureText(l).width); });
+    lines.forEach(function (l) { w = Math.max(w, lineW(mctx, o, l)); });
     if (o.wrap > 0) w = Math.max(w, o.wrap);
     return { w: Math.max(4, w), h: Math.max(1, lines.length) * lineH(o) };
   }
@@ -480,7 +494,11 @@ var Flicker = (function () {
       ctx.textAlign = al; var tx = al === 'left' ? -tm.w / 2 : al === 'right' ? tm.w / 2 : 0;
       var lines = textLines(o, ctx), lh = lineH(o), y0 = -(lines.length - 1) * lh / 2;
       ctx.fillStyle = o.fill || '#000';
-      lines.forEach(function (l, i) { ctx.fillText(l, tx, y0 + i * lh); });
+      lines.forEach(function (l, i) {
+        if (!o.rich) { ctx.fillText(l, tx, y0 + i * lh); return; }
+        var X = tx - (al === 'left' ? 0 : lineW(ctx, o, l) / (al === 'right' ? 1 : 2)); ctx.textAlign = 'left';
+        richRuns(l).forEach(function (r) { ctx.font = richFont(o, r[1]); ctx.fillText(r[0], X, y0 + i * lh); X += ctx.measureText(r[0]).width; });
+      });
     } else {
       ctx.beginPath();
       if (o.type === 'rect') {

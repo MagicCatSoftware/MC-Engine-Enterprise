@@ -51,6 +51,7 @@ app.disable('x-powered-by');
 // admin.our-stuff.ca is its own app (own session, own pages) — see admin.js
 app.use((req, res, next) => (req.hostname === admin.HOST ? admin.app(req, res, next) : next()));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false }));
+app.use('/api/articles', express.json({ limit: '1mb' })); // long articles, with tables
 app.use(express.json({ limit: '64kb' }));
 app.use(session({
   name: 'os.sid',

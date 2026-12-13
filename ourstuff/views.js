@@ -402,6 +402,10 @@ a.htag{color:var(--accent);text-decoration:none;font-weight:700}a.htag:hover{tex
 .artsrc{margin:6px 0 0;padding-left:28px;display:flex;flex-direction:column;gap:9px}.artsrc li{line-height:1.4}.artsrc li::marker{color:var(--red);font-weight:800}
 .artsrc a{font-weight:800;color:var(--ink);text-decoration:none}.artsrc a:hover{color:var(--red);text-decoration:underline}.artsrc span{display:block;color:var(--dim);font-size:14px}
 .arttext{margin-top:16px;padding:16px 22px}.arttext summary{cursor:pointer;font-weight:800}.arttext article{max-width:720px;margin:14px auto 6px;font-size:18px;line-height:1.7}
+.worddrop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;border-style:dashed;border-width:2px}.worddrop>div:first-child{flex:1 1 320px}.worddrop h2{margin:0 0 4px}.worddrop p{margin:0}.worddrop .aiprog,.worddrop .hint{flex:1 1 100%;margin:0}.worddrop .hint:empty{display:none}.worddrop.over{border-color:var(--red);background:#fff4f2}.worddrop.busy .btn{opacity:.5;pointer-events:none}
+.artclean{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.artclean .hint{margin:0}.artchanges{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.artchanges summary,.artmarks summary{cursor:pointer;font-weight:800}.artchanges ul{margin:10px 0;padding-left:20px;max-height:300px;overflow:auto}.artchanges li{margin:6px 0}.artchanges li span{display:block;color:var(--dim);font-size:14px;overflow-wrap:anywhere}.artmarks ul{margin:8px 0 0;padding-left:20px}
+.artno{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px}
+.arttable{overflow-x:auto;margin:20px 0}.arttable table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}.arttable caption{font-weight:800;text-align:left;padding-bottom:8px}.arttable th{background:var(--red);color:#fff;text-align:left}.arttable th,.arttable td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:normal}.arttable tbody tr:nth-child(odd){background:#f7f7f7}.arttext blockquote{margin:20px 0;padding:12px 18px;border-left:5px solid var(--red);background:#fff4f2;border-radius:8px}.arttext h3{font-size:21px;margin:26px 0 8px}.arttext article ul,.arttext article ol{margin:0 0 16px;padding-left:26px}
 .arttext h2{font-size:26px;margin:34px 0 12px;padding-left:14px;border-left:5px solid var(--red);line-height:1.2}.arttext p{margin:0 0 16px}.arttext figure{margin:20px 0}.arttext img{border-radius:12px;display:block;margin:0 auto;max-width:100%;height:auto}.arttext article{overflow-wrap:anywhere}.arttext figcaption{color:var(--dim);font-size:15px;text-align:center;margin-top:6px}
 .esec{padding:20px 22px;margin-top:16px}
 .esec h2{font-size:21px}
@@ -2063,18 +2067,29 @@ function articleEditor({ viewer, article }) {
   const body = `<main class="page narrow peditor arteditor">
     <p><a class="sub" href="${a ? esc(a.url) : '/articles'}">← ${a ? 'Back to the article' : 'Articles'}</a></p>
     <h1>${a ? 'Edit your article' : 'Write an article'}</h1>
-    <p class="sub">Write it your way and add your pictures. The AI turns it into an interactive <b>Flash2</b> read in our-stuff.ca’s own style — a cover, pages to flip through, your pictures and a few pull quotes. <b>It never changes your words.</b></p>
+    <p class="sub">Write it your way and add your pictures. The AI turns it into an interactive <b>Flash2</b> read in our-stuff.ca’s own style — a cover, pages to flip through, your pictures, tables, charts and a few pull quotes. It tidies up leftovers and repeats, but <b>never writes a word of its own</b>.</p>
     <form id="af" novalidate>
+      <section class="card esec worddrop" id="wordBox"><div><h2>📄 ${a ? 'Replace it with a Word document' : 'Have it in Microsoft Word?'}</h2>
+        <p class="sub">Add your <b>.docx</b> file (or drop it here). Headings, tables, charts, pictures, lists, quotes, links and footnotes all come across, and you can change anything before it’s published.</p></div>
+        <label class="btn primary" id="wordBtn">Choose a Word file<input type="file" accept=".docx,.docm,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
+        <div class="aiprog" id="wordProg" hidden><i></i></div><div class="hint" id="wordMsg" role="status"></div></section>
       <section class="card esec"><h2>The article</h2>
         <label>Title<input name="title" maxlength="120" required value="${a ? esc(a.title) : ''}" placeholder="A slow weekend on the Halifax waterfront"></label>
         ${a ? `<p class="sub addr">Address: <a href="${esc(a.url)}">our-stuff.ca${esc(a.url)}</a></p>`
           : `<label>Address<div class="slugrow"><span>our-stuff.ca/articles/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>`}
         <label>Summary <span class="sub" style="font-weight:400">· optional — one line under the title (the AI writes one if you don’t)</span><input name="dek" maxlength="200" value="${a ? esc(a.dek) : ''}" placeholder="Fog, ferries and far too many fish and chips."></label>
-        <label>Your words<textarea name="text" rows="18" maxlength="40000" required placeholder="Start writing… Leave a blank line between paragraphs.">${a ? esc(a.text) : ''}</textarea></label>
+        <label>Your words<textarea name="text" rows="18" maxlength="80000" required placeholder="Start writing… Leave a blank line between paragraphs.">${a ? esc(a.text) : ''}</textarea></label>
         <p class="hint" id="wc">Leave a blank line between paragraphs. Start a line with <b>#</b> for a heading of your own, like <b># The harbour</b>. Add <b>#hashtags</b> (no space after the #) so people can find it.</p>
+        <details class="hint artmarks"><summary>Lists, tables, pictures in an exact spot…</summary><ul>
+          <li><b>### Smaller heading</b> inside a section, <b>**bold**</b> and <b>*italic*</b></li>
+          <li><b>- item</b> or <b>1. item</b> on lines of their own make a list, <b>&gt; words</b> makes a quote box</li>
+          <li><b>[Picture 2]</b> on its own line puts your second picture right there</li>
+          <li>A table is one line per row: <b>| Boat | Seen |</b>, then <b>| --- | --- |</b> under the headings, then the rows. Put <b>[Table: Its title]</b> above it, or <b>[Chart: bar: Its title]</b> (bar, line or pie) to draw the numbers as a chart.</li></ul></details>
+        <div class="artclean"><button type="button" class="btn small" id="cleanBtn">🧹 Clean it up now</button><span class="hint" id="cleanMsg" role="status"></span></div>
+        <details class="artchanges" id="cleanList" hidden></details>
         <p class="hint">📚 <b>Citations:</b> paste links where you use them, and/or end with a <b>Sources</b> (or <b>References</b>) list — one per line, like <b>[1] Statistics Canada, 2021 Census — https://…</b>. They’re numbered, each link is checked, and they appear as a Sources page at the end of your article. Sources you name in the text (“according to the CBC…”) are found too.</p>
       </section>
-      <section class="card esec"><h2>Pictures <span class="sub" style="font-weight:400;font-size:15px">· up to 8, optional</span></h2>
+      <section class="card esec"><h2>Pictures <span class="sub" style="font-weight:400;font-size:15px">· up to 20, optional</span></h2>
         <p class="sub">The AI puts each one next to the part of your story it belongs with. Add a caption if you like, and tap ★ to choose the cover — or let the AI pick.</p>
         <div class="artpics" id="pics"></div>
         <div class="artdraw"><label class="btn small" id="addPic">＋ Add pictures<input type="file" accept="image/*" multiple hidden></label>
@@ -2085,7 +2100,8 @@ function articleEditor({ viewer, article }) {
         <p class="hint" id="picMsg"></p>
       </section>
       <section class="card esec">
-        <label class="artai"><input type="checkbox" name="ai" checked> ✨ <b>Let the AI lay it out</b> <span class="sub" style="font-weight:400">— sections, headings where you have none, picture placement and pull quotes. Untick for a plain automatic layout.</span></label>
+        <label class="artai" style="margin-bottom:12px!important"><input type="checkbox" name="clean" checked> <span>🧹 <b>Clean it up first</b> <span class="sub" style="font-weight:400">— takes out repeated statements, web page and chatbot leftovers, stray marks and page numbers, and rebuilds tables and lists that were pasted as loose lines. It never adds or rewords anything, and you can always put your own version back.</span></span></label>
+        <label class="artai"><input type="checkbox" name="ai" checked> <span>✨ <b>Let the AI lay it out</b> <span class="sub" style="font-weight:400">— sections, headings where you have none, picture placement and pull quotes. Untick for a plain automatic layout.</span></span></label>
       </section>
       <div class="aiprog" id="prog" hidden><i></i></div><p class="hint" id="step"></p>
       <p class="hint bad" id="err"></p>
@@ -2093,8 +2109,8 @@ function articleEditor({ viewer, article }) {
     </form>
   </main>`;
   const script = `
-  const ART = ${json(a ? { id: a.id, url: a.url, cover: a.cover, images: a.images } : null)};
-  const f = document.getElementById('af'), err = document.getElementById('err'), MAX = 8;
+  const ART = ${json(a ? { id: a.id, url: a.url, cover: a.cover, images: a.images, filter: a.filter || null } : null)};
+  const f = document.getElementById('af'), err = document.getElementById('err'), MAX = 20;
   let pics = ART ? ART.images.map(i => Object.assign({}, i)) : [], cover = ART ? ART.cover : '', uploading = 0;
   // address follows the title until they edit it themselves
   if (!ART) {
@@ -2115,17 +2131,74 @@ function articleEditor({ viewer, article }) {
   function render() {
     box.innerHTML = pics.map((p, i) => '<div class="artpic' + (p.url === cover ? ' cover' : '') + (p.ai ? ' isai' : '') + '" data-i="' + i + '"><div class="artimg"><img src="' + OS.esc(p.url) + '" alt="">' +
       '<button type="button" class="artstar" data-star title="' + (p.url === cover ? 'The cover' : 'Make this the cover') + '">' + (p.url === cover ? '★' : '☆') + '</button><button type="button" class="airm" data-rm title="Remove">×</button>' +
-      (p.ai ? '<span class="aibadge">✨ AI</span>' : '') + (p.busy ? '<span class="artbusy"><i class="spin"></i>Redrawing…</span>' : '') + '</div>' +
+      (p.ai ? '<span class="aibadge">✨ AI</span>' : '') + '<span class="artno">Picture ' + (i + 1) + '</span>' + (p.busy ? '<span class="artbusy"><i class="spin"></i>Redrawing…</span>' : '') + '</div>' +
       '<input class="artcap" maxlength="100" placeholder="Caption (optional)" value="' + OS.esc(p.caption || '') + '">' +
       (p.ai ? '<div class="artredo"><input class="artnote" maxlength="200" placeholder="Change it… (optional)"><button type="button" class="btn small" data-redo' + (p.busy ? ' disabled' : '') + '>↻ Redraw</button></div>' : '') + '</div>').join('');
     add.style.display = pics.length >= MAX ? 'none' : '';
   }
   box.addEventListener('click', e => {
     const card = e.target.closest('[data-i]'); if (!card) return; const i = +card.dataset.i;
-    if (e.target.closest('[data-rm]')) { if (pics[i].url === cover) cover = ''; pics.splice(i, 1); render(); }
+    if (e.target.closest('[data-rm]')) { if (pics[i].url === cover) cover = ''; pics.splice(i, 1); unplace(i + 1); render(); }
     if (e.target.closest('[data-star]')) { cover = cover === pics[i].url ? '' : pics[i].url; render(); }
     if (e.target.closest('[data-redo]')) redraw(i, card.querySelector('.artnote').value.trim());
   });
+  // a picture taken away: its [Picture 3] mark goes too, and the later ones move up
+  function unplace(no) {
+    f.text.value = f.text.value.replace(/^[ \\t]*\\[Picture (\\d+)\\][ \\t]*(?:\\n|$)/gim, (m, n) => +n === no ? '' : +n > no ? m.replace(/\\d+/, +n - 1) : m).replace(/\\n{3,}/g, '\\n\\n'); count();
+  }
+  // ── clean it up: repeats, leftovers, tables pasted as loose lines (lib/articleTidy.js) ──
+  const cleanBtn = document.getElementById('cleanBtn'), cleanMsg = document.getElementById('cleanMsg'), cleanList = document.getElementById('cleanList');
+  let cleanText = null; // what the filter last gave back: no need to do it twice
+  function showChanges(before, changes, when) {
+    cleanList.hidden = !changes.length; if (!changes.length) return;
+    cleanList.innerHTML = '<summary>' + changes.length + ' thing' + (changes.length === 1 ? '' : 's') + ' cleaned up' + (when || '') + '</summary><ul>' + changes.map(c => '<li><b>' + OS.esc(c.what) + '</b>' + (c.text ? '<span>' + OS.esc(c.text) + '</span>' : '') + '</li>').join('') + '</ul><button type="button" class="btn small">↩ Put my version back</button>';
+    cleanList.querySelector('button').onclick = () => { f.text.value = before; f.clean.checked = false; cleanText = null; cleanList.hidden = true; count(); cleanMsg.className = 'hint'; cleanMsg.textContent = 'Your own version is back, and “Clean it up first” is turned off.'; };
+  }
+  if (ART && ART.filter && ART.filter.changes) { showChanges(ART.filter.before, ART.filter.changes, ' when you last published'); cleanText = f.text.value; }
+  async function cleanUp(onStep) {
+    const before = f.text.value, j = await OS.api('POST', '/api/articles/clean', { title: f.title.value, text: before }), r = await waitJob(j.job, onStep);
+    f.text.value = r.text; cleanText = r.text; count(); if (r.changes.length) { showChanges(before, r.changes); cleanList.open = true; } return r;
+  }
+  cleanBtn.onclick = async () => {
+    if (f.text.value.trim().length < 80) { cleanMsg.className = 'hint bad'; cleanMsg.textContent = 'Write a little more first — at least a paragraph.'; return; }
+    cleanBtn.disabled = go.disabled = true; f.text.readOnly = true; cleanMsg.className = 'hint'; cleanMsg.innerHTML = '<i class="spin"></i> Reading it through…';
+    try { const r = await cleanUp(); cleanMsg.className = 'hint good'; cleanMsg.textContent = (r.changes.length ? '✓ Done — check the list below.' : '✓ Nothing to clean up.') + (r.note ? ' ' + r.note : ''); }
+    catch (x) { cleanMsg.className = 'hint bad'; cleanMsg.textContent = x.message; }
+    cleanBtn.disabled = go.disabled = false; f.text.readOnly = false;
+  };
+  // ── a Word document: read on the server; its pictures are shrunk and cropped here, then saved like any other ──
+  const wordBox = document.getElementById('wordBox'), wordIn = wordBox.querySelector('input'), wordMsg = document.getElementById('wordMsg'), wordProg = document.getElementById('wordProg');
+  wordIn.addEventListener('change', () => { const x = wordIn.files[0]; wordIn.value = ''; if (x) readWord(x); });
+  ['dragover', 'dragleave', 'drop'].forEach(t => wordBox.addEventListener(t, e => { e.preventDefault(); wordBox.classList.toggle('over', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) readWord(e.dataTransfer.files[0]); }));
+  async function readWord(file) {
+    if (uploading) return;
+    const say = (t, c) => { wordMsg.className = 'hint' + (c ? ' ' + c : ''); wordMsg.textContent = t; }, bar = n => { wordProg.hidden = false; wordProg.firstChild.style.width = n + '%'; };
+    if (file.size > 25 * 1024 * 1024) { say('That document is too large (25 MB max).', 'bad'); return; }
+    uploading++; go.disabled = true; wordBox.classList.add('busy'); say('Reading ' + file.name + '…'); bar(12);
+    try {
+      const r = await fetch('/api/articles/word?name=' + encodeURIComponent(file.name), { method: 'POST', credentials: 'same-origin', headers: { 'X-OurStuff': '1', 'Content-Type': 'application/octet-stream' }, body: file });
+      const w = await r.json().catch(() => ({})); if (!r.ok) throw new Error(w.error || (r.status === 413 ? 'That document is too large to send.' : 'We couldn’t read that document.'));
+      const was = { title: f.title.value, dek: f.dek.value, text: f.text.value, pics: pics.slice(), cover }, got = [], renum = {}, lost = []; let text = w.text;
+      for (let i = 0; i < w.pictures.length; i++) {
+        const p = w.pictures[i]; if (got.length >= MAX) { lost.push(i); continue; }
+        say('Adding picture ' + (i + 1) + ' of ' + w.pictures.length + '…'); bar(20 + 75 * i / w.pictures.length);
+        try {
+          const blob = await shrink({ name: p.name, src: p.data }, 1600, p.crop);
+          const u = await fetch('/api/pages/ai-file?kind=image&name=' + encodeURIComponent(p.name), { method: 'POST', credentials: 'same-origin', headers: { 'X-OurStuff': '1', 'Content-Type': 'image/jpeg' }, body: blob });
+          const j = await u.json().catch(() => ({})); if (!u.ok) throw new Error(j.error);
+          got.push({ url: j.url, name: p.caption || j.name, caption: p.caption }); renum[i + 1] = got.length;
+        } catch (x) { lost.push(i); }
+      }
+      text = text.replace(/^\\[Picture (\\d+)\\]$/gm, (m, n) => renum[n] ? '[Picture ' + renum[n] + ']' : '').replace(/\\n{3,}/g, '\\n\\n').trim();
+      f.title.value = w.title || f.title.value; f.dek.value = w.dek || ''; f.text.value = text; pics = got; cover = ''; f.clean.checked = true; cleanText = null; cleanList.hidden = true;
+      if (f.slug) f.title.dispatchEvent(new Event('input')); count(); render(); bar(100);
+      const c = w.found, n = (k, one, many) => c[k] ? c[k] + ' ' + (c[k] === 1 ? one : many) : '', parts = [n('headings', 'heading', 'headings'), n('tables', 'table', 'tables'), n('charts', 'chart', 'charts'), got.length ? got.length + ' picture' + (got.length === 1 ? '' : 's') : '', n('lists', 'list', 'lists'), n('notes', 'footnote', 'footnotes')].filter(Boolean);
+      const warn = [w.tooLong ? 'It’s longer than an article can be (80,000 characters), so shorten it before publishing.' : '', lost.length + w.skippedPictures ? (lost.length + w.skippedPictures) + ' picture' + (lost.length + w.skippedPictures === 1 ? ' was' : 's were') + ' left out (too many, or a kind browsers can’t show).' : '', w.trackedChanges ? 'Tracked changes were taken as accepted.' : ''].filter(Boolean).join(' ');
+      say('✓ ' + file.name + ' is in' + (parts.length ? ': ' + parts.join(', ') : '') + '. Look it over below, then publish. ' + warn, w.tooLong ? 'bad' : 'good');
+      if (was.text.trim() || was.pics.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'Undo'; b.onclick = () => { f.title.value = was.title; f.dek.value = was.dek; f.text.value = was.text; pics = was.pics; cover = was.cover; count(); render(); say('Back to what you had.'); }; wordMsg.append(' ', b); }
+    } catch (x) { say(x.message, 'bad'); }
+    uploading--; go.disabled = false; wordBox.classList.remove('busy'); setTimeout(() => { wordProg.hidden = true; }, 500);
+  }
   // ── AI drawings (made in the background; we check in until they're done) ──
   let artStyle = '';
   const drawBtn = document.getElementById('drawAI'), drawProg = document.getElementById('drawProg');
@@ -2160,12 +2233,12 @@ function articleEditor({ viewer, article }) {
     uploading--; render();
   }
   box.addEventListener('input', e => { const card = e.target.closest('[data-i]'); if (card && e.target.classList.contains('artcap')) pics[+card.dataset.i].caption = e.target.value; });
-  function shrink(file, max) {
+  function shrink(file, max, crop) { // file: a File, or { name, src } with the picture's data
     return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => { URL.revokeObjectURL(url); const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
-        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const url = file.src || URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); const k = crop || { l: 0, t: 0, r: 0, b: 0 }, iw = img.naturalWidth || 1200, ih = img.naturalHeight || 800, sw = iw * (1 - k.l - k.r), sh = ih * (1 - k.t - k.b), s = Math.min(1, max / Math.max(sw, sh)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(sw * s)); c.height = Math.max(1, Math.round(sh * s));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, iw * k.l, ih * k.t, sw, sh, 0, 0, c.width, c.height);
         c.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that image')), 'image/jpeg', 0.88); };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t an image this browser can open')); };
       img.src = url;
@@ -2194,13 +2267,18 @@ function articleEditor({ viewer, article }) {
     if (f.text.value.trim().length < 80) { err.textContent = 'Write a little more first — at least a paragraph.'; f.text.focus(); return; }
     go.disabled = true; prog.hidden = false; step.className = 'hint';
     const steps = f.ai.checked ? ['Reading your article…', pics.length ? 'Looking at your pictures…' : 'Finding the sections…', 'Choosing where everything goes…', 'Picking a few pull quotes…', 'Making the Flash2 pages…', 'Making a phone version…', 'Almost there…'] : ['Laying it out…', 'Making the Flash2 pages…'];
-    const t0 = Date.now(), timer = setInterval(() => { const s = (Date.now() - t0) / 1000; prog.firstChild.style.width = Math.min(92, 5 + s * 4) + '%'; step.textContent = steps[Math.min(steps.length - 1, Math.floor(s / 3.5))]; }, 300);
+    if (f.clean.checked && f.text.value.trim() !== (cleanText || '').trim()) { // the format filter first (if it can't, the article still publishes)
+      step.textContent = 'Cleaning it up — repeats, leftovers, broken tables…'; prog.firstChild.style.width = '8%'; f.text.readOnly = cleanBtn.disabled = true;
+      try { await cleanUp(); } catch (x) {}
+      f.text.readOnly = cleanBtn.disabled = false;
+    }
+    const t0 = Date.now(), timer = setInterval(() => { const s = (Date.now() - t0) / 1000; prog.firstChild.style.width = Math.min(92, 12 + s * 4) + '%'; step.textContent = steps[Math.min(steps.length - 1, Math.floor(s / 3.5))]; }, 300);
     try {
-      const body = { title: f.title.value, dek: f.dek.value, text: f.text.value, images: pics.map(p => ({ url: p.url, name: p.name, caption: p.caption || '' })), cover, ai: f.ai.checked };
+      const body = { title: f.title.value, dek: f.dek.value, text: f.text.value, images: pics.map(p => ({ url: p.url, name: p.name, caption: p.caption || '' })), cover, ai: f.ai.checked, clean: f.clean.checked };
       if (!ART) body.slug = f.slug.value;
       const j = await OS.api(ART ? 'PUT' : 'POST', ART ? '/api/articles/' + ART.id : '/api/articles', body);
-      clearInterval(timer); prog.firstChild.style.width = '100%'; step.textContent = '✓ Done — opening your article…' + (j.note ? ' (' + j.note + ')' : '');
-      setTimeout(() => { location.href = j.url; }, j.note ? 2500 : 400);
+      clearInterval(timer); prog.firstChild.style.width = '100%'; step.textContent = '✓ Done — opening your article…' + (j.note ? ' (' + j.note + ')' : '') + (j.cleaned ? ' (' + j.cleaned + ' thing' + (j.cleaned === 1 ? '' : 's') + ' cleaned up — choose Edit article to see what, or undo it)' : '');
+      setTimeout(() => { location.href = j.url; }, j.note || j.cleaned ? 3000 : 400);
     } catch (x) { clearInterval(timer); prog.hidden = true; step.textContent = ''; err.textContent = x.message; go.disabled = false; }
   });
   const del = document.getElementById('del');

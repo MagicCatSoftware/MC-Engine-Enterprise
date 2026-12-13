@@ -24,6 +24,8 @@ const Movie = require('../lib/movieBuilder');
 const Movies = require('../lib/movies');
 const siteScan = require('../lib/siteScan');
 const ArtAI = require('../lib/articleArt');
+const Tidy = require('../lib/articleTidy');
+const wordDoc = require('../lib/wordDoc');
 const Posts = require('../lib/posts');
 const Tags = require('../lib/tags');
 const Comments = require('../lib/comments');
@@ -170,7 +172,7 @@ module.exports = function mountPages(app, d) {
   app.get('/api/pages/ai-quota', requireUser, asyncH(async (req, res) => res.json(await aiDesign.quotaFor(req.user, aiNetworks.networkKey(req.ip)))));
   // Attachments for it (photos, music, a style picture): one file per request, raw body, saved in the
   // member's media folder (shared with Magic Cat Engine, which serves /media). Checked by its first bytes.
-  const aiFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 40, keyFn: req => 'pgaf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
+  const aiFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 120, keyFn: req => 'pgaf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
   const MB = 1024 * 1024, IMAGE_MAX = 6 * MB, AUDIO_MAX = 20 * MB, VIDEO_MAX = 100 * MB, STORAGE_MAX = 1024 * MB; // storage: same 1 GB as Magic Cat Engine
   function videoType(b) {
     if (b.length > 12 && b.toString('latin1', 4, 8) === 'ftyp') return b.toString('latin1', 8, 12) === 'qt  ' ? 'mov' : 'mp4';
@@ -256,7 +258,8 @@ module.exports = function mountPages(app, d) {
     }
   }));
   // ── articles: our-stuff.ca/articles/<slug> — words and pictures, laid out by the AI as a Flash2 movie
-  // in our-stuff.ca's own look (lib/articleMovie.js). Free; the AI only arranges, never rewrites. ──
+  // in our-stuff.ca's own look (lib/articleMovie.js). Free; the AI only arranges, never rewrites. Every article goes
+  // through the format filter first (lib/articleTidy.js), and can start from a Word document (lib/wordDoc.js). ──
   app.get('/articles', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'article', categories: [] })));
   app.get('/articles/new', (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent('/articles/new'));
@@ -268,7 +271,7 @@ module.exports = function mountPages(app, d) {
     if (!p) return next();
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
     if (!isOwner(req, p)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'Only the writer can edit this article.' }), 403);
-    send(res, views.articleEditor({ viewer: viewerOf(req), article: articleOut(p) }));
+    send(res, views.articleEditor({ viewer: viewerOf(req), article: Object.assign(articleOut(p), { filter: (p.article && p.article.filter) || null }) }));
   }));
   app.get('/articles/:slug', asyncH(async (req, res, next) => {
     const p = await Page.findOne({ kind: 'article', slug: String(req.params.slug).toLowerCase() });
@@ -299,10 +302,10 @@ module.exports = function mountPages(app, d) {
     if (title.length < 3) throw { status: 400, message: 'Give your article a title' };
     const text = String(body.text || '').replace(/\r/g, '').trim();
     if (text.length > Art.MAX_TEXT) throw { status: 413, message: `That’s a long one! Articles can be up to ${Art.MAX_TEXT.toLocaleString('en-CA')} characters.` };
-    const found = Art.extractCitations(text), blocks = Art.blocksOf(found.body); // links become [n] markers; a "Sources" list at the end becomes the citations
+    const found = Art.extractCitations(text), blocks = Art.blocksOf(found.body, 2); // links become [n] markers; a "Sources" list at the end becomes the citations
     if (found.body.length < 80 || !blocks.some(b => b.p)) throw { status: 400, message: 'Write a little more first — at least a paragraph.' };
     const list = (Array.isArray(body.images) ? body.images : []).slice(0, Art.MAX_IMAGES);
-    const att = aiDesign.mediaBlocks(user, { images: list }); // only pictures in their own media folder; gives sizes + what the AI looks at
+    const att = aiDesign.mediaBlocks(user, { images: list }, { images: Art.MAX_IMAGES }); // only pictures in their own media folder; gives sizes + what the AI looks at
     const capOf = new Map(list.map(i => [String(i && i.url), String((i && i.caption) || '').replace(/\s+/g, ' ').trim().slice(0, 100)]));
     const images = att.used.images.map(i => Object.assign({ url: i.url, name: i.name, w: i.w, h: i.h, caption: capOf.get(i.url) || '' }, ArtAI.isArt(i.url) ? { ai: true } : {})); // ai: drawn by the AI (labelled as such)
     const ci = images.findIndex(i => i.url === body.cover);
@@ -312,6 +315,43 @@ module.exports = function mountPages(app, d) {
   const artAi = new Map();
   const artAiOk = user => { const now = Date.now(), k = String(user._id), list = (artAi.get(k) || []).filter(t => now - t < 864e5); artAi.set(k, list);
     if (Fees.isFree(user) || list.length < 20) { list.push(now); return true; } return false; };
+  // ── the format filter ── the editor asks for the full clean-up before it publishes (a background job, like the
+  // drawings); what came out is remembered here, so publishing knows it's done. Anything that arrives unfiltered
+  // still gets the quick rules. { before, changes } stays with the article, so the writer can put their version back.
+  const cleaned = new Map(), cleanUse = new Map(), hashOf = t => require('crypto').createHash('sha1').update(String(t)).digest('hex');
+  const oneForm = t => String(t || '').replace(/\r/g, '').trim();
+  function filterFor(user, body, prev) {
+    const text = oneForm(body.text), k = user._id + hashOf(text), done = cleaned.get(k);
+    if (prev && prev.hash === hashOf(text)) return { text, filter: prev };
+    if (done) return { text, filter: done.filter };
+    if (body.clean === false) return { text, filter: null };
+    const r = Tidy.tidy(text); return { text: r.text, filter: r.changes.length ? { before: text, changes: r.changes, ai: false, hash: hashOf(r.text), at: new Date() } : null };
+  }
+  app.post('/api/articles/clean', requireUser, asyncH(async (req, res) => {
+    const text = oneForm(req.body.text), title = String(req.body.title || '').trim().slice(0, 120);
+    if (text.length < 80) return res.status(400).json({ error: 'Write a little more first — at least a paragraph.' });
+    if (text.length > Art.MAX_TEXT) return res.status(413).json({ error: `That’s a long one! Articles can be up to ${Art.MAX_TEXT.toLocaleString('en-CA')} characters.` });
+    const u = String(req.user._id), now = Date.now(), used = (cleanUse.get(u) || []).filter(t => now - t < 864e5), full = !aiDesign.available() && (Fees.isFree(req.user) || used.length < 30);
+    if (full) used.push(now); cleanUse.set(u, used);
+    res.json({ job: artJob(req.user, async step => {
+      step('Looking for repeats, leftovers and broken tables…');
+      let r, note = full ? '' : 'You’ve used today’s AI clean-ups, so only the quick checks were done.';
+      try { r = await Tidy.clean(title, text, !full); }
+      catch (e) { console.error('[article filter]', e.message); r = Object.assign(Tidy.tidy(text), { ai: false }); note = 'The AI was busy, so only the quick checks were done.'; }
+      const filter = r.changes.length ? { before: text, changes: r.changes, ai: r.ai, hash: hashOf(r.text), at: new Date() } : null;
+      for (const [k, v] of cleaned) if (Date.now() - v.at > 6 * 3600_000) cleaned.delete(k);
+      cleaned.set(u + hashOf(r.text), { at: Date.now(), filter });
+      return { text: r.text, changes: r.changes, note };
+    }) });
+  }));
+  // a Word document -> words, tables, charts and pictures for the editor (the pictures come back as data: the
+  // browser shrinks and crops them, then saves them like any other)
+  const wordLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'word:' + req.user._id, message: 'That’s a lot of documents in an hour — please try again later.' });
+  app.post('/api/articles/word', requireUser, wordLimit, express.raw({ type: () => true, limit: wordDoc.MAX_FILE + 1024 }), asyncH(async (req, res) => {
+    let w; try { w = wordDoc.read(req.body, String(req.query.name || '').slice(0, 200)); }
+    catch (e) { if (!e.status) console.error('[word]', e.message); return res.status(e.status || 422).json({ error: e.status ? e.message : 'We couldn’t read that document. Open it in Word, save it again as .docx, and try once more.' }); }
+    res.json(Object.assign(w, { pictures: w.pictures.map(p => ({ name: p.name, caption: p.caption, crop: p.crop, data: `data:${p.type};base64,${p.data.toString('base64')}` })), tooLong: w.text.length > Art.MAX_TEXT }));
+  }));
   async function buildArticle(req, p, a) {
     let layout = null, note = '';
     if (a.useAI && !aiDesign.available() && artAiOk(req.user)) {
@@ -328,10 +368,10 @@ module.exports = function mountPages(app, d) {
     const old = p.content && [p.content.movieId, p.content.phoneMovieId].filter(Boolean);
     await Page.updateOne({ _id: p._id }, { $set: { name: a.title, 'info.description': layout.dek || '', 'info.logo': a.images[layout.cover] ? a.images[layout.cover].url : '',
       content: { source: 'flash', movieId: wide._id, phoneMovieId: phone._id },
-      article: { text: a.text, dek: a.dek, images: a.images, cover: a.images[layout.cover] ? a.images[layout.cover].url : '', layout, citations, words: a.words } } });
+      article: { text: a.text, dek: a.dek, images: a.images, cover: a.images[layout.cover] ? a.images[layout.cover].url : '', layout, citations, words: a.words, filter: a.filter || null } } });
     if (old && old.length) await FlashMovie.deleteMany({ _id: { $in: old }, userId: req.user._id }); // the movies of the last version
     await Tags.sync(p._id);
-    return { url: P.urlOf(p), laidOutBy: layout.by, note, citations: citations.length };
+    return { url: P.urlOf(p), laidOutBy: layout.by, note, citations: citations.length, cleaned: a.filter ? a.filter.changes.length : 0 };
   }
   // The article's citations: its links and source list (each link visited for its real title and site —
   // safely, see lib/siteScan.js — and flagged if it seems broken), then sources the AI found named in the text
@@ -340,7 +380,7 @@ module.exports = function mountPages(app, d) {
     await Promise.all(list.filter(c => c.url).slice(0, 30).map(async c => {
       const m = await siteScan.pageMeta(c.url, 8000);
       if (m.ok) { c.site = m.site; if (m.type) c.type = m.type; if (c.kind === 'link' || !c.label) c.title = (c.label && c.kind === 'link' && c.label.length > 12 ? c.label : m.title) || m.title; }
-      else if (!/not a public/.test(m.reason)) c.broken = true;
+      else if (/error 4(?:04|10)\b/.test(m.reason)) c.broken = true; // (slow sites and ones that turn robots away aren't broken)
     }));
     let n = list.reduce((x, c) => Math.max(x, c.n), 0);
     // (a named source that's already in the list — "according to Statistics Canada [1]" — isn't added twice)
@@ -368,7 +408,7 @@ module.exports = function mountPages(app, d) {
     if (body.trim().length < 200) return res.status(400).json({ error: 'Write a bit more of your article first — the AI draws from what it says.' });
     const room = Math.max(0, Art.MAX_IMAGES - Math.max(0, Math.min(Art.MAX_IMAGES, parseInt(req.body.have, 10) || 0)));
     if (!room) return res.status(400).json({ error: `You already have ${Art.MAX_IMAGES} pictures — remove some to make room.` });
-    const parts = Art.blocksOf(body).filter(b => b.p).length;
+    const parts = Art.blocksOf(body, 2).filter(b => b.p).length;
     const count = Math.min(room, req.body.count === 'auto' || !req.body.count ? Math.max(2, Math.min(6, 1 + Math.ceil(parts / 3))) : Math.max(1, Math.min(6, parseInt(req.body.count, 10) || 3)));
     if (!artAllowed(req.user, 'set')) return res.status(429).json({ error: 'You’ve had AI draw 6 sets of pictures today — try again tomorrow.' });
     res.json({ job: artJob(req.user, step => ArtAI.illustrate(req.user, { title, dek: String(req.body.dek || '').slice(0, 200), text: body, count }, step)), count });
@@ -389,7 +429,8 @@ module.exports = function mountPages(app, d) {
   const artLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'art:' + req.user._id, message: 'You’ve published a lot in the last hour — please try again later.' });
   app.post('/api/articles', requireUser, artLimit, asyncH(async (req, res) => {
     if (!req.user.username) return res.status(400).json({ error: 'Choose a username first' });
-    let a; try { a = cleanArticle(req.user, req.body); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+    const f = filterFor(req.user, req.body);
+    let a; try { a = Object.assign(cleanArticle(req.user, Object.assign({}, req.body, { text: f.text })), { filter: f.filter }); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
     const slug = String(req.body.slug || '').toLowerCase().trim(), problem = P.slugProblem(slug);
     if (problem) return res.status(400).json({ error: problem });
     if (!Fees.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'article' }) >= P.ARTICLE_LIMIT)
@@ -403,7 +444,8 @@ module.exports = function mountPages(app, d) {
   app.put('/api/articles/:id', requireUser, artLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     if (p.kind !== 'article') return res.status(400).json({ error: 'That’s not an article' });
-    let a; try { a = cleanArticle(req.user, req.body); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+    const f = filterFor(req.user, req.body, p.article && p.article.filter);
+    let a; try { a = Object.assign(cleanArticle(req.user, Object.assign({}, req.body, { text: f.text })), { filter: f.filter }); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
     res.json(await buildArticle(req, p, a));
   }));
 
