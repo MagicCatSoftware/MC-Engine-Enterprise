@@ -1985,9 +1985,9 @@ function scriptJSON(v) {
 
 async function findPlayableMovie(req) {
   const m = await FlashMovie.findById(req.params.id).catch(() => null);
-  if (!m) return null;
+  if (!m || !m.data) return null; // (no data: an AI movie still being made)
   const isOwner = req.user && String(m.userId) === String(req.user._id);
-  return (m.published || isOwner) ? m : null;
+  return (m.published || isOwner || require('./lib/handoff').checkView(String(m._id), req.query.pass)) ? m : null;
 }
 
 function flashCloudBarHTML() {
@@ -2206,6 +2206,28 @@ snd.addEventListener('click', function () { player.unlockAudio(); });
 </body></html>`;
 }
 
+// One picture of a movie, for lists (?still=1): nothing plays and none of its scripts run
+function flashStillHTML(movie, runtime) {
+  const wf = flashWebFonts(movie);
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+${wf.link}<title>${htmlEsc(movie.name)}</title>
+<style>html,body{margin:0;height:100%;background:${/^#[0-9a-f]{3,8}$/i.test(movie.data.bg || '') ? movie.data.bg : '#111'};overflow:hidden}body{display:grid;place-items:center}canvas{display:block}</style></head><body><canvas id="movie"></canvas>
+<script>
+${runtime}
+</script>
+<script>
+var P = ${scriptJSON(movie.data)}, cv = document.getElementById('movie'); P.symbols = P.symbols || {};
+var total = Flicker.sceneLength(P), want = P.design && P.design.poster, frame = Math.max(0, Math.min(total - 1, typeof want === 'number' ? want : Math.floor(total / 2)));
+function draw() {
+  var d = window.devicePixelRatio || 1, s = Math.max(.02, Math.min(innerWidth / P.width, innerHeight / P.height)), c = cv.getContext('2d');
+  cv.style.width = P.width * s + 'px'; cv.style.height = P.height * s + 'px'; cv.width = Math.round(P.width * s * d); cv.height = Math.round(P.height * s * d);
+  c.setTransform(s * d, 0, 0, s * d, 0, 0); c.fillStyle = P.bg || '#fff'; c.fillRect(0, 0, P.width, P.height); Flicker.renderFrame(c, P, frame);
+}
+draw(); Flicker.onAssetLoad(draw); window.addEventListener('resize', draw);
+if (document.fonts && document.fonts.load) Promise.all(${JSON.stringify(wf.families)}.map(function (f) { return document.fonts.load('700 16px "' + f + '"'); })).then(draw, draw);
+</script></body></html>`;
+}
+
 app.get('/flash', (req, res) => {
   const html = flickerStudioHTML();
   if (!html) return res.status(503).send('Flash2 not installed');
@@ -2216,6 +2238,7 @@ app.get('/flash', (req, res) => {
 });
 // "Build a Flash2 movie" from an our-stuff.ca post: opens the studio signed in as the member who
 // clicked (a one-time signed pass, as for /ai-profile below), so the movie is saved to their account.
+// ?movie=<id> opens one of their movies (our-stuff.ca/movies).
 app.get('/flash/start', async (req, res, next) => {
   try {
     const asId = req.query.as ? require('./lib/handoff').verify(req.query.as) : null;
@@ -2224,7 +2247,7 @@ app.get('/flash/start', async (req, res, next) => {
       if (member && !moderation.isBanned(member))
         await new Promise((ok, no) => req.login(member, { keepSessionInfo: true }, e => (e ? no(e) : ok())));
     }
-    res.redirect('/flash');
+    res.redirect('/flash' + (/^[a-f0-9]{24}$/i.test(String(req.query.movie || '')) ? '?movie=' + req.query.movie : ''));
   } catch (e) { next(e); }
 });
 app.get('/studio', (req, res) => res.redirect(301, '/flash'));
@@ -2236,7 +2259,7 @@ app.get('/flash/play/:id', async (req, res) => {
   if (!runtime) return res.status(503).send('Flash runtime unavailable');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', movie.published ? 'public, max-age=60' : 'no-store');
-  res.send(flashPlayerHTML(movie, runtime));
+  res.send(req.query.still ? flashStillHTML(movie, runtime) : flashPlayerHTML(movie, runtime));
 });
 
 // Script-tag embed, same shape as the studio's "Embeddable .js" export:

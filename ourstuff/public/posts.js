@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C5.8 15 2.6 12.1 2.6 8.5 2.6 5.6 4.9 3.4 7.7 3.4c1.6 0 3.2.8 4.3 2 1.1-1.2 2.7-2 4.3-2 2.8 0 5.1 2.2 5.1 5.1 0 3.6-3.2 6.5-8.1 10.9L12 20.6z"/></svg>';
-  const MAX_WORDS = 2000, MAX_CHARS = 20000, MAX_IMAGES = 8, MAX_VIDEOS = 2; // (checked again by the server: lib/posts.js)
+  const MAX_WORDS = 2000, MAX_CHARS = 20000, MAX_IMAGES = 8, MAX_VIDEOS = 2, MAX_AUDIO = 3; // (checked again by the server: lib/posts.js)
   const words = s => (String(s || '').match(/\S+/g) || []).length, num = n => Number(n || 0).toLocaleString('en-CA');
   const esc = s => OS.esc(s);
 
@@ -36,8 +36,11 @@
     const pics = media.filter(m => m.type === 'image'), vids = media.filter(m => m.type === 'video');
     return (pics.length ? '<div class="pomedia n' + Math.min(pics.length, 3) + (pics.length > 1 && pics.length % 2 ? ' odd' : '') + '">' + pics.map((m, i) =>
         '<button type="button" class="popic" data-pic="' + esc(m.url) + '" aria-label="Open photo ' + (i + 1) + ' of ' + pics.length + '"><img src="' + esc(m.url) + '" alt="" loading="lazy"' + (pics.length === 1 ? ' width="' + m.w + '" height="' + m.h + '"' : '') + '></button>').join('') + '</div>' : '') +
-      vids.map(m => '<video class="povid" src="' + esc(m.url) + '#t=0.1" controls playsinline preload="metadata" style="aspect-ratio:' + m.w + '/' + m.h + '"></video>').join('');
+      vids.map(m => '<video class="povid" src="' + esc(m.url) + '#t=0.1" controls playsinline preload="metadata" style="aspect-ratio:' + m.w + '/' + m.h + '"></video>').join('') +
+      media.filter(m => m.type === 'audio').map(m => '<div class="potrack"><b>🎵 ' + esc(m.name) + '</b><audio src="' + esc(m.url) + '" controls preload="none" aria-label="' + esc(m.name) + '"></audio></div>').join('');
   }
+  // one thing plays at a time
+  document.addEventListener('play', e => { document.querySelectorAll('.potrack audio, .povid').forEach(x => { if (x !== e.target && !x.paused) x.pause(); }); }, true);
   function likeHTML(p) {
     const n = p.likes || 0, label = '<b data-like-count>' + num(n) + '</b> <span data-like-word>' + (n === 1 ? 'like' : 'likes') + '</span>';
     if (p.mine) return '<span class="likebtn own" title="Members who like your post">' + HEART + label + '</span>';
@@ -192,6 +195,14 @@
       v.src = url;
     });
   }
+  function checkMP3(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), a = new Audio(); a.preload = 'metadata';
+      a.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve({ body: file }); };
+      a.onerror = () => { URL.revokeObjectURL(url); reject(new Error('“' + file.name + '” isn’t an MP3 this browser can play')); };
+      a.src = url;
+    });
+  }
   function upload(kind, name, body, onPct, onXhr) {
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest(); onXhr(x);
@@ -206,20 +217,21 @@
   // o: { post: one being edited, mce: Magic Cat Engine's address, onDone(result), focus }
   function composer(el, o) {
     const me = OS.me, P = o.post, first = (me.name || me.username).split(' ')[0], KEY = 'os.postdraft.' + me.id;
-    let media = P ? P.media.map(m => Object.assign({}, m)) : [], movies = null, movieId = P ? P.movieId || '' : '', busy = false, uid = 0;
+    let media = P ? P.media.map(m => Object.assign({}, m)) : [], movies = null, movieId = P ? P.movieId || '' : o.movie || '', busy = false, uid = 0;
     el.innerHTML = '<form class="card pocomp' + (P ? ' editing' : '') + '" novalidate><div class="porow">' + OS.av({ id: '', name: me.name, username: me.username, picture: me.picture }) +
         '<textarea name="text" rows="' + (P || o.focus ? 5 : 2) + '" aria-label="Your post" placeholder="What’s on your mind, ' + esc(first) + '?"></textarea></div>' +
-      '<div class="poatt" hidden></div>' +
-      '<div class="poflash" hidden><div class="pofh"><b>⚡ Add a Flash2 movie</b><button type="button" class="linkbtn" data-x>Remove</button></div>' +
-        '<p class="sub">Build an animated, interactive movie on magiccatengine.com and save it there — it’ll appear in this list.</p>' +
-        '<select aria-label="Your Flash2 movies"><option value="">Loading your movies…</option></select>' +
-        '<div class="pofa"><button type="button" class="btn sm primary" data-build>Build one on magiccatengine.com ↗</button><button type="button" class="btn sm ghost" data-refresh>↻ Refresh list</button></div></div>' +
+      '<div class="poatt" hidden></div><div class="poaud" hidden><div class="poaulist"></div><label class="porights"><input type="checkbox"><span>I made this music or have permission to share it. Posting other people’s music is against <a href="/rules" target="_blank">our rules</a>.</span></label></div>' +
+      '<div class="poflash" hidden><div class="pofh"><b>⚡ Add one of your Flash2 movies</b><button type="button" class="linkbtn" data-x>Remove</button></div>' +
+        '<div class="pomovies" role="group" aria-label="Your movies"><p class="sub">Loading your movies…</p></div>' +
+        '<div class="pofa"><a class="btn sm primary" href="/movies/new" target="_blank" data-ai>🎬 Make a new one with AI</a><button type="button" class="btn sm" data-build>Build one on magiccatengine.com ↗</button><button type="button" class="btn sm ghost" data-refresh>↻ Refresh list</button></div></div>' +
       '<div class="pobar"><label class="poadd" title="Add photos (up to ' + MAX_IMAGES + ')"><input type="file" accept="image/*" multiple><span aria-hidden="true">🖼</span> Photos</label>' +
         '<label class="poadd" title="Add videos (up to ' + MAX_VIDEOS + ', 100 MB each)"><input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" multiple><span aria-hidden="true">🎬</span> Video</label>' +
-        '<button type="button" class="poadd" data-flash aria-expanded="false" title="Add a Flash2 movie you build on magiccatengine.com"><span aria-hidden="true">⚡</span> Flash2 movie</button>' +
+        '<label class="poadd" title="Add MP3s (up to ' + MAX_AUDIO + ', 20 MB each)"><input type="file" accept=".mp3,audio/mpeg" multiple><span aria-hidden="true">🎵</span> MP3</label>' +
+        '<button type="button" class="poadd" data-flash aria-expanded="false" title="Add one of your Flash2 movies"><span aria-hidden="true">⚡</span> Flash2 movie</button>' +
         '<span class="pocount" aria-live="polite"></span><button class="btn primary sm pogo">' + (P ? 'Save changes' : 'Post') + '</button></div><p class="hint bad poerr" role="alert"></p></form>';
-    const f = el.firstChild, t = f.querySelector('textarea'), att = f.querySelector('.poatt'), fl = f.querySelector('.poflash'), sel = fl.querySelector('select'), flBtn = f.querySelector('[data-flash]'),
+    const f = el.firstChild, t = f.querySelector('textarea'), att = f.querySelector('.poatt'), fl = f.querySelector('.poflash'), sel = fl.querySelector('.pomovies'), flBtn = f.querySelector('[data-flash]'),
       count = f.querySelector('.pocount'), go = f.querySelector('.pogo'), err = f.querySelector('.poerr');
+    const aud = f.querySelector('.poaud'), aulist = aud.querySelector('.poaulist'), rights = aud.querySelector('input[type=checkbox]'), fresh = () => media.some(m => m.type === 'audio' && !m.kept); // (tracks already in the post were confirmed before)
     const say = m => { err.textContent = m || ''; };
     function grow() { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, Math.round(innerHeight * 0.6)) + 'px'; }
     function state() {
@@ -229,22 +241,26 @@
       go.textContent = busy ? (P ? 'Saving…' : 'Posting…') : loading ? 'Uploading…' : P ? 'Save changes' : 'Post';
     }
     function render() {
-      att.hidden = !media.length;
-      att.innerHTML = media.map(m => '<div class="poitem" data-id="' + m.id + '">' + (m.type === 'image' ? '<img src="' + esc(m.url || m.local) + '" alt="">' : '<video src="' + esc(m.url ? m.url + '#t=0.1' : m.local) + '" muted playsinline preload="metadata"></video><em>🎬</em>') +
+      const tracks = media.filter(m => m.type === 'audio'), seen = media.filter(m => m.type !== 'audio');
+      aud.hidden = !tracks.length; rights.parentNode.hidden = !fresh(); if (!fresh()) rights.checked = false;
+      aulist.innerHTML = tracks.map(m => '<div class="poaurow" data-id="' + m.id + '"' + (m !== tracks[0] ? ' style="margin-top:8px"' : '') + '><span aria-hidden="true">🎵</span><input type="text" maxlength="100" aria-label="Track name" value="' + esc(m.name) + '">' + (m.pct != null ? '<span class="sub popct2">' + m.pct + '%</span>' : '') + '<button type="button" class="airm" aria-label="Remove">×</button></div>').join('');
+      att.hidden = !seen.length;
+      att.innerHTML = seen.map(m => '<div class="poitem" data-id="' + m.id + '">' + (m.type === 'image' ? '<img src="' + esc(m.url || m.local) + '" alt="">' : '<video src="' + esc(m.url ? m.url + '#t=0.1' : m.local) + '" muted playsinline preload="metadata"></video><em>🎬</em>') +
         (m.pct != null ? '<span class="popct"><i class="spin"></i><b>' + m.pct + '%</b></span>' : '') + '<button type="button" class="airm" aria-label="Remove">×</button></div>').join('');
       state();
     }
-    media.forEach(m => { m.id = ++uid; });
+    media.forEach(m => { m.id = ++uid; m.kept = true; });
     async function add(kind, files) {
-      say(''); const max = kind === 'image' ? MAX_IMAGES : MAX_VIDEOS, problems = [];
+      say(''); const max = kind === 'image' ? MAX_IMAGES : kind === 'audio' ? MAX_AUDIO : MAX_VIDEOS, problems = [];
       for (const file of files) {
-        if (media.filter(m => m.type === kind).length >= max) { problems.push('You can add up to ' + max + (kind === 'image' ? ' photos' : ' videos') + '.'); break; }
+        if (media.filter(m => m.type === kind).length >= max) { problems.push('You can add up to ' + max + (kind === 'image' ? ' photos' : kind === 'audio' ? ' MP3s' : ' videos') + '.'); break; }
         if (kind === 'video' && file.size > 100 * 1024 * 1024) { problems.push('“' + file.name + '” is over 100 MB.'); continue; }
-        const m = { id: ++uid, type: kind, pct: 0, local: URL.createObjectURL(file) }; media.push(m); render();
+        if (kind === 'audio' && file.size > 20 * 1024 * 1024) { problems.push('“' + file.name + '” is over 20 MB.'); continue; }
+        const m = { id: ++uid, type: kind, pct: 0, name: kind === 'audio' ? file.name.replace(/\.mp3$/i, '').replace(/_+/g, ' ').trim().slice(0, 100) : '', local: URL.createObjectURL(file) }; media.push(m); render();
         try {
-          const r = kind === 'image' ? await shrink(file, 2048) : await videoSize(file);
+          const r = kind === 'image' ? await shrink(file, 2048) : kind === 'audio' ? await checkMP3(file) : await videoSize(file);
           if (m.gone) continue; m.w = r.w; m.h = r.h;
-          const j = await upload(kind, file.name, r.body, n => { m.pct = n; const b = att.querySelector('[data-id="' + m.id + '"] .popct b'); if (b) b.textContent = n + '%'; }, x => { m.xhr = x; });
+          const j = await upload(kind, file.name, r.body, n => { m.pct = n; const b = att.querySelector('[data-id="' + m.id + '"] .popct b'); if (b) b.textContent = n + '%'; const a = aulist.querySelector('[data-id="' + m.id + '"] .popct2'); if (a) a.textContent = n + '%'; }, x => { m.xhr = x; });
           if (!m.gone) { m.url = j.url; m.pct = null; }
         } catch (x) { media = media.filter(y => y !== m); if (x.message) problems.push(x.message); }
         URL.revokeObjectURL(m.local); render();
@@ -254,26 +270,31 @@
     const pick = f.querySelectorAll('input[type=file]');
     pick[0].addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; add('image', l); });
     pick[1].addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; add('video', l); });
+    pick[2].addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; add('audio', l); });
+    rights.addEventListener('change', () => { say(''); state(); });
+    aulist.addEventListener('input', e => { const m = media.find(x => x.id === +e.target.closest('[data-id]').dataset.id); if (m) m.name = e.target.value; });
     t.addEventListener('paste', e => { const l = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => /^image\//.test(x.type)); if (l.length) { e.preventDefault(); add('image', l); } });
-    att.addEventListener('click', e => { if (!e.target.closest('.airm')) return; const id = +e.target.closest('[data-id]').dataset.id, m = media.find(x => x.id === id); if (!m) return;
-      m.gone = true; if (m.pct != null && m.xhr) m.xhr.abort(); media = media.filter(x => x !== m); render(); });
+    [att, aulist].forEach(box => box.addEventListener('click', e => { if (!e.target.closest('.airm')) return; const id = +e.target.closest('[data-id]').dataset.id, m = media.find(x => x.id === id); if (!m) return;
+      m.gone = true; if (m.pct != null && m.xhr) m.xhr.abort(); media = media.filter(x => x !== m); render(); }));
     // Flash2 movies: choose one, or build one on Magic Cat Engine in a new tab; a new one is picked when they come back
     let built = false;
     async function loadMovies() {
       try {
-        const before = movies && new Set(movies.map(m => m.id)), j = await OS.api('GET', '/api/pages/sources'); movies = j.movies;
+        const before = movies && new Set(movies.map(m => m.id)), j = await OS.api('GET', '/api/movies?ready=1'); movies = j.movies;
         const fresh = built && before && movies.find(m => !before.has(m.id));
         if (fresh) { movieId = fresh.id; built = false; OS.toast('“' + fresh.name + '” added to your post'); }
-        if (movieId && !movies.some(m => m.id === movieId)) movieId = '';
-        sel.innerHTML = '<option value="">' + (movies.length ? 'Choose a movie…' : 'You have no Flash2 movies yet') + '</option>' + movies.map(m => '<option value="' + m.id + '">' + esc(m.name) + (m.published ? '' : ' (will be made public)') + '</option>').join('');
-        sel.value = movieId; state();
-      } catch (x) { sel.innerHTML = '<option value="">Couldn’t load your movies</option>'; }
+        if (movieId && !movies.some(m => m.id === movieId)) { if (P && movieId === P.movieId) movies.unshift({ id: movieId, name: 'The movie in this post', src: o.mce + '/flash/play/' + movieId, still: o.mce + '/flash/play/' + movieId + '?still=1' }); else movieId = ''; }
+        sel.innerHTML = movies.map(m => '<button type="button" class="pomovie" data-m="' + m.id + '" title="' + esc(m.name) + '"><span class="mstill"><iframe src="' + esc(m.still) + '" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></span><span>' + esc(m.name) + '</span></button>').join('') || '<p class="sub">You have no movies yet — make one with AI, or build one by hand.</p>';
+        picked(); state(); const s = sel.querySelector('[aria-pressed=true]'); if (s && s.offsetTop > sel.clientHeight) sel.scrollTop = s.offsetTop - 10;
+      } catch (x) { sel.innerHTML = '<p class="sub">Couldn’t load your movies — press Refresh.</p>'; }
     }
-    function flash(open) { fl.hidden = !open; flBtn.setAttribute('aria-expanded', open); flBtn.classList.toggle('on', open); if (open && !movies) loadMovies(); if (!open) { movieId = ''; sel.value = ''; state(); } }
+    function flash(open) { fl.hidden = !open; flBtn.setAttribute('aria-expanded', open); flBtn.classList.toggle('on', open); if (open && !movies) loadMovies(); if (!open) { movieId = ''; picked(); state(); } }
+    function picked() { sel.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === movieId)); }
     flBtn.addEventListener('click', () => { if (fl.hidden) flash(true); else if (!movieId) flash(false); });
     fl.querySelector('[data-x]').addEventListener('click', () => flash(false));
     fl.querySelector('[data-refresh]').addEventListener('click', loadMovies);
-    sel.addEventListener('change', () => { movieId = sel.value; state(); });
+    sel.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; movieId = movieId === b.dataset.m ? '' : b.dataset.m; picked(); state(); });
+    fl.querySelector('[data-ai]').addEventListener('click', () => { built = true; });
     fl.querySelector('[data-build]').addEventListener('click', async () => {
       const w = window.open('', '_blank'); built = true; // (opened straight away, or the browser would block it)
       let to = o.mce + '/flash'; try { to = o.mce + '/flash/start?as=' + encodeURIComponent((await OS.api('POST', '/api/ai-handoff')).token); } catch (x) {}
@@ -287,9 +308,11 @@
     t.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!go.disabled) f.requestSubmit(); } });
     window.addEventListener('beforeunload', e => { if (media.some(m => m.pct != null)) e.preventDefault(); });
     f.addEventListener('submit', async e => {
-      e.preventDefault(); if (go.disabled) return; say(''); busy = true; state();
+      e.preventDefault(); if (go.disabled) return; say('');
+      if (fresh() && !rights.checked) { say('Please tick the box to confirm you made this music or have permission to share it.'); rights.focus(); return; }
+      busy = true; state();
       try {
-        const body = { text: t.value, media: media.map(m => ({ url: m.url, w: m.w, h: m.h })), movieId: movieId || null };
+        const body = { text: t.value, media: media.map(m => ({ url: m.url, w: m.w, h: m.h, name: m.name })), rights: rights.checked, movieId: movieId || null };
         const j = await OS.api(P ? 'PUT' : 'POST', P ? '/api/posts/' + P.id : '/api/posts', body);
         if (!P) { try { localStorage.removeItem(KEY); } catch (x) {} t.value = ''; media = []; flash(false); render(); grow(); }
         o.onDone(j);

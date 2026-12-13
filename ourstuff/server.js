@@ -384,7 +384,7 @@ app.post('/internal/contact', (req, res) => {
 });
 
 // ── Reports and warnings (handled by staff at admin.our-stuff.ca) ─────────────
-const REPORT_REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'impersonation', 'other'];
+const REPORT_REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'impersonation', 'copyright', 'other'];
 const { KINDS } = require('../lib/pages');
 const Comment = require('../models/Comment');
 const reportLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'rp:' + req.user._id, message: 'You’ve sent a lot of reports — please try again later.' });

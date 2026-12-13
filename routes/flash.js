@@ -24,7 +24,7 @@ const summary = m => ({ id: m._id, name: m.name, published: m.published, created
 router.use(requireLogin);
 
 router.get('/', async (req, res) => {
-  const movies = await FlashMovie.find({ userId: req.user._id }, 'name published createdAt updatedAt').sort('-updatedAt');
+  const movies = await FlashMovie.find({ userId: req.user._id, notReady: { $ne: true } }, 'name published createdAt updatedAt').sort('-updatedAt');
   res.json(movies.map(summary));
 });
 
@@ -46,7 +46,7 @@ router.put('/:id', writeLimit, async (req, res) => {
   if (err) return res.status(400).json({ error: err });
   const m = await FlashMovie.findOneAndUpdate(
     { _id: req.params.id, userId: req.user._id },
-    { name: cleanName(req.body.name || req.body.data.name), data: req.body.data },
+    { $set: { name: cleanName(req.body.name || req.body.data.name), data: req.body.data }, $unset: { 'ai.raw': 1, 'ai.prev': 1 } }, // (an AI movie edited by hand no longer matches its storyboard)
     { new: true }
   ).catch(() => null);
   if (!m) return res.status(404).json({ error: 'Movie not found' });

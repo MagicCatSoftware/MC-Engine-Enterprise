@@ -281,6 +281,8 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 .pomedia{display:grid;gap:4px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}.pomedia.n2,.pomedia.n3{grid-template-columns:1fr 1fr}
 .popic{display:block;border:0;padding:0;background:#f1f1f1;cursor:zoom-in;min-width:0}.popic img{display:block;width:100%;height:100%;object-fit:cover}.n2 .popic,.n3 .popic{aspect-ratio:1}.pomedia.odd .popic:first-child{grid-column:1/-1;aspect-ratio:16/9}
 .n1 .popic img{height:auto;max-height:620px;object-fit:contain}
+.potrack{border:1px solid var(--line);border-radius:14px;background:#fafafa;padding:12px 14px}.potrack b{display:block;margin-bottom:8px;overflow-wrap:anywhere}.potrack audio{display:block;width:100%;height:42px}
+.poaud{margin-top:10px;display:grid;gap:8px}.poaud[hidden]{display:none}.poaurow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fafafa}.poaurow input[type=text]{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff}.poaurow .airm{position:static;flex:none}.poaurow .sub{font-size:14px;white-space:nowrap}.porights{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.4;cursor:pointer}.porights input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--red)}
 .povid{display:block;width:100%;max-height:620px;border-radius:14px;background:#000}.pofull{align-self:flex-start;margin-top:-4px}
 .poview{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:16px}.poview img{max-width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border-radius:8px}
 .poview button{position:absolute;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}.poview button:hover{background:rgba(255,255,255,.3)}.pvx{top:14px;right:14px}.pvp{left:14px;top:50%;margin-top:-23px}.pvn{right:14px;top:50%;margin-top:-23px}
@@ -289,7 +291,11 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 .poatt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}.poatt[hidden]{display:none}.poitem{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eee}.poitem img,.poitem video{width:100%;height:100%;object-fit:cover;display:block}.poitem em{position:absolute;left:7px;bottom:5px;font-style:normal}
 .poitem .airm{top:6px;right:6px;width:26px;height:26px;line-height:26px}.popct{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;background:rgba(255,255,255,.78);font-size:13px}.popct .spin{margin:0}
 .poflash{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fafafa}.poflash[hidden]{display:none}.pofh{display:flex;justify-content:space-between;align-items:center}.poflash .sub{font-size:14.5px}
-.poflash select{width:100%;height:44px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;font:inherit;font-size:16px}.pofa{display:flex;gap:8px;flex-wrap:wrap}
+.pomovies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0;max-height:330px;overflow:auto;padding:3px}.pomovie{display:block;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;min-width:0;color:var(--ink)}.pomovie>span{display:block;margin-top:5px;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pomovie[aria-pressed=true] .mstill{box-shadow:0 0 0 3px var(--red)}.pomovie[aria-pressed=true]>span{color:var(--red)}.pomovie:focus-visible{outline:none}.pomovie:focus-visible .mstill{box-shadow:0 0 0 3px var(--accent)}
+.mstill{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;color:#ddd;text-decoration:none;font-size:14px;font-weight:700}.mstill iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}.mstill>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px}.mstill i{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.mgrid{margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.mcard{padding:12px 12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.mcard .mstill{width:100%;margin-bottom:8px}.mcard .pname{text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcard .btn{margin-top:8px}
+.mvhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.mvhead h1{overflow-wrap:anywhere}.mvname{font:inherit;font-size:24px;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:12px;width:min(480px,100%)}.mvacts{margin-top:14px}.gframe.tall iframe{aspect-ratio:9/16;max-width:420px;margin:0 auto;display:block}
+.mlen{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mlen legend{font-weight:700;margin-bottom:8px;padding:0}.mlen label{position:relative;display:block;margin:0;cursor:pointer}.mlen input{position:absolute;opacity:0;width:1px;height:1px}.mlen label span{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:400;color:var(--dim)}.mlen b{display:block;color:var(--ink);font-size:16px}.mlen input:checked+span{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff7f6}.mlen input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}@media (max-width:520px){.mlen{grid-template-columns:1fr}}.pofa{display:flex;gap:8px;flex-wrap:wrap}
 .pobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .poadd{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:999px;background:#f4f4f4;font:inherit;font-size:14.5px;font-weight:700;color:#333;cursor:pointer;white-space:nowrap}.poadd:hover{background:#eaeaea}.poadd.on{background:#fff1ef;color:var(--red)}.poadd input{position:absolute;width:1px;height:1px;opacity:0}.poadd:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .pocount{margin-left:auto;font-size:13.5px;color:var(--dim);visibility:hidden;white-space:nowrap}.pocount.some{visibility:visible}.pocount.over{color:var(--danger);font-weight:800}.pogo:disabled{opacity:.45;cursor:default}.poerr{margin:6px 0 0;min-height:0}.poerr:empty{display:none}
@@ -535,9 +541,10 @@ document.querySelectorAll('.nlinks .me').forEach(me => {
 });
 if (OS.me && OS.me.hasUsername && window.EventSource) {
   const es = new EventSource('/api/stream');
-  ['message', 'friends', 'read', 'presence', 'contact', 'game', 'comment'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
+  ['message', 'friends', 'read', 'presence', 'contact', 'game', 'movie', 'comment'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
   OS.on('contact', c => { OS.badges(); OS.toast('New message from ' + c.name + ' via your profile'); });
   OS.on('game', g => { if (location.pathname === g.url) return; OS.toast(g.failed ? '🎮 “' + g.name + '” couldn’t be made — open it to try again' : '🎮 “' + g.name + '” is ' + (g.changed ? 'updated' : 'ready to play') + '!'); });
+  OS.on('movie', m => { if (location.pathname === m.url) return; OS.toast(m.failed ? '🎬 “' + m.name + '” couldn’t be made — open it in your movies to try again' : '🎬 “' + m.name + '” is ' + (m.changed ? 'updated' : 'ready') + ' — it’s in your movies!'); });
   OS.on('comment', c => OS.toast('💬 ' + c.name + ' commented on your post: “' + c.preview + '”'));
   // (the chat dock, when present, shows new messages itself)
   OS.on('message', m => { if (m.to === OS.me.id && !location.pathname.startsWith('/messages/' + m.user.username)) { OS.badges(); if (!OS.chatDock) OS.toast('New message from @' + m.user.username); } });
@@ -581,7 +588,7 @@ document.addEventListener('click', async e => {
 });
 
 // ── Reporting (flags go to admin.our-stuff.ca) ──
-OS.REASONS = [['spam', 'Spam or scam'], ['harassment', 'Harassment or bullying'], ['hate', 'Hate speech or symbols'], ['sexual', 'Nudity or sexual content'], ['violence', 'Violence or threats'], ['impersonation', 'Pretending to be someone else'], ['other', 'Something else']];
+OS.REASONS = [['spam', 'Spam or scam'], ['harassment', 'Harassment or bullying'], ['hate', 'Hate speech or symbols'], ['sexual', 'Nudity or sexual content'], ['violence', 'Violence or threats'], ['impersonation', 'Pretending to be someone else'], ['copyright', 'Copyright — music or work shared without permission'], ['other', 'Something else']];
 OS.modal = function (html) {
   const m = document.createElement('div'); m.className = 'osmodal'; m.innerHTML = '<div class="osbox" role="dialog" aria-modal="true">' + html + '</div>';
   document.body.appendChild(m);
@@ -652,11 +659,13 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter, post
           <a role="menuitem" href="/business/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg>Business</a>
           <a role="menuitem" href="/pages/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Page</a>
           <a role="menuitem" href="/games/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>Game</a>
+          <a role="menuitem" href="/movies/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Flash2 movie</a>
         </div></div>
-      <div class="me" id="me"><button type="button" class="nl mebtn${active === 'analytics' ? ' on' : ''}" aria-haspopup="menu" aria-expanded="false" aria-controls="memenu" title="Your account">${avatarHTML(viewer, 'sm')}<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="me" id="me"><button type="button" class="nl mebtn${active === 'analytics' || active === 'movies' ? ' on' : ''}" aria-haspopup="menu" aria-expanded="false" aria-controls="memenu" title="Your account">${avatarHTML(viewer, 'sm')}<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="medrop" id="memenu" role="menu" hidden>
           <div class="mehead">${avatarHTML(viewer, 'sm')}<div style="min-width:0"><b>${esc(viewer.name)}</b><div class="puser">@${esc(viewer.username)}</div></div></div>
           <a role="menuitem" href="/${esc(viewer.username)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/></svg>Your profile</a>
+          <a role="menuitem" href="/movies"${active === 'movies' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Movies</a>
           <a role="menuitem" href="/analytics"${active === 'analytics' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
           <hr><a role="menuitem" href="#" data-signout><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>Sign out</a>
         </div></div>`
@@ -895,7 +904,7 @@ function home({ viewer, mce, signinFailed, tab, tag }) {
     <div class="chips" id="tsort" role="group" aria-label="Sort"><button class="chip on" data-o="new">Latest</button><button class="chip" data-o="top">Popular</button></div>` : `<div class="feedhead">
       <div><h1>${signedIn ? 'Hi, ' + esc(viewer.name.split(' ')[0]) + ' — here’s what’s new' : 'Fresh on our-stuff.ca'}</h1>
         <p class="sub">Posts, pages, articles and games, made by people all around.</p></div>
-      <div class="feedacts">${signedIn ? '<a class="btn sm primary" href="/posts/new" id="newpost">+ Post</a><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
+      <div class="feedacts">${signedIn ? '<a class="btn sm primary" href="/posts/new" id="newpost">+ Post</a><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a><a class="btn sm" href="/movies/new">+ Flash2 movie</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
     </div>`}
     ${signinFailed ? '<p class="hint bad">Sign-in didn\'t complete. Please try again.</p>' : ''}
     ${signedIn && !tag ? '<div id="composer"></div>' : ''}
@@ -2233,6 +2242,110 @@ function articleView({ viewer, mine, article, owner, src, phoneSrc, plain, sourc
 }
 
 // ── posts ──
+// ── Movies: the member's own Flash2 movies (only they see this), and making one from a prompt ──
+const MOVIE_IDEAS = ['A sleepy fox follows fireflies through a snowy forest to see the northern lights', 'A birthday card for Maggie: a cat rides a cake rocket through space and confetti bursts',
+  'A tiny fishing boat gets home through a storm with help from a lighthouse', 'Two robots become friends over a cup of tea', 'A loon sings on a misty lake at sunrise', 'An ad for my bakery: bread dances out of the oven'];
+function movieEditor({ viewer, mce, quota }) {
+  const q = quota || {}, left = q.unlimited ? 'Free · unlimited for admins' : q.blocked ? q.notice : q.remaining > 0 ? `Free · uses 1 of your ${q.remaining} AI design${q.remaining === 1 ? '' : 's'} left today` : `You’ve used today’s AI designs. You can make another in ${q.nextIn}.`;
+  const body = `<main class="page narrow peditor gameeditor">
+    <p><a class="sub" href="/movies">← Your movies</a></p>
+    <h1>Make a Flash2 movie</h1>
+    <p class="sub">Describe it and the AI storyboards, draws and animates it for you — characters, scenes, music and sounds. It goes into <b>your movies</b>, where only you can see it until you put it in a post.</p>
+    <form id="mf" novalidate>
+      <section class="card esec"><h2>Your movie</h2>
+        <label>What happens in it?<textarea name="prompt" rows="6" maxlength="2000" required placeholder="A penguin finds a lost red mitten and travels across the ice to give it back…"></textarea></label>
+        <div class="gideas"><span class="sub">Need an idea?</span>${MOVIE_IDEAS.map(i => `<button type="button" class="chip" data-idea="${esc(i)}">${esc(i.split(' ').slice(0, 5).join(' '))}…</button>`).join('')}</div>
+        <p class="hint">Say who’s in it, what happens and how it ends — and the mood, colours or words you want on screen.</p>
+      </section>
+      <section class="card esec"><h2>Details</h2>
+        <fieldset class="mlen"><legend>How long?</legend>${[['short', 'Short', 'about 10 seconds'], ['medium', 'Medium', 'about 20 seconds'], ['long', 'Long', 'about 35 seconds']].map(([v, l, d]) => `<label><input type="radio" name="length" value="${v}"${v === 'medium' ? ' checked' : ''}><span><b>${l}</b>${d}</span></label>`).join('')}</fieldset>
+        <label>Name <span style="color:var(--dim);font-weight:400">(optional — the AI can name it)</span><input name="name" maxlength="60" placeholder="The Lost Mitten"></label>
+      </section>
+      <p class="hint bad" id="err" role="alert"></p>
+      <div class="eacts"><button class="btn primary" id="go">🎬 Make my movie</button><span class="sub" style="font-size:14px">${esc(left)}</span></div>
+    </form>
+    <p class="sub" style="margin-top:26px">Like to draw it yourself? <a href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build one by hand in Flash2 ↗</a> — it lands in your movies too.</p>
+  </main>`;
+  const script = `${STUDIO_JS}
+  const f = document.getElementById('mf'), err = document.getElementById('err'), go = document.getElementById('go');
+  document.querySelector('.gideas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; f.prompt.value = b.dataset.idea + '.'; f.prompt.focus(); });
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    if (f.prompt.value.trim().length < 15) { err.textContent = 'Describe your movie a little more — who’s in it, and what happens?'; f.prompt.focus(); return; }
+    go.disabled = true; go.textContent = 'Starting…';
+    try { const j = await OS.api('POST', '/api/movies', { prompt: f.prompt.value, name: f.name.value, length: f.querySelector("[name=length]:checked").value }); location.href = j.url; }
+    catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = '🎬 Make my movie'; }
+  });`;
+  return layout({ title: 'Make a Flash2 movie — our-stuff.ca', viewer, body, script });
+}
+// links to the Flash2 studio sign the member in there as themselves (a one-time pass), so it's their account it saves to
+const STUDIO_JS = `
+  document.addEventListener('click', async e => { const a = e.target.closest('a[data-studio]'); if (!a) return; e.preventDefault();
+    const w = window.open('', '_blank'), base = new URL(a.href); let to = a.href;
+    try { to = base.origin + '/flash/start?' + (a.dataset.studio ? 'movie=' + a.dataset.studio + '&' : '') + 'as=' + encodeURIComponent((await OS.api('POST', '/api/ai-handoff')).token); } catch (x) {}
+    if (w) { w.opener = null; w.location = to; } else location.href = to; });`;
+
+function movieLibrary({ viewer, mce, movies }) {
+  const body = `<main class="page">
+    <div class="feedhead"><div><h1>Your movies</h1><p class="sub">Your Flash2 movies. Only you see this list — put one in a post to share it.</p></div>
+      <div class="feedacts"><a class="btn primary" href="/movies/new">🎬 Make a movie</a><a class="btn" href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build by hand ↗</a></div></div>
+    ${movies.length ? `<div class="grid mgrid">${movies.map(m => `<article class="card mcard">
+        <a class="mstill" href="/movies/${m.id}" aria-label="${esc(m.name)}">${m.ready ? `<iframe src="${esc(m.still)}" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe><i aria-hidden="true">▶</i>` : `<span>${m.status === 'failed' ? '⚠️ Couldn’t be made' : '<span class="spin" aria-hidden="true"></span> Being made…'}</span>`}</a>
+        <a class="pname" href="/movies/${m.id}">${esc(m.name)}</a>
+        <div class="puser">${m.ready ? (m.seconds ? m.seconds + ' sec · ' : '') + (m.published ? 'Shared' : 'Only you') : m.status === 'failed' ? 'Open it to try again' : 'A few minutes'}</div>
+        ${m.ready ? `<a class="btn sm" href="/posts/new?movie=${m.id}">Post it</a>` : ''}</article>`).join('')}</div>`
+      : `<div class="card cta"><h2>No movies yet</h2><p>Describe one and the AI animates it for you, or draw your own in Flash2. They all end up here, ready to post.</p><a class="btn primary" href="/movies/new">🎬 Make your first movie</a></div>`}
+  </main>`;
+  const waiting = movies.some(m => m.status === 'building');
+  const script = `${STUDIO_JS}${waiting ? `\n  OS.on('movie', () => setTimeout(() => location.reload(), 900));` : ''}`;
+  return layout({ title: 'Your movies — our-stuff.ca', viewer, active: 'movies', body, script });
+}
+
+function movieView({ viewer, mce, movie, used }) {
+  const m = movie, building = m.status === 'building', failed = m.status === 'failed';
+  const body = `<main class="page pview gameview">
+    <p><a class="sub" href="/movies">← Your movies</a></p>
+    <header class="mvhead"><h1 id="mname">${esc(m.name)}</h1><button type="button" class="linkbtn" id="rename">Rename</button></header>
+    <p class="sub">${m.description ? esc(m.description) + ' ' : ''}${m.ready ? (m.published ? 'Shared — anyone with the link can watch it.' : 'Only you can see it.') : ''}</p>
+    ${building ? `<section class="card gbuild"><div class="gspin" aria-hidden="true">🎬</div><div style="flex:1;min-width:0"><h2>${m.ready ? 'Making your change…' : 'Making your movie…'}</h2>
+      <p class="sub" id="gstep" aria-live="polite">${esc(m.step || 'Drawing the storyboard…')}</p><div class="aiprog"><i id="gbar"></i></div>
+      <p class="hint">This takes a few minutes. You can leave this page — we’ll let you know when it’s ready.</p></div></section>` : ''}
+    ${failed ? `<section class="card gfail"><b>${m.ready ? 'That change didn’t work out' : 'Your movie couldn’t be made'}</b><p>${esc(m.error)}</p>${m.ready ? '<p class="hint">Your movie is just as it was. This didn’t use up an AI design.</p>' : '<button type="button" class="btn primary" id="retry">↻ Try again</button>'}</section>` : ''}
+    ${m.ready ? `<div class="pframe isflash gframe${m.tall ? ' tall' : ''}"><div class="bar"><span>🎬 Movie</span><span><button type="button" class="linkbtn" id="replay">↻ Replay</button> · <button type="button" class="linkbtn" id="fs">⛶ Full screen</button></span></div>
+      <iframe id="gplay" src="${esc(m.src)}" title="${esc(m.name)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+    <div class="eacts mvacts"><a class="btn primary" href="/posts/new?movie=${m.id}">Put it in a post</a><a class="btn" href="${esc(mce)}/flash?movie=${m.id}" data-studio="${m.id}" target="_blank" rel="noopener">Edit in Flash2 ↗</a></div>` : ''}
+    ${m.ready && m.canChange ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — “make it night time”, “add a dog”, “end with the words Happy Birthday”. Uses one of your AI designs.</p>
+      <textarea id="chg" rows="3" maxlength="1500" aria-label="What to change" placeholder="Make the boat bigger, and add seagulls at the end"></textarea>
+      <div class="eacts"><button type="button" class="btn primary" id="chgGo"${building ? ' disabled' : ''}>Change it</button>${m.canUndo && !building ? '<button type="button" class="btn ghost" id="undo">↶ Undo the last change</button>' : ''}</div>
+      ${m.changes.length ? `<p class="hint">Recent changes: ${m.changes.slice().reverse().map(c => '“' + esc(c.request.slice(0, 80)) + '”').join(' · ')}</p>` : ''}</section>`
+      : m.edited ? '<p class="sub" style="margin-top:18px">You’ve edited this movie by hand in Flash2, so the AI leaves it alone now.</p>' : ''}
+    ${used.length ? `<p class="sub" style="margin-top:18px">Showing in ${used.slice(0, 5).map(u => u.url ? `<a href="${esc(u.url)}">${esc(u.name)}</a>` : esc(u.name)).join(', ')}${used.length > 5 ? ' and more' : ''}. Changes you make here show there too.</p>` : ''}
+    ${m.prompt ? `<p class="hint" style="margin-top:14px">Your idea: “${esc(m.prompt.slice(0, 400))}”</p>` : ''}
+    ${building ? '' : '<p style="margin-top:18px"><button type="button" class="linkbtn danger" id="del">Delete movie</button></p>'}
+  </main>`;
+  const script = `${STUDIO_JS}
+  const MV = ${json({ id: m.id, name: m.name, building })}, API = '/api/movies/' + MV.id, $ = id => document.getElementById(id), on = (id, fn) => { const b = $(id); if (b) b.onclick = () => fn(b); };
+  if (MV.building) {
+    const t0 = Date.now(); setInterval(() => { $('gbar').style.width = Math.min(94, 4 + 90 * (1 - Math.exp(-(Date.now() - t0) / 1000 / 90))) + '%'; }, 500);
+    const poll = async () => { try { const j = await OS.api('GET', API + '/status'); if (j.step) $('gstep').textContent = j.step; if (j.status !== 'building') { $('gbar').style.width = '100%'; location.reload(); return; } } catch (x) {} setTimeout(poll, 3000); };
+    setTimeout(poll, 2500);
+  }
+  const act = async (b, path, body) => { b.disabled = true; try { await OS.api('POST', API + path, body || {}); location.reload(); } catch (x) { OS.toast(x.message); b.disabled = false; } };
+  on('fs', () => { const f = $('gplay'); (f.requestFullscreen || f.webkitRequestFullscreen || function () {}).call(f); });
+  on('replay', () => { const f = $('gplay'); f.src = f.src; });
+  on('retry', b => act(b, '/change'));
+  on('undo', b => act(b, '/undo'));
+  on('chgGo', b => { const v = $('chg').value.trim(); if (v.length < 5) { OS.toast('Say what you’d like to change.'); $('chg').focus(); return; } act(b, '/change', { request: v }); });
+  on('rename', b => { const h = $('mname'), i = document.createElement('input'); i.value = MV.name; i.maxLength = 60; i.setAttribute('aria-label', 'Movie name'); i.className = 'mvname'; h.hidden = true; b.hidden = true; h.after(i); i.focus(); i.select(); let done = false;
+    const end = async save => { if (done) return; done = true; const v = i.value.trim(); if (save && v && v !== MV.name) try { MV.name = (await OS.api('PUT', API, { name: v })).name; h.textContent = MV.name; } catch (x) { OS.toast(x.message); } i.remove(); h.hidden = false; b.hidden = false; };
+    i.onblur = () => end(true); i.onkeydown = e => { if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; });
+  on('del', async b => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to delete for good'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Delete movie'; }, 4000); return; }
+    try { await OS.api('DELETE', API); location.href = '/movies'; } catch (x) { OS.toast(x.message); }
+  });`;
+  return layout({ title: m.name + ' — your movies', viewer, active: 'movies', body, script });
+}
+
 // Write a post (or edit one) on a page of its own: the Create menu's Post
 // Search and browse hashtags
 function hashtags({ viewer, q }) {
@@ -2243,14 +2356,14 @@ function hashtags({ viewer, q }) {
 }
 // hashtags under a page, business, article or game
 const tagRow = tags => (tags && tags.length ? `<div class="tagrow">${tags.map(t => `<a class="htag" href="/hashtag/${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>` : '');
-function postEditor({ viewer, mce, post, tag }) {
+function postEditor({ viewer, mce, post, tag, movie }) {
   const body = `<main class="page feedpage">
     <p><a class="sub" href="${post ? esc(post.url) : '/'}">← ${post ? 'Back to the post' : 'Front page'}</a></p>
     <h1>${post ? 'Edit your post' : 'Write a post'}</h1>
-    <p class="sub">Up to 2,000 words, with photos, videos and a Flash2 movie if you like. Add #hashtags to help people find it. ${post ? '' : 'Free · posts are public on our-stuff.ca.'}</p>
+    <p class="sub">Up to 2,000 words, with photos, videos, MP3s and a Flash2 movie if you like. Add #hashtags to help people find it. ${post ? '' : 'Free · posts are public on our-stuff.ca.'}</p>
     <div id="composer"></div>
   </main>`;
-  const script = `MCPosts.composer(document.getElementById('composer'), { post: ${json(post)}, mce: ${json(mce)}, tag: ${json(tag || '')}, focus: true, onDone: j => { location.href = j.url; } });`;
+  const script = `MCPosts.composer(document.getElementById('composer'), { post: ${json(post)}, mce: ${json(mce)}, tag: ${json(tag || '')}, movie: ${json(movie || '')}, focus: true, onDone: j => { location.href = j.url; } });`;
   return layout({ title: (post ? 'Edit your post' : 'Write a post') + ' — our-stuff.ca', viewer, body, script, posts: true });
 }
 
@@ -2341,4 +2454,4 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
   return layout({ title: page.name + ' — our-stuff.ca', viewer, body, script });
 }
 
-module.exports = { hashtags, postEditor, postView, gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };
+module.exports = { movieEditor, movieLibrary, movieView, hashtags, postEditor, postView, gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };

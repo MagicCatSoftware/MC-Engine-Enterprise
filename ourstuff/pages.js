@@ -20,6 +20,8 @@ const analytics = require('../lib/analytics');
 const Art = require('../lib/articleMovie');
 const feedMix = require('../lib/feedMix');
 const Game = require('../lib/gameBuilder');
+const Movie = require('../lib/movieBuilder');
+const Movies = require('../lib/movies');
 const siteScan = require('../lib/siteScan');
 const ArtAI = require('../lib/articleArt');
 const Posts = require('../lib/posts');
@@ -157,7 +159,7 @@ module.exports = function mountPages(app, d) {
   // What an owner can show on a page: their Flash2 movies and their Magic Cat Engine projects
   app.get('/api/pages/sources', requireUser, asyncH(async (req, res) => {
     const [movies, projects] = await Promise.all([
-      FlashMovie.find({ userId: req.user._id }, 'name published updatedAt').sort('-updatedAt').lean(),
+      FlashMovie.find({ userId: req.user._id, notReady: { $ne: true } }, 'name published updatedAt').sort('-updatedAt').lean(),
       Project.find({ userId: req.user._id, data: { $ne: null } }, 'name isProfile source updatedAt').sort('-updatedAt').lean(),
     ]);
     res.json({ movies: movies.map(m => ({ id: String(m._id), name: m.name, published: !!m.published, updatedAt: m.updatedAt })),
@@ -200,10 +202,18 @@ module.exports = function mountPages(app, d) {
     res.json({ url: `${PUBLIC_URL}/media/${req.user._id}/${encodeURIComponent(name)}`, name: shown });
   });
   app.post('/api/pages/ai-file', requireUser, aiFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }), saveUpload('ai-'));
-  // photos and videos for posts (the same, kept apart so they can be deleted with their post)
+  // Is it really an MP3? After any ID3 tag (title, cover art…) there has to be an MPEG layer III frame
+  function isMP3(b) {
+    let i = 0;
+    if (b.length > 10 && b.toString('latin1', 0, 3) === 'ID3') i = 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127));
+    for (const end = Math.min(b.length - 3, i + 8192); i < end; i++) // (some files pad the gap with zeros)
+      if (b[i] === 0xff && (b[i + 1] & 0xe6) === 0xe2 && (b[i + 1] & 0x18) !== 0x08 && (b[i + 2] & 0xf0) !== 0xf0 && (b[i + 2] & 0x0c) !== 0x0c) return true;
+    return false;
+  }
+  // photos, videos and MP3s for posts (the same, kept apart so they can be deleted with their post)
   const postFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 120, keyFn: req => 'postf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
-  app.post('/api/posts/file', requireUser, postFileLimit, (req, res, next) => (req.query.kind === 'audio' ? res.status(400).json({ error: 'Posts can have photos and videos' }) : next()),
-    express.raw({ type: () => true, limit: VIDEO_MAX }), saveUpload(Posts.FILE_PREFIX));
+  app.post('/api/posts/file', requireUser, postFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }),
+    (req, res, next) => (req.query.kind === 'audio' && !(Buffer.isBuffer(req.body) && isMP3(req.body)) ? res.status(415).json({ error: 'That isn’t an MP3 file' }) : next()), saveUpload(Posts.FILE_PREFIX));
   const aiLimit = rateLimit({ windowMs: 60 * 60_000, max: 10, keyFn: req => 'pgai:' + req.user._id, message: 'That’s a lot of AI designs in an hour — please try again later.' });
   app.post('/api/pages/:id/ai', requireUser, aiLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
@@ -533,12 +543,106 @@ module.exports = function mountPages(app, d) {
     res.json({ status: g.status || 'ready', step: g.step || '', error: g.error || '', startedAt: g.startedAt || null, ready: !!(p.content && p.content.source === 'flash') });
   }));
 
+  // ── movies: our-stuff.ca/movies — the member's own Flash2 movies, and making one from a prompt (lib/movieBuilder.js,
+  // lib/movies.js). Uses the daily AI design allowance. Only they see them, until they put one in a post. ──
+  app.get(['/movies', '/movies/new'], asyncH(async (req, res) => {
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
+    if (!req.user.username) return res.redirect('/welcome');
+    if (req.path === '/movies/new') return send(res, views.movieEditor({ viewer: viewerOf(req), mce: MCE_URL, quota: await aiDesign.quotaFor(req.user, aiNetworks.networkKey(req.ip)) }));
+    send(res, views.movieLibrary({ viewer: viewerOf(req), mce: MCE_URL, movies: await Movies.library(req.user._id, MCE_URL) }));
+  }));
+  app.get('/movies/:id', asyncH(async (req, res, next) => {
+    if (!validId(req.params.id)) return next();
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
+    const m = await FlashMovie.findOne({ _id: req.params.id, userId: req.user._id }, '-data.layers -data.symbols -data.assets').lean();
+    if (!m) return next();
+    const a = m.ai || {};
+    send(res, views.movieView({ viewer: viewerOf(req), mce: MCE_URL, movie: Object.assign(Movies.movieOut(m, MCE_URL), { prompt: a.prompt || '', canChange: !!a.raw, canUndo: !!a.prev, edited: !!a.status && !m.notReady && !a.raw, changes: (a.changes || []).slice(-5) }), used: m.notReady ? [] : await Movies.usedOn(req.user._id, m._id) }));
+  }));
+  app.get('/api/movies', requireUser, asyncH(async (req, res) => res.json({ movies: await Movies.library(req.user._id, MCE_URL, { ready: !!req.query.ready }) })));
+  async function loadMovie(req, res) {
+    const m = validId(req.params.id) ? await FlashMovie.findOne({ _id: req.params.id, userId: req.user._id }, '-data').lean() : null;
+    if (!m) { res.status(404).json({ error: 'Movie not found' }); return null; }
+    return m;
+  }
+  // the background build: storyboard (or change) -> movie
+  async function runMovie(m, user, claimed, job) {
+    const set = (s, u) => FlashMovie.updateOne({ _id: m._id }, u ? { $set: s, $unset: u } : { $set: s }), url = '/movies/' + m._id, a = m.ai || {};
+    try {
+      const step = s => set({ 'ai.step': s }).catch(() => {});
+      const { spec, raw } = job.change ? await Movie.changeMovie({ raw: JSON.parse(a.raw), request: job.change }, step) : await Movie.createMovie({ prompt: a.prompt, title: a.named ? m.name : '', length: a.length }, step);
+      const name = a.named || job.change ? m.name : spec.title;
+      await set({ name, data: Movie.buildMovie(spec, name), 'ai.status': 'ready', 'ai.step': '', 'ai.error': '', 'ai.raw': JSON.stringify(raw), 'ai.description': spec.description, 'ai.seconds': Math.round(spec.seconds),
+        ...(job.change ? { 'ai.prev': a.raw, 'ai.changes': (a.changes || []).concat([{ request: job.change, at: new Date() }]).slice(-20) } : {}) }, { notReady: 1 });
+      push(user._id, 'movie', { name, url, changed: !!job.change });
+    } catch (e) {
+      console.error('[movies]', e.message);
+      await aiDesign.release(user, claimed); // failed builds don't count
+      await set({ 'ai.status': 'failed', 'ai.step': '', 'ai.error': e.status ? e.message : 'The AI hit a snag — please try again.' }).catch(() => {});
+      push(user._id, 'movie', { name: m.name, url, failed: true });
+    }
+  }
+  FlashMovie.updateMany({ 'ai.status': 'building' }, { $set: { 'ai.status': 'failed', 'ai.step': '', 'ai.error': 'It was interrupted by a server restart — please try again (it didn’t use up an AI design).' } }).catch(() => {});
+  const movieLimit = rateLimit({ windowMs: 60 * 60_000, max: 15, keyFn: req => 'mv:' + req.user._id, message: 'That’s a lot of movies in an hour — please try again later.' });
+  app.post('/api/movies', requireUser, movieLimit, asyncH(async (req, res) => {
+    if (!req.user.username) return res.status(400).json({ error: 'Choose a username first' });
+    const named = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), prompt = String(req.body.prompt || '').trim().slice(0, 2000), length = Movie.LENGTHS[req.body.length] ? req.body.length : 'medium';
+    if (prompt.length < 15) return res.status(400).json({ error: 'Describe your movie a little more — who’s in it, and what happens?' });
+    if (!mod.isStaff(req.user) && await FlashMovie.countDocuments({ userId: req.user._id, 'ai.status': { $exists: true } }) >= Movies.LIMIT) return res.status(400).json({ error: `You can keep up to ${Movies.LIMIT} movies. Delete one to make another.` });
+    const claimed = await claimAI(req, res); if (!claimed) return;
+    let m;
+    try { m = await FlashMovie.create({ userId: req.user._id, name: named || 'New movie', notReady: true, ai: { prompt, length, named: !!named, status: 'building', step: 'Drawing the storyboard…', startedAt: new Date() } }); }
+    catch (e) { await aiDesign.release(req.user, claimed); throw e; }
+    runMovie(m.toObject(), req.user, claimed, {}); // in the background
+    res.json({ ok: true, id: String(m._id), url: '/movies/' + m._id });
+  }));
+  // change it ({ request }), or try again if the first build failed
+  app.post('/api/movies/:id/change', requireUser, movieLimit, asyncH(async (req, res) => {
+    const m = await loadMovie(req, res); if (!m) return;
+    const a = m.ai || {}, request = String(req.body.request || '').trim().slice(0, 1500);
+    if (!a.status) return res.status(400).json({ error: 'The AI can only change movies it made — edit this one in Flash2.' });
+    if (!m.notReady && !a.raw) return res.status(400).json({ error: 'You’ve edited this movie in Flash2, so keep editing it there — the AI would undo your work.' });
+    if (!m.notReady && request.length < 5) return res.status(400).json({ error: 'Say what you’d like to change.' });
+    const claimed = await claimAI(req, res); if (!claimed) return;
+    const go = await FlashMovie.updateOne({ _id: m._id, 'ai.status': { $ne: 'building' } }, { $set: { 'ai.status': 'building', 'ai.step': m.notReady ? 'Drawing the storyboard…' : 'Making your change…', 'ai.error': '', 'ai.startedAt': new Date() } });
+    if (!go.modifiedCount) { await aiDesign.release(req.user, claimed); return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' }); }
+    runMovie(m, req.user, claimed, m.notReady ? {} : { change: request });
+    res.json({ ok: true });
+  }));
+  app.post('/api/movies/:id/undo', requireUser, asyncH(async (req, res) => {
+    const m = await loadMovie(req, res); if (!m) return;
+    const a = m.ai || {};
+    if (a.status === 'building') return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' });
+    if (!a.prev || !a.raw) return res.status(400).json({ error: 'There’s nothing to undo.' });
+    const spec = Movie.cleanSpec(JSON.parse(a.prev));
+    await FlashMovie.updateOne({ _id: m._id }, { $set: { data: Movie.buildMovie(spec, m.name), 'ai.raw': a.prev, 'ai.status': 'ready', 'ai.error': '', 'ai.description': spec.description, 'ai.seconds': Math.round(spec.seconds), 'ai.changes': (a.changes || []).slice(0, -1) }, $unset: { 'ai.prev': 1 } });
+    res.json({ ok: true });
+  }));
+  app.get('/api/movies/:id/status', requireUser, asyncH(async (req, res) => {
+    const m = await loadMovie(req, res); if (!m) return;
+    res.json({ status: (m.ai && m.ai.status) || 'ready', step: (m.ai && m.ai.step) || '' });
+  }));
+  app.put('/api/movies/:id', requireUser, asyncH(async (req, res) => {
+    const m = await loadMovie(req, res); if (!m) return;
+    const name = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!name) return res.status(400).json({ error: 'Give your movie a name' });
+    await FlashMovie.updateOne({ _id: m._id }, { $set: Object.assign({ name }, m.ai ? { 'ai.named': true } : {}, m.notReady ? {} : { 'data.name': name }) });
+    res.json({ ok: true, name });
+  }));
+  app.delete('/api/movies/:id', requireUser, asyncH(async (req, res) => {
+    const m = await loadMovie(req, res); if (!m) return;
+    const used = m.notReady ? [] : await Movies.usedOn(req.user._id, m._id);
+    if (used.length) return res.status(409).json({ error: `This movie is in ${used[0].name}${used.length > 1 ? ' and ' + (used.length - 1) + ' other place' + (used.length > 2 ? 's' : '') : ''}. Take it out of there first, then delete it.` });
+    await FlashMovie.deleteOne({ _id: m._id, userId: req.user._id });
+    res.json({ ok: true });
+  }));
+
   // ── posts: our-stuff.ca/posts/<id> — up to 2,000 words, with photos, videos and a Flash2 movie (lib/posts.js). Free. ──
   app.get('/posts', (req, res) => send(res, views.home({ viewer: viewerOf(req), mce: MCE_URL, tab: 'post' })));
   app.get('/posts/new', (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
     if (!req.user.username) return res.redirect('/welcome');
-    send(res, views.postEditor({ viewer: viewerOf(req), mce: MCE_URL, post: null, tag: Tags.cleanTag(req.query.tag) }));
+    send(res, views.postEditor({ viewer: viewerOf(req), mce: MCE_URL, post: null, tag: Tags.cleanTag(req.query.tag), movie: validId(req.query.movie) ? String(req.query.movie) : '' }));
   });
   app.get('/posts/:slug/edit', asyncH(async (req, res, next) => {
     const p = await Page.findOne({ kind: 'post', slug: String(req.params.slug).toLowerCase() });
@@ -567,16 +671,16 @@ module.exports = function mountPages(app, d) {
     res.json({ items: await feedItems(req, rows.slice(0, 10)), next: more ? rows[9].createdAt : null });
   }));
   // the member's input -> { post, content } or throws { status, message }
-  async function readPost(req) {
-    const post = Posts.cleanPost(req.user, req.body);
+  async function readPost(req, before) {
+    const post = Posts.cleanPost(req.user, req.body, before);
     let content = { source: 'none' };
     if (req.body.movieId) {
-      const m = validId(req.body.movieId) && await FlashMovie.findOne({ _id: req.body.movieId, userId: req.user._id }, 'published');
+      const m = validId(req.body.movieId) && await FlashMovie.findOne({ _id: req.body.movieId, userId: req.user._id, notReady: { $ne: true } }, 'published');
       if (!m) throw { status: 400, message: 'Pick one of your Flash2 movies' };
       if (!m.published) await FlashMovie.updateOne({ _id: m._id }, { $set: { published: true } }); // posts are public, so the movie is too
       content = { source: 'flash', movieId: m._id };
     }
-    if (!post.text && !post.media.length && content.source === 'none') throw { status: 400, message: 'Write something, or add a photo, a video or a Flash2 movie.' };
+    if (!post.text && !post.media.length && content.source === 'none') throw { status: 400, message: 'Write something, or add a photo, a video, an MP3 or a Flash2 movie.' };
     return { post, content };
   }
   const postLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'post:' + req.user._id, message: 'You’ve posted a lot in the last hour — please try again later.' });
@@ -590,7 +694,7 @@ module.exports = function mountPages(app, d) {
   app.put('/api/posts/:id', requireUser, postEditLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     if (p.kind !== 'post') return res.status(400).json({ error: 'That’s not a post' });
-    let r; try { r = await readPost(req); } catch (e) { if (!e.status) throw e; return res.status(e.status).json({ error: e.message }); }
+    let r; try { r = await readPost(req, (p.post && p.post.media) || []); } catch (e) { if (!e.status) throw e; return res.status(e.status).json({ error: e.message }); }
     const gone = ((p.post && p.post.media) || []).filter(m => !r.post.media.some(n => n.url === m.url));
     await Page.updateOne({ _id: p._id }, { $set: { name: Posts.titleOf(r.post, r.content.movieId), 'info.description': Posts.snippet(r.post.text), content: r.content, post: Object.assign(r.post, { editedAt: new Date() }) } });
     await Tags.sync(p._id);
@@ -698,12 +802,12 @@ module.exports = function mountPages(app, d) {
     if (req.body.content !== undefined) {
       const c = req.body.content || {}, src = c.source;
       if (src === 'flash') {
-        const m = validId(c.movieId) && await FlashMovie.findOne({ _id: c.movieId, userId: req.user._id });
+        const m = validId(c.movieId) && await FlashMovie.findOne({ _id: c.movieId, userId: req.user._id, notReady: { $ne: true } });
         if (!m) return res.status(400).json({ error: 'Pick one of your Flash2 movies' });
         if (!m.published) { m.published = true; await m.save(); } // a page is public, so the movie is too
         set.content = { source: 'flash', movieId: m._id };
         if (c.phoneMovieId) { // optional portrait version for phones
-          const ph = validId(c.phoneMovieId) && await FlashMovie.findOne({ _id: c.phoneMovieId, userId: req.user._id });
+          const ph = validId(c.phoneMovieId) && await FlashMovie.findOne({ _id: c.phoneMovieId, userId: req.user._id, notReady: { $ne: true } });
           if (!ph) return res.status(400).json({ error: 'Pick one of your Flash2 movies for phones' });
           if (!ph.published) { ph.published = true; await ph.save(); }
           if (String(ph._id) !== String(m._id)) set.content.phoneMovieId = ph._id;
