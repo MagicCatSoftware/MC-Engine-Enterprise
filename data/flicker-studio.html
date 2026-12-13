@@ -136,6 +136,43 @@ details.api ul{padding-left:16px;margin:4px 0}
 #playbox{flex:1;min-height:300px;height:62vh;background:#0e0e10;display:grid;place-items:center;overflow:hidden}
 #console{height:90px;overflow:auto;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;padding:8px 14px;border-top:1px solid var(--line);color:var(--dim);white-space:pre-wrap}
 #console .err{color:#ff7a6b}
+#b-demo{width:auto;max-width:104px}
+@media (max-width:1560px){header .wide{display:none}header .btn{padding:5px 8px}header{gap:5px}}
+/* Actions editor */
+#m-code{padding:14px}
+#m-code .card{width:min(1280px,100%);height:100%}
+#code-main{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 300px}
+#code-list,#code-refs{overflow-y:auto;background:var(--panel)}
+#code-list{border-right:1px solid var(--line);padding:6px}
+#code-refs{border-left:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}
+#m-code h5{margin:10px 6px 4px;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.02em}
+#code-list button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:5px 8px;color:var(--dim);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#code-list button.has{color:var(--ink)}
+#code-list button.has::after{content:"•";color:#ffbf46;margin-left:6px}
+#code-list button:hover{background:var(--panel2)}
+#code-list button.on{background:var(--sel);color:#fff}
+#code-ref{overflow-y:auto;min-height:0;flex:1}
+#code-ref button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:5px 6px;cursor:pointer;color:var(--dim);font-size:12px;line-height:1.4}
+#code-ref button:hover{background:var(--panel2)}
+#code-ref button code{display:block;color:#ffbf46;font:11.5px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#code-pane{display:flex;flex-direction:column;min-width:0;min-height:0}
+#code-head{display:flex;align-items:baseline;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+#code-head span{color:var(--dim);font-size:12px}
+#code-box{position:relative;flex:1;min-height:0;display:flex;overflow:hidden;background:#141519}
+#code-no{flex:none;width:44px;padding:10px 8px 10px 0;text-align:right;color:#5d5f69;user-select:none;margin:0}
+#code-no b{color:#fff;background:#b3261e;border-radius:3px;padding:0 3px;font-weight:400}
+#code-wrap{position:relative;flex:1;min-width:0;overflow:hidden}
+#code-no,#code-hi,#code-in{font:13px/20px "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
+#code-hi{position:absolute;left:0;top:0;margin:0;padding:10px;white-space:pre;pointer-events:none;color:var(--ink)}
+#code-hi i{font-style:normal}#code-hi .hc{color:#7d8590}#code-hi .hs{color:#a5d6a7}#code-hi .hn{color:#f2a97a}#code-hi .hk{color:#ff7b8a}#code-hi .ht{color:#8ecbff}#code-hi .hf{color:#ffd27a}
+#code-in{position:absolute;inset:0;width:100%;height:100%;padding:10px;border:0;border-radius:0;background:transparent;color:transparent;caret-color:#fff;resize:none;white-space:pre;overflow:auto;outline:none}
+#code-in::selection{background:rgba(143,107,255,.4);color:transparent}
+#code-pop{position:absolute;z-index:3;min-width:200px;background:var(--panel2);border:1px solid #4a4b55;border-radius:6px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5);font:12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
+#code-pop div{padding:6px 8px;height:24px;border-radius:4px;cursor:pointer}#code-pop div.on{background:var(--sel);color:#fff}
+#code-status{padding:7px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+#code-status.bad{color:#ff8d80}#code-status.good{color:var(--ok)}
+#code-snip{width:auto}
+@media (max-width:900px){#code-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#code-list{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}#code-list h5{display:none}#code-list button{width:auto;flex:none}#code-refs{display:none}#m-code{padding:0}#m-code .top{flex-wrap:wrap}}
 /* open-source notice */
 .btn.oss{color:#ff9aa2;border-color:rgba(239,51,64,.45)}
 .btn.oss:hover{color:#fff}
@@ -162,7 +199,7 @@ details.api ul{padding-left:16px;margin:4px 0}
 <header>
   <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="f2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3340"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#f2g)"/><path d="M13.6 3.2 6.4 13.4h4.7l-1.4 7.4 7.9-10.4h-4.8z" fill="#fff"/></svg><span>Flash<b>2</b></span></div>
   <button class="btn" id="b-new" title="New movie">New</button>
-  <button class="btn" id="b-demo" title="Load the demo movie">Demo</button>
+  <select class="btn" id="b-demo" title="Open an example movie" aria-label="Examples"><option value="">Examples</option><option value="demo">Bouncing demo (animation)</option><option value="game">Star Catcher (ActionScript game)</option></select>
   <label class="btn" title="Open a .flk / .json project">Open<input type="file" id="f-open" accept=".flk,.json,application/json" hidden></label>
   <label class="btn" title="Import images (JPG, PNG), video (MP4, WebM) or audio (MP3, WAV, OGG, M4A) — or drop / paste them onto the stage">Import<input type="file" id="f-img" accept="image/png,image/jpeg,video/mp4,video/webm,video/quicktime,audio/*" multiple hidden></label>
   <button class="btn" id="b-save" title="Copy the project file (JSON)">Save project</button>
@@ -170,10 +207,11 @@ details.api ul{padding-left:16px;margin:4px 0}
   <button class="btn" id="b-undo" title="Undo (Ctrl+Z)">Undo</button>
   <button class="btn" id="b-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
   <div class="sep"></div>
-  <button class="btn" id="b-convert" title="Convert selection to movie clip (F8)">▣ Convert to movie clip</button>
+  <button class="btn" id="b-convert" title="Convert selection to movie clip (F8)">▣ To movie clip</button>
   <div class="spacer"></div>
   <span class="hint" id="docinfo"></span>
-  <button class="btn oss" id="b-about" title="Flash2 is open source and free for everyone">♥ Open source</button>
+  <button class="btn oss" id="b-about" title="Flash2 is open source and free for everyone">♥<span class="wide"> Open source</span></button>
+  <button class="btn" id="b-code" title="Write scripts (F9)">Actions</button>
   <button class="btn" id="b-test" title="Test movie (Ctrl+Enter)">▶ Test movie</button>
   <button class="btn primary" id="b-export" title="Export as a JavaScript app">Export JS app</button>
 </header>
@@ -244,6 +282,17 @@ details.api ul{padding-left:16px;margin:4px 0}
   <div class="top"><b id="test-title">Test movie</b><button class="btn" id="test-restart">Restart</button><button class="btn" id="test-close">Close (Esc)</button></div>
   <div id="playbox"></div>
   <div id="console"></div>
+</div></div>
+
+<div class="modal" id="m-code"><div class="card" role="dialog" aria-label="Actions editor">
+  <div class="top"><b>Actions</b><select id="code-snip" title="Add a ready-made example" aria-label="Examples"></select><label class="chk" title="Scripts in this movie are ActionScript (types, classes, ball._x, addEventListener …)"><input type="checkbox" id="code-as"> ActionScript</label><button class="btn primary" id="code-test" title="Ctrl+Enter">▶ Test movie</button><button class="btn" id="code-close">Close (Esc)</button></div>
+  <div id="code-main">
+    <div id="code-list"></div>
+    <div id="code-pane"><div id="code-head"><b id="code-title"></b><span id="code-hint"></span></div>
+      <div id="code-box"><pre id="code-no"></pre><div id="code-wrap"><pre id="code-hi" aria-hidden="true"></pre><textarea id="code-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Script"></textarea><div id="code-pop" hidden></div></div></div>
+      <div id="code-status" role="status"></div></div>
+    <div id="code-refs"><input type="text" id="code-find" placeholder="Search the reference" aria-label="Search the reference" spellcheck="false"><div id="code-ref"></div></div>
+  </div>
 </div></div>
 
 <div class="modal" id="m-export"><div class="card">
@@ -425,6 +474,7 @@ var Flicker = (function () {
     } else if (o.type === 'text') {
       ctx.font = fontStr(o); setSpacing(ctx, o); ctx.textBaseline = 'middle';
       var al = o.align || 'center', tm = textMetrics(o);
+      if (o._box) { if (o.boxFill) { ctx.fillStyle = o.boxFill; ctx.fillRect(-tm.w / 2, -tm.h / 2, tm.w, tm.h); } if (o.boxStroke) { ctx.lineWidth = 1; ctx.strokeStyle = o.boxStroke; ctx.strokeRect(-tm.w / 2, -tm.h / 2, tm.w, tm.h); } }
       ctx.textAlign = al; var tx = al === 'left' ? -tm.w / 2 : al === 'right' ? tm.w / 2 : 0;
       var lines = textLines(o, ctx), lh = lineH(o), y0 = -(lines.length - 1) * lh / 2;
       ctx.fillStyle = o.fill || '#000';
@@ -500,12 +550,13 @@ var Flicker = (function () {
       liveInputs: true,
       input: function (o, m, size) { player._inputsSeen[self.path + '/' + o.id] = { o: self.resolved(o), tl: self, m: m, size: size, alpha: null }; }
     };
+    if (player.as) player.as.prepare(this);
     this.api = makeApi(this);
   }
   var TP = Timeline.prototype;
   TP.where = function () { return this.symId ? 'clip "' + (this.src.name || this.symId) + '" ' : ''; };
   TP.compute = function () {
-    var list = [], by = {}, seen = {}, gf = {}, P = this.player.P, f = this.frame, i;
+    var list = [], by = {}, seen = {}, gf = {}, P = this.player.P, f = this.frame, i, as = this.player.as;
     for (i = this.src.layers.length - 1; i >= 0; i--) {
       var L = this.src.layers[i]; if (L.guide) continue;
       frameInfo(L, f).objects.forEach(function (o) {
@@ -514,30 +565,36 @@ var Flicker = (function () {
         else if (o.type === 'clip') seen[o.id] = o;
       });
     }
+    if (as) list = as.arrange(this, list, by, seen);
     this.display = list; this.byName = by; this.gframes = gf;
     for (var k in this.children) if (!seen[k] || seen[k].symbol !== this.children[k].symId) delete this.children[k];
     var born = [];
     for (var id in seen) {
       var sym = P.symbols[seen[id].symbol];
-      if (!this.children[id] && sym && this.depth < 8) { var c = new Timeline(this.player, sym, this, id, seen[id].symbol); this.children[id] = c; born.push(c); }
+      if (!this.children[id] && sym && this.depth < 8) { var c = new Timeline(this.player, sym, this, id, seen[id].symbol); c.nm = seen[id].name; this.children[id] = c; born.push(c); }
     }
     born.forEach(function (c) { c.enter(0); });
+    if (as && !as.hold) as.appeared(this);
   };
   TP.resolved = function (o) {
     var ov = o.name && this.overrides[o.name]; if (!ov) return o;
-    var r = {}, k; for (k in o) r[k] = o[k]; for (k in ov) r[k] = ov[k]; return r;
+    var r = {}, k; for (k in o) r[k] = o[k]; for (k in ov) r[k] = ov[k]; return r.anchor ? this.player.as.anchored(r) : r;
   };
   TP.run = function (code, where, thisArg) {
     if (!code || !code.trim()) return;
+    if (this.player.as) { this.player.as.run(this, code, where, thisArg); return; }
     try { this.player.compile(code).call(thisArg || this.api, this.api); }
     catch (e) { this.player.error('Error in ' + this.where() + where + ': ' + e.message); }
   };
   TP.enter = function (idx) {
     this.frame = idx; this.compute();
-    var pl = this.player;
+    var pl = this.player; if (pl.as && pl.as.hold) { this.pend = true; return; } // made by script, not on the stage yet
     this.src.layers.forEach(function (L) { var K = idx < L.length && L.keys[idx]; if (K && K.sound) pl.frameSound(K.sound); });
+    this.script(idx);
+  };
+  TP.script = function (idx) {
     if (this.guard > 16) return;
-    this.guard++; this.run(this.src.actions && this.src.actions[idx], 'frame ' + (idx + 1) + ' script'); this.guard--;
+    this.guard++; this.run(this.src.actions && this.src.actions[idx], 'frame ' + (idx + 1) + ' script'); if (this.player.as) this.player.as.frameExtra(this, idx); this.guard--;
   };
   TP.goto = function (f, play) {
     var idx;
@@ -562,9 +619,17 @@ var Flicker = (function () {
     }
   };
   TP.render = function (ctx) {
-    var self = this;
+    var self = this, as = this.player.as;
+    if (as && this.gfx) this.gfx._draw(ctx);
     this.display.forEach(function (o) {
       var r = self.resolved(o);
+      if (as && (r._isMask || r._mask || r._filt || r._blend)) {
+        if (r._isMask) return; var m = r._mask; r._mask = null;
+        ctx.save(); if (m) ctx.clip(as.maskPath(self, m)); if (r._filt && 'filter' in ctx) ctx.filter = r._filt; if (r._blend) ctx.globalCompositeOperation = r._blend;
+        one(o, r); ctx.restore();
+      } else one(o, r);
+    });
+    function one(o, r) {
       if (r.type === 'clip') {
         if (r.visible === false) return;
         var gs = self.gframes[o.id], P = self.player.P;
@@ -572,7 +637,7 @@ var Flicker = (function () {
         var c = self.children[o.id]; if (!c) return;
         ctx.save(); applyTransform(ctx, r); c.render(ctx); ctx.restore();
       } else drawObject(ctx, r, self.player.P, self.env);
-    });
+    }
   };
   function interactive(r) { return !!(r.onClick || r.onRollOver || r.onRollOut); }
   TP.clickableAt = function (x, y) {
@@ -594,6 +659,7 @@ var Flicker = (function () {
     return o ? clipLocal(this.parent.resolved(o), p[0], p[1]) : p;
   };
   TP.obj = function (n) {
+    if (this.player.as) return this.player.as.obj(this, n);
     if (this.proxies[n]) return this.proxies[n];
     var tl = this, ov = this.overrides[n] = this.overrides[n] || {}, px = { name: n };
     function base() { return tl.byName[n]; }
@@ -685,6 +751,7 @@ var Flicker = (function () {
   }
 
   // ---------------- Player ----------------
+  var AS = null; // the ActionScript part, when the page has it
   function Player(canvas, project, options) {
     var self = this;
     this.options = options || {};
@@ -699,29 +766,35 @@ var Flicker = (function () {
     window.addEventListener('message', this._msg);
     // Browsers only allow sound after a user gesture: start muted, unmute on the first click/key
     this.audioOk = !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
+    this.as = this.P.as && AS ? new AS(this) : null;
     this.root = new Timeline(this, this.P, null, null, null);
+    if (this.as) this.as.makeRoot(this.root);
     this.api = this.root.api;
     this._pos = function (e) { var r = canvas.getBoundingClientRect(); self.mouse.x = (e.clientX - r.left) * self.P.width / r.width; self.mouse.y = (e.clientY - r.top) * self.P.height / r.height; };
     this._down = function (e) {
       self.unlockAudio(); self._pos(e); self.mouse.down = true;
+      if (self.as) { try { canvas.setPointerCapture(e.pointerId); } catch (x) {} self.updateHover(); if (e.pointerType === 'touch') self.as.move(); self.as.down(); return; }
       var h = self.root.clickableAt(self.mouse.x, self.mouse.y);
       if (h && h.o.onClick) h.tl.run(h.o.onClick, 'onClick of ' + (h.o.name || h.o.type), h.o.name ? h.tl.obj(h.o.name) : h.tl.api);
     };
-    this._move = function (e) { self._pos(e); self.updateHover(); };
-    this._leave = function () { self.mouse.x = self.mouse.y = -1e6; self.updateHover(); };
-    this._up = function () { self.mouse.down = false; };
+    this._move = function (e) { self._pos(e); self.updateHover(); if (self.as) self.as.move(); };
+    this._leave = function () { var x = self.mouse.x, y = self.mouse.y; self.mouse.x = self.mouse.y = -1e6; self.updateHover(); if (self.as) { self.mouse.x = x; self.mouse.y = y; } };
+    this._up = function () { var was = self.mouse.down; self.mouse.down = false; if (self.as && was) self.as.up(self.mouse.x >= 0 && self.mouse.y >= 0 && self.mouse.x <= self.P.width && self.mouse.y <= self.P.height); };
+    this._wh = function (e) { self._pos(e); self.as.wheel(e); };
     this._kd = function (e) {
       self.unlockAudio();
       var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return; // typing in an input field
       self.keys[e.key] = true; if (self.options.captureKeys !== false && /^(Arrow|\s$)/.test(e.key)) e.preventDefault();
+      if (self.as) self.as.key(e, true);
     };
-    this._ku = function (e) { self.keys[e.key] = false; };
+    this._ku = function (e) { self.keys[e.key] = false; if (self.as) self.as.key(e, false); };
     this._rs = function () { self.resize(); };
     this._al = function () { if (self.started && !self.stopped) self.render(); }; // repaint as bitmaps finish decoding
     assetListeners.push(this._al);
     canvas.addEventListener('pointerdown', this._down);
     canvas.addEventListener('pointermove', this._move);
     canvas.addEventListener('pointerleave', this._leave);
+    if (this.as) canvas.addEventListener('wheel', this._wh, { passive: false });
     window.addEventListener('pointerup', this._up);
     window.addEventListener('keydown', this._kd);
     window.addEventListener('keyup', this._ku);
@@ -729,6 +802,7 @@ var Flicker = (function () {
     this.resize();
   }
   Player.prototype.updateHover = function () {
+    if (this.as) { var u = this.as.under(); this.canvas.style.cursor = this.as.noCursor ? 'none' : this.as.handCursor(u) ? 'pointer' : 'default'; this.as.hoverTo(u); return; }
     var h = this.root.clickableAt(this.mouse.x, this.mouse.y), cur = this.hover;
     this.canvas.style.cursor = h && h.o.onClick ? 'pointer' : 'default';
     var same = h && cur && h.tl === cur.tl && h.o.id === cur.o.id;
@@ -756,7 +830,7 @@ var Flicker = (function () {
         el = document.createElement(multi ? 'textarea' : 'input'); el._multi = multi; els[key] = el;
         if (!multi) el.type = o.inputType === 'email' ? 'email' : o.inputType === 'password' ? 'password' : 'text';
         el.value = o.text || '';
-        el.addEventListener('input', function () { var ov = it.tl.overrides[o.name]; if (o.name) { if (!ov) ov = it.tl.overrides[o.name] = {}; ov.text = el.value; } });
+        el.addEventListener('input', function () { var ov = it.tl.overrides[o.name]; if (o.name) { if (!ov) ov = it.tl.overrides[o.name] = {}; ov.text = el.value; if (self.as) self.as.inputChanged(it.tl, o.name); } });
         el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !multi && o.onEnter) it.tl.run(o.onEnter, 'onEnter of ' + (o.name || 'input'), o.name ? it.tl.obj(o.name) : it.tl.api); });
         layer.appendChild(el);
       }
@@ -840,6 +914,7 @@ var Flicker = (function () {
     c.setTransform(this.pix, 0, 0, this.pix, 0, 0); c.globalAlpha = 1;
     c.fillStyle = this.P.bg || '#fff'; c.fillRect(0, 0, this.P.width, this.P.height);
     this._inputsSeen = {};
+    if (this.as) applyTransform(c, this.as.rootRec());
     this.root.render(c);
     if (Object.keys(this._inputsSeen).length || this.inputLayer) this.syncInputs();
   };
@@ -934,13 +1009,13 @@ var Flicker = (function () {
   };
   Player.prototype.start = function () {
     var self = this, last = performance.now(), acc = 0;
-    this.started = true; this.root.enter(0); this.syncMedia(); this.render();
+    this.started = true; if (this.as) this.as.start(); this.root.enter(0); this.syncMedia(); this.render();
     this.toHost({ type: 'ready' });
     function loop(t) {
       if (self.stopped) return;
       acc += Math.min(250, t - last); last = t;
       var step = 1000 / (self.P.fps || 24), did = false;
-      while (acc >= step) { acc -= step; self.root.step(); did = true; }
+      while (acc >= step) { acc -= step; self.root.step(); if (self.as) self.as.tick(); did = true; }
       if (did) { self.syncMedia(); self.render(); }
       self.raf = requestAnimationFrame(loop);
     }
@@ -948,7 +1023,7 @@ var Flicker = (function () {
     return this;
   };
   Player.prototype.destroy = function () {
-    this.stopped = true; cancelAnimationFrame(this.raf);
+    this.stopped = true; cancelAnimationFrame(this.raf); if (this.as) { this.as.destroy(); this.canvas.removeEventListener('wheel', this._wh); }
     this.canvas.removeEventListener('pointerdown', this._down); this.canvas.removeEventListener('pointermove', this._move); this.canvas.removeEventListener('pointerleave', this._leave);
     window.removeEventListener('pointerup', this._up); window.removeEventListener('keydown', this._kd);
     window.removeEventListener('keyup', this._ku); window.removeEventListener('resize', this._rs);
@@ -967,8 +1042,881 @@ var Flicker = (function () {
     worldBounds: worldBounds, textMetrics: textMetrics, renderFrame: renderFrame, renderLayers: renderLayers, keyIndices: keyIndices,
     prevKeyIndex: prevKeyIndex, nextKeyIndex: nextKeyIndex, sceneLength: sceneLength, clone: clone, EASE: EASE,
     assetImage: assetImage, onAssetLoad: function (fn) { assetListeners.push(fn); }, assetKind: assetKind,
-    runStart: runStart, mediaTime: mediaTime, graphicFrame: graphicFrame, isGraphic: isGraphic, textLines: textLines, version: '1.5' };
+    runStart: runStart, mediaTime: mediaTime, graphicFrame: graphicFrame, isGraphic: isGraphic, textLines: textLines, version: '2.0',
+    addActionScript: function (fn) { var a = fn({ rgb: rgb, clone: clone, clipScale: clipScale, size: size, assetKind: assetKind, vol: vol, imgCache: imgCache, fontStr: fontStr, textLines: textLines, textMetrics: textMetrics, clipLocal: clipLocal, worldBounds: worldBounds, hitTest: hitTest, Timeline: Timeline, NULLPX: NULLPX, noop: noop, seekEl: seekEl }); AS = a.AS; this.asTokens = a.asTokens; this.asTranslate = a.asTranslate; this.asCheck = a.asCheck; } };
 })();
+</script>
+<script id="flicker-actionscript">
+// ActionScript for Flash2 movies: only pages that play (or edit) an ActionScript movie load this part.
+Flicker.addActionScript(function (kit) {
+  var rgb = kit.rgb, clone = kit.clone, clipScale = kit.clipScale, size = kit.size, assetKind = kit.assetKind, vol = kit.vol, imgCache = kit.imgCache, fontStr = kit.fontStr, textLines = kit.textLines, textMetrics = kit.textMetrics, clipLocal = kit.clipLocal, worldBounds = kit.worldBounds, hitTest = kit.hitTest, Timeline = kit.Timeline, NULLPX = kit.NULLPX, noop = kit.noop, seekEl = kit.seekEl;
+
+  // ---------------- ActionScript: the language ----------------
+  // Scripts in an ActionScript movie (project.as) may be written in JavaScript or ActionScript 2/3. This turns
+  // what's only ActionScript — types, classes, on(release), for each, is/as — into JavaScript, line for line
+  // (so error messages point at the right line). It also notes which names the script declares, because in
+  // ActionScript a timeline's variables and functions belong to the timeline, and every script on it sees them.
+  var AS_WORDS = /^(?:break|case|catch|class|const|continue|debugger|default|delete|do|else|extends|finally|for|function|if|in|instanceof|let|new|of|return|super|switch|this|throw|try|typeof|var|void|while|with|yield|true|false|null|undefined)$/;
+  function asTokens(src) {
+    var re = /(\s+|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|(0[xX][\da-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_$¡-￿][\w$¡-￿]*)|(>>>=|\.\.\.|===|!==|\*\*=|<<=|>>=|>>>|&&=|\|\|=|\?\?=|=>|==|!=|<=|>=|&&|\|\||\?\?|\?\.(?!\d)|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<|>>|\*\*|[\s\S])/g;
+    var out = [], m, prev = null;
+    while (re.lastIndex < src.length && (m = re.exec(src))) {
+      var t = m[0], k = m[1] ? 'ws' : m[2] ? 'str' : m[3] ? 'num' : m[4] ? 'id' : 'p', at = m.index;
+      if (t === '`') { // template text, with any ${…} inside it, is left alone
+        var i = at + 1, d = 0; for (; i < src.length; i++) { var c = src[i]; if (c === '\\') { i++; continue; } if (!d && c === '`') break; if (c === '$' && src[i + 1] === '{') { d++; i++; } else if (d && c === '{') d++; else if (d && c === '}') d--; }
+        t = src.slice(at, i + 1); k = 'str'; re.lastIndex = i + 1;
+      } else if ((t === '/' || t === '/=') && k === 'p' && (!prev || (prev.k === 'p' && !/^[)\]}]$/.test(prev.t)) || (prev.k === 'id' && /^(return|typeof|case|in|of|delete|void|throw|new|else|do)$/.test(prev.t)))) { // a regular expression
+        var r = /^\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^\/\\\n\[])+\/[a-z]*/.exec(src.slice(at)); if (r) { t = r[0]; k = 'str'; re.lastIndex = at + t.length; }
+      }
+      var tok = { t: t, k: k, o: t, nl: false }; out.push(tok);
+      if (k !== 'ws') { tok.nl = out.length > 1 && out[out.length - 2].k === 'ws' && out[out.length - 2].t.indexOf('\n') >= 0; prev = tok; }
+    }
+    return out;
+  }
+  function asTranslate(src) {
+    var all = asTokens(String(src || '')), S = all.filter(function (t) { return t.k !== 'ws'; }), n = S.length;
+    var names = {}, funcs = {}, implied = {}, inFn = new Array(n).fill(0), inOn = new Array(n).fill(0), depth = new Array(n).fill(0), match = {}, i, st = [];
+    function is(i, t) { return i >= 0 && i < n && S[i].t === t && S[i].k !== 'str'; }
+    function blank(a, b) { for (; a < b; a++) S[a].o = ''; }
+    function operandEnd(i) { var t = S[i]; return !!t && (t.k === 'num' || t.k === 'str' || (t.k === 'id' && (!AS_WORDS.test(t.t) || /^(this|true|false|null|undefined)$/.test(t.t))) || /^[)\]}]$/.test(t.t)); }
+    for (i = 0; i < n; i++) { if (S[i].k !== 'p') { depth[i] = st.length; continue; }
+      if (/^[({\[]$/.test(S[i].t)) { depth[i] = st.length; st.push(i); } else if (/^[)}\]]$/.test(S[i].t)) { var op = st.pop(); if (op != null) { match[op] = i; match[i] = op; } depth[i] = st.length; } else depth[i] = st.length; }
+    // a type after ":" -> the index just past it
+    function typeEnd(i) {
+      if (!S[i]) return i;
+      if (S[i].t === '*') return i + 1;
+      if (S[i].t === '*=') { S[i].t = S[i].o = '='; return i; }
+      if (S[i].k !== 'id') return i;
+      i++; while (is(i, '.') && S[i + 1]) { if (is(i + 1, '<')) { i = typeEnd(i + 2); if (is(i, '>=')) { S[i].t = S[i].o = '='; return i; } if (is(i, '>') || is(i, '>>')) i++; return i; } i += 2; }
+      return i;
+    }
+    function dropType(i) { if (!is(i, ':')) return i; S[i].o = ''; var e = typeEnd(i + 1); for (var j = i; j < e; j++) S[j].o = ''; return e; }
+    // past one expression: stops at , ; or the end of the statement
+    function skip(i, d) {
+      for (; i < n; i++) {
+        if (depth[i] < d || (depth[i] === d && (is(i, ',') || is(i, ';') || is(i, 'in') || is(i, 'of') || /^[)}\]]$/.test(S[i].t) && S[i].k === 'p' && match[i] == null))) return i;
+        if (S[i].nl && S[i].k === 'id' && depth[i] === d && operandEnd(i - 1) && !/^(in|instanceof|is|as)$/.test(S[i].t)) return i;
+        if (S[i].k === 'p' && /^[({\[]$/.test(S[i].t) && match[i] > i) i = match[i];
+      }
+      return i;
+    }
+    // var a:Type = x, b:Type … ; each(nameIndex, hasValue, typeName)
+    function decls(i, each) {
+      var d = depth[i];
+      for (;;) {
+        if (!S[i] || S[i].k !== 'id') return skip(i, d);
+        var at = i, type = is(i + 1, ':') && S[i + 2] ? S[i + 2].t : ''; i = dropType(i + 1); var has = is(i, '=');
+        if (each) each(at, has, type);
+        if (has) i = skip(i + 1, d);
+        if (is(i, ',') && depth[i] === d) { i++; continue; }
+        return i;
+      }
+    }
+    function params(i) { // at "(" -> the parameter names; types removed
+      var end = match[i], list = [], d = depth[i] + 1; if (end == null) return list;
+      for (var j = i + 1; j < end; j++) { if (is(j, '...')) j++; if (S[j].k === 'id') { list.push(S[j].t); j = dropType(j + 1); } j = skip(j, d); }
+      return list;
+    }
+    function localsOf(a, b) { var l = []; for (var j = a; j < b; j++) { if ((is(j, 'var') || is(j, 'let') || is(j, 'const')) && S[j + 1] && S[j + 1].k === 'id') { var q = j + 1; for (;;) { l.push(S[q].t); var e = q + 1; if (is(e, ':')) e = typeEndQuiet(e + 1); if (is(e, '=')) e = skip(e + 1, depth[q]); if (is(e, ',') && depth[e] === depth[q] && S[e + 1] && S[e + 1].k === 'id') { q = e + 1; continue; } break; } } if (is(j, 'function') && S[j + 1] && S[j + 1].k === 'id') l.push(S[j + 1].t); } return l; }
+    function typeEndQuiet(i) { if (!S[i]) return i; if (S[i].k !== 'id') return S[i].t === '*' ? i + 1 : i; i++; while (is(i, '.') && S[i + 1]) { if (is(i + 1, '<')) { i = typeEndQuiet(i + 2); return is(i, '>') ? i + 1 : i; } i += 2; } return i; }
+
+    // package / import / include
+    for (i = 0; i < n; i++) {
+      if (is(i, 'package') && !is(i - 1, '.')) { var p = i + 1; while (p < n && !is(p, '{') && p - i < 14) p++; if (is(p, '{') && match[p]) { blank(i, p + 1); S[match[p]].o = ''; for (var q0 = p + 1; q0 < match[p]; q0++) depth[q0]--; } }
+      if (is(i, 'import') && !is(i - 1, '.') && S[i + 1] && S[i + 1].k === 'id' && !is(i + 1, 'from')) { var e0 = i + 2; while (is(e0, '.') && S[e0 + 1]) e0 += 2; if (is(e0, ';')) e0++; blank(i, e0); i = e0 - 1; }
+    }
+    // ActionScript classes: members that start with public / private / static … var or function
+    var MOD = /^(public|private|protected|internal|static|override|final|dynamic|native)$/;
+    for (i = 0; i < n; i++) if (is(i, 'class') && S[i + 1] && S[i + 1].k === 'id' && !is(i - 1, '.')) {
+      var cname = S[i + 1].t, open = i + 2, base = ''; while (open < n && !is(open, '{')) open++;
+      var close = match[open]; if (close == null) continue;
+      var m0 = open + 1; while (S[m0] && MOD.test(S[m0].t)) m0++;
+      var mod0 = i; while (mod0 > 0 && MOD.test(S[mod0 - 1].t)) mod0--;
+      if (!(is(m0, 'var') || is(m0, 'const') || is(m0, 'function') || (m0 === close && mod0 < i))) { if (mod0 < i) blank(mod0, i); if (depth[i] === 0) { names[cname] = 1; S[i].o = 'var ' + cname + ' = class'; S[close].o = '};'; } continue; } // a JavaScript class: as it is
+      var ex = i + 2; if (is(ex, 'extends')) { ex++; base = S[ex].t; while (is(ex + 1, '.') && S[ex + 2]) { ex += 2; base = S[ex].t; } }
+      blank(mod0, open + 1); S[i].o = 'var ' + cname + ' = __as.cls("' + cname + '", function () { return ' + (base || 'null') + '; }, function (__p, __st) {'; if (depth[i] === 0) names[cname] = 1;
+      S[close].o = '});';
+      for (var j = open + 1; j < close; j++) {
+        if (depth[j] !== depth[open] + 1) continue;
+        var stat = false; while (S[j] && MOD.test(S[j].t) && j < close) { if (S[j].t === 'static') stat = true; S[j].o = ''; j++; }
+        if (is(j, 'var') || is(j, 'const')) {
+          S[j].o = stat ? '__p.sv(function () { with (__p.z([])) {' : '__p.f(function () { with (__p.z([])) { with (__p.w(this, [])) {';
+          var last = decls(j + 1, function (at, has, type) { S[at].mem = 1; S[at].o = (stat ? '__st' : 'this') + '.' + S[at].t + (has ? '' : ' = ' + (/^u?int$/.test(type) ? '0' : type === 'Boolean' ? 'false' : 'undefined')); if (stat) S[at].o = '__p.s("' + S[at].t + '"), ' + S[at].o; });
+          S[last - 1].o += stat ? ' } });' : ' } } });'; j = is(last, ';') ? last : last - 1;
+        } else if (is(j, 'function')) {
+          var acc = '', nm = j + 1; if ((is(nm, 'get') || is(nm, 'set')) && S[nm + 1] && S[nm + 1].k === 'id') { acc = S[nm].t; S[nm].o = ''; nm++; }
+          var fname = S[nm].t, par = nm + 1, pl = params(par), b = dropType(match[par] + 1); if (!is(b, '{') || match[b] == null) continue;
+          var hide = pl.concat(localsOf(b, match[b])), isC = fname === cname, sup = false; for (var z = b; z < match[b]; z++) if (is(z, 'super') && is(z + 1, '(')) sup = true;
+          S[nm].o = ''; S[j].o = '__p.' + (isC ? 'c' : acc === 'get' ? 'g' : acc === 'set' ? 't' : stat ? 'sm' : 'm') + '("' + fname + '", function ';
+          S[j].done = 1; S[b].o = stat ? '{ with (__p.z(' + JSON.stringify(hide) + ')) {' : '{ with (__p.z(' + JSON.stringify(hide) + ')) { with (__p.w(this, ' + JSON.stringify(hide) + ')) {'; S[match[b]].o = (stat ? '} }' : '} } }') + (isC ? ', ' + sup : '') + ');';
+          j = match[b];
+        }
+      }
+      for (j = open + 1; j < close; j++) if (is(j, 'super')) {
+        if (is(j + 1, '(')) S[j].o = '__p.sup(this)';
+        else if (is(j + 1, '.') && S[j + 2]) { S[j].o = '__p.b(this, "' + S[j + 2].t + '")'; S[j + 1].o = S[j + 2].o = ''; }
+      }
+    }
+    // everything else, one word at a time
+    for (i = 0; i < n; i++) {
+      var tk = S[i]; if (tk.k !== 'id' || is(i - 1, '.') || is(i - 1, '?.')) { if (is(i, '.') && is(i + 1, '<') && operandEnd(i - 1) && S[i + 2] && (S[i + 2].k === 'id' || S[i + 2].t === '*')) { var te = typeEndQuiet(i + 2); if (is(te, '>') || is(te, '>>')) blank(i, te + 1); } continue; } // Vector.<int>
+      if ((tk.t === 'var' || tk.t === 'let' || tk.t === 'const') && S[i + 1] && S[i + 1].k === 'id' && tk.o === tk.t) decls(i + 1);
+      else if (tk.t === 'function') {
+        var f = i + 1; if (is(f, '*')) f++; if (S[f] && S[f].k === 'id') f++;
+        if (is(f, '(')) { if (!tk.done) { params(f); var b1 = match[f] == null ? n : dropType(match[f] + 1); } else b1 = match[f] + 1; while (b1 < n && !is(b1, '{') && b1 - f < 400 && tk.done) b1++; if (is(b1, '{') && match[b1]) for (var w = f; w < match[b1]; w++) inFn[w] = 1; }
+      }
+      else if (tk.t === 'for' && is(i + 1, 'each') && is(i + 2, '(')) { S[i + 1].o = ''; for (var y = i + 3; y < match[i + 2]; y++) if (is(y, 'in') && depth[y] === depth[i + 2] + 1) { S[y].o = 'of __as.vals('; S[match[i + 2]].o = '))'; break; } }
+      else if (tk.t === 'is' && operandEnd(i - 1) && S[i + 1] && S[i + 1].k === 'id' && !S[i].nl) { var ie = typeEndQuiet(i + 1); tk.o = 'instanceof __as.t('; S[ie - 1].o += ')'; }
+      else if (tk.t === 'as' && operandEnd(i - 1) && S[i + 1] && S[i + 1].k === 'id' && !S[i].nl) blank(i, typeEndQuiet(i + 1));
+      else if ((tk.t === 'on' || tk.t === 'onClipEvent') && depth[i] === 0 && is(i + 1, '(') && match[i + 1] && is(match[i + 1] + 1, '{') && match[match[i + 1] + 1]) { // on (release) { … }
+        var c1 = match[i + 1], b2 = c1 + 1, ev = ''; for (var v = i + 2; v < c1; v++) { ev += (S[v].k === 'str' ? S[v].t.slice(1, -1) : S[v].t) + (is(v, 'keyPress') ? ' ' : ''); S[v].o = ''; }
+        tk.o = '__as.on(this, ' + JSON.stringify(ev); S[i + 1].o = ''; S[c1].o = ', '; S[b2].o = 'function () {'; S[match[b2]].o = '});'; for (v = b2; v < match[b2]; v++) inOn[v] = 1;
+      }
+    }
+    // the names this script gives its timeline
+    for (i = 0; i < n; i++) {
+      if (S[i].k !== 'id' || is(i - 1, '.') || is(i - 1, '?.') || S[i].mem) continue;
+      if (!inFn[i] && inOn[i] && is(i, 'var') && S[i + 1] && S[i + 1].k === 'id') { S[i].o = ''; localsOf(i, i + 1).forEach(function (x) { names[x] = 1; }); } // a clip event's variables belong to the clip
+      else if (!inFn[i] && (is(i, 'var') || ((is(i, 'let') || is(i, 'const')) && depth[i] === 0)) && S[i].o === S[i].t && S[i + 1] && S[i + 1].k === 'id') { S[i].o = 'var'; localsOf(i, i + 1).forEach(function (x) { names[x] = 1; }); }
+      else if (is(i, 'function') && depth[i] === 0 && !S[i].done && S[i + 1] && S[i + 1].k === 'id' && (i === 0 || !operandEnd(i - 1) || S[i].nl || is(i - 1, '}')) && !/^[=(,:?&|+!]/.test(i ? S[i - 1].t : ';')) funcs[S[i + 1].t] = 1;
+      else if (S[i].o && /^(?:[+\-*\/%&|^]|<<|>>>?)?=$/.test(S[i + 1] ? S[i + 1].t : '') && S[i + 1].k === 'p' && !AS_WORDS.test(S[i].t)) implied[S[i].t] = 1; // score = 5, without var
+    }
+    for (var fn in funcs) delete names[fn];
+    return { code: all.map(function (t) { return t.o; }).join(''), vars: Object.keys(names), funcs: Object.keys(funcs), implied: Object.keys(implied).filter(function (x) { return !names[x] && !funcs[x]; }) };
+  }
+
+  // ---------------- ActionScript: the player side ----------------
+  // One per Player, made only when project.as is set — movies made before ActionScript play exactly as they did.
+  // Everything on the stage gets a real movie-clip object (ball._x, ball.x, ball.onRelease = …, ball.addEventListener),
+  // plus the classes ActionScript writers expect: Timer, Tween, Key, Sound, SharedObject, Point …
+  var OP = Object.prototype, hasOwn = function (o, k) { return OP.hasOwnProperty.call(o, k); };
+  var HANDLERS = ['onPress', 'onRelease', 'onReleaseOutside', 'onRollOver', 'onRollOut'];
+  var MOUSE = { click: 1, mouseDown: 1, mouseUp: 1, doubleClick: 1, rollOver: 1, rollOut: 1, mouseOver: 1, mouseOut: 1, mouseWheel: 1, mouseMove: 1 };
+  var BROADCAST = { enterFrame: 1, exitFrame: 1, keyDown: 1, keyUp: 1 };
+  var HAS_ON = /\bon(?:ClipEvent)?\s*\([^)]*\)\s*\{/;
+  function hexColor(c) { return typeof c === 'number' ? '#' + ('000000' + ((c >>> 0) & 0xffffff).toString(16)).slice(-6) : c; }
+  function numColor(c) { return typeof c === 'string' && /^#[0-9a-f]{6}/i.test(c) ? parseInt(c.slice(1, 7), 16) : c; }
+  function rgba(c, a) { c = hexColor(c); a = a == null ? 1 : a > 1 ? a / 100 : a; var n = rgb(c); return a >= 1 || !n ? c : 'rgba(' + n.join(',') + ',' + Math.max(0, a) + ')'; }
+  var scratch = null; function scratchCtx() { return scratch || (scratch = document.createElement('canvas').getContext('2d')); }
+  // matrices [a b c d e f]
+  function mmul(m, n) { return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]; }
+  function mapply(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+  function minv(m) { var d = m[0] * m[3] - m[1] * m[2] || 1e-9; return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; }
+  function mof(o) { var a = (o.rotation || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = o.type === 'clip' ? clipScale(o) : [1, 1]; return [c * k[0], s * k[0], -s * k[1], c * k[1], o.x, o.y]; }
+  function boxThrough(m, b) { var X = [], Y = []; [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].forEach(function (p) { p = mapply(m, p[0], p[1]); X.push(p[0]); Y.push(p[1]); }); var x = Math.min.apply(0, X), y = Math.min.apply(0, Y); return { x: x, y: y, w: Math.max.apply(0, X) - x, h: Math.max.apply(0, Y) - y }; }
+  function join(a, b) { if (!a) return b; if (!b) return a; var x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x: x, y: y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; }
+  function overlap(a, b) { return !!(a && b) && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+
+  // ---- the drawing API (graphics.beginFill, lineTo, drawCircle …) ----
+  function Graphics() { this.ops = []; this.f = null; this.s = null; this.px = this.py = 0; }
+  var GP = Graphics.prototype;
+  GP._op = function () { var o = this.ops[this.ops.length - 1]; if (!o || o.f !== this.f || o.s !== this.s) { o = { p: new Path2D(), f: this.f, s: this.s, b: null }; o.p.moveTo(this.px, this.py); this.ops.push(o); } return o; };
+  GP._b = function (o, x, y) { var l = o.s ? o.s.w / 2 : 0; o.b = join(o.b, { x: x - l, y: y - l, w: l * 2, h: l * 2 }); };
+  GP.clear = function () { this.ops = []; this.f = this.s = null; this.px = this.py = 0; };
+  GP.beginFill = function (c, a) { this.f = { c: rgba(c == null ? 0 : c, a) }; };
+  GP.beginGradientFill = function (type, colors, alphas, ratios, m) { this.f = { g: type === 'radial' ? 'radial' : 'linear', stops: colors.map(function (c, i) { return [ratios && ratios[i] != null ? Math.max(0, Math.min(1, ratios[i] / 255)) : i / Math.max(1, colors.length - 1), rgba(c, alphas && alphas[i])]; }), m: m && (m.box || (m.w ? m : null)) }; };
+  GP.endFill = function () { this.f = null; };
+  GP.lineStyle = function (w, c, a) { this.s = w == null ? null : { w: Math.max(.5, +w || 0), c: rgba(c == null ? 0 : c, a) }; };
+  GP.moveTo = function (x, y) { this.px = x; this.py = y; this._op().p.moveTo(x, y); };
+  GP.lineTo = function (x, y) { var o = this._op(); this._b(o, this.px, this.py); o.p.lineTo(x, y); this._b(o, x, y); this.px = x; this.py = y; };
+  GP.curveTo = function (cx, cy, x, y) { var o = this._op(); this._b(o, this.px, this.py); this._b(o, (this.px + 2 * cx + x) / 4, (this.py + 2 * cy + y) / 4); o.p.quadraticCurveTo(cx, cy, x, y); this._b(o, x, y); this.px = x; this.py = y; };
+  GP.cubicCurveTo = function (a, b, c, d, x, y) { var o = this._op(); this._b(o, this.px, this.py); o.p.bezierCurveTo(a, b, c, d, x, y); this._b(o, a, b); this._b(o, c, d); this._b(o, x, y); this.px = x; this.py = y; };
+  GP.drawRect = function (x, y, w, h) { var o = this._op(); o.p.rect(x, y, w, h); this._b(o, x, y); this._b(o, x + w, y + h); };
+  GP.drawRoundRect = function (x, y, w, h, ew) { var o = this._op(), r = Math.min(Math.abs(w) / 2, Math.abs(h) / 2, (ew || 0) / 2); if (o.p.roundRect) o.p.roundRect(x, y, w, h, r); else o.p.rect(x, y, w, h); this._b(o, x, y); this._b(o, x + w, y + h); };
+  GP.drawCircle = function (x, y, r) { this.drawEllipse(x - r, y - r, r * 2, r * 2); };
+  GP.drawEllipse = function (x, y, w, h) { var o = this._op(), rx = Math.abs(w / 2), ry = Math.abs(h / 2); o.p.moveTo(x + w / 2 + rx, y + h / 2); o.p.ellipse(x + w / 2, y + h / 2, rx, ry, 0, 0, Math.PI * 2); this._b(o, x, y); this._b(o, x + w, y + h); };
+  GP._draw = function (ctx) {
+    this.ops.forEach(function (o) {
+      if (o.f) {
+        if (o.f.g) {
+          var b = o.f.m || o.b || { x: 0, y: 0, w: 1, h: 1 }, cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = b.r || 0, dx = Math.cos(r) * b.w / 2, dy = Math.sin(r) * b.h / 2;
+          var g = o.f.g === 'radial' ? ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(b.w, b.h) / 2 || 1) : ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+          o.f.stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); ctx.fillStyle = g;
+        } else ctx.fillStyle = o.f.c;
+        ctx.fill(o.p);
+      }
+      if (o.s) { ctx.lineWidth = o.s.w; ctx.strokeStyle = o.s.c; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke(o.p); }
+    });
+  };
+  GP._bounds = function () { return this.ops.reduce(function (a, o) { return join(a, o.b); }, null); };
+  GP._hit = function (x, y) { var c = scratchCtx(); return this.ops.some(function (o) { if (o.f && c.isPointInPath(o.p, x, y)) return true; if (!o.s) return false; c.lineWidth = Math.max(4, o.s.w); return c.isPointInStroke(o.p, x, y); }); };
+
+  // where a script error happened, from the browser's own report (the wrapper adds 3 lines above the script)
+  function errLine(e) { var m = /(?:<anonymous>|Function):(\d+):\d+/.exec(String(e && e.stack || '')), n = m ? +m[1] - 3 : 0; return n > 0 ? ' (line ' + n + ')' : ''; }
+  // unmatched brackets, with the line — the browser doesn't say where a syntax error is
+  function asCheck(src) {
+    var line = 1, st = [], pairs = { ')': '(', ']': '[', '}': '{' }, T = asTokens(String(src || ''));
+    for (var i = 0; i < T.length; i++) {
+      var t = T[i];
+      if (t.k === 'p' && /^[({\[]$/.test(t.t)) st.push([t.t, line]);
+      else if (t.k === 'p' && pairs[t.t]) { var o = st.pop(); if (!o) return { line: line, message: 'extra "' + t.t + '"' }; if (o[0] !== pairs[t.t]) return { line: line, message: '"' + t.t + '" doesn\'t match the "' + o[0] + '" on line ' + o[1] }; }
+      else if (t.k === 'str' && (t.t[0] === '"' || t.t[0] === "'") && (t.t.length < 2 || t.t[t.t.length - 1] !== t.t[0])) return { line: line, message: 'this text is missing its closing ' + t.t[0] };
+      line += t.t.split('\n').length - 1;
+    }
+    if (st.length) return { line: st[st.length - 1][1], message: '"' + st[st.length - 1][0] + '" is never closed' };
+    try { asCompile(src); } catch (e) { return { line: 0, message: e.message }; }
+    return null;
+  }
+  function asCompile(code) {
+    var t = asTranslate(code), pre = t.funcs.map(function (f) { return f + ' = __as.fn(' + JSON.stringify(f) + ', ' + f + ');'; }).join(' ');
+    function make(src) { return new Function('__scope', '__as', 'with(__scope){' + pre + '\n' + src + '\n}'); }
+    try { t.run = make(t.code); } catch (e) { try { t.run = make(code); } catch (e2) { throw e; } }
+    return t;
+  }
+
+  function AS(player) {
+    var as = this, pl = player, P = pl.P, uid = 0, timers = {}, tweens = [], shared = {}, said = {}, bc = {}, used = {}, downKeys = {}, lastKey = { code: 0, ascii: 0 }, t0 = performance.now(), pending = null, stopped = false;
+    this.globals = {}; this.classes = {}; this.hold = 0;
+    // every object needs a name: overrides (and so scripts) work by name
+    [P].concat(Object.keys(P.symbols).map(function (k) { return P.symbols[k]; })).forEach(function (src) {
+      var ids = {}; src.layers.forEach(function (L) { for (var k in L.keys) L.keys[k].objects.forEach(function (o) { if (o.name) return; o.name = ids[o.id] = ids[o.id] || 'instance' + (++uid); o._auto = 1; }); });
+    });
+    var EMPTY = { name: '', actions: {}, labels: {}, layers: [{ id: 'e', length: 1, keys: { 0: { objects: [] } } }] };
+
+    function report(where, e) { var m = 'Error in ' + where + ': ' + (e && e.message || e) + errLine(e); said[m] = (said[m] || 0) + 1; if (said[m] <= 3) pl.error(m + (said[m] === 3 ? ' — this keeps happening, so it won\'t be repeated here' : '')); }
+    function call(fn, self, args, where) { if (stopped) return; try { return fn.apply(self, args || []); } catch (e) { report(where, e); } }
+    function label(o) { return o && o.$ ? (o === as.root ? 'the main timeline' : '"' + o.name + '"') : o === as.stage ? 'the stage' : 'a script'; }
+    // a method used on its own (stop(), addEventListener(…)) keeps its "this", and is the same function each time
+    var boundTo = new WeakMap();
+    function bound(self, fn) { var m = boundTo.get(self); if (!m) boundTo.set(self, m = new Map()); var b = m.get(fn); if (!b) { b = fn.bind(self); b.__own = self; m.set(fn, b); } return b; }
+
+    // ---------------- events ----------------
+    function cls(name, Base, init, proto) { // a built-in class; Name(x) without new is a cast
+      var C = function () { if (!new.target) return arguments[0]; if (init) init.apply(this, arguments); };
+      Object.defineProperty(C, 'name', { value: name }); if (Base) { C.prototype = Object.create(Base.prototype); Object.defineProperty(C.prototype, 'constructor', { value: C, writable: true, configurable: true }); Object.setPrototypeOf(C, Base); }
+      C.__native = init || (Base && Base.__native) || noop; if (!init && Base && Base.__native && !Base.__disp) init = Base.__native;
+      if (proto) mix(C.prototype, proto); as.classes[name] = C; return C;
+    }
+    function mix(to, from) { Object.getOwnPropertyNames(from).forEach(function (k) { var d = Object.getOwnPropertyDescriptor(from, k); d.enumerable = false; d.configurable = true; Object.defineProperty(to, k, d); }); return to; }
+    function consts(C, o) { for (var k in o) C[k] = o[k]; return C; }
+    function lists(o) { var l = hasOwn(o, '$l') && o.$l; if (!l) Object.defineProperty(o, '$l', { value: l = {}, configurable: true }); return l; }
+    var EventDispatcher = cls('EventDispatcher', null, null, {
+      addEventListener: function (type, fn, capture, priority) {
+        if (type == null) throw new TypeError('addEventListener: that event type doesn\'t exist');
+        if (typeof fn !== 'function') throw new TypeError('addEventListener("' + type + '") needs a function');
+        var l = lists(this)[type] = lists(this)[type] || []; if (l.some(function (x) { return x.fn === fn; })) return;
+        l.push({ fn: fn, pr: +priority || 0 }); l.sort(function (a, b) { return b.pr - a.pr; }); used[type] = 1;
+        if (BROADCAST[type]) (bc[type] = bc[type] || new Set()).add(this);
+      },
+      removeEventListener: function (type, fn) { var L = lists(this), l = L[type]; if (!l) return; L[type] = l.filter(function (x) { return x.fn !== fn; }); if (!L[type].length) { delete L[type]; if (bc[type]) bc[type].delete(this); } },
+      hasEventListener: function (type) { return !!lists(this)[type]; }, willTrigger: function (type) { return !!lists(this)[type]; },
+      dispatchEvent: function (e) { if (!(e instanceof ASEvent)) { var x = new ASEvent(typeof e === 'string' ? e : e.type, !!(e && e.bubbles)); if (typeof e === 'object') for (var k in e) if (k !== 'type' && k !== 'bubbles') x[k] = e[k]; e = x; } return send(this, e); }
+    });
+    function fireOn(o, e) {
+      var l = hasOwn(o, '$l') && o.$l[e.type]; if (!l) return; e.currentTarget = o;
+      l.slice().forEach(function (x) { if (!e.$now) call(x.fn, x.fn.__own || o, [e], 'the ' + e.type + ' listener of ' + label(o)); });
+    }
+    function send(o, e) { e.target = e.target || o; fireOn(o, e); if (e.bubbles) for (var p = o === as.root ? as.stage : o.parent; p && !e.$stop; p = p === as.root ? as.stage : p.parent) fireOn(p, e); return !e.$prevented; }
+    function say(o, type, extra, bubbles, Cls) { if (!used[type]) return; var e = new (Cls || ASEvent)(type, !!bubbles); for (var k in extra) e[k] = extra[k]; send(o, e); }
+    function broadcast(type, extra, Cls) { var s = bc[type]; if (!s || !s.size) return; Array.from(s).forEach(function (o) { if (!s.has(o)) return; var e = new (Cls || ASEvent)(type); for (var k in extra) e[k] = extra[k]; e.target = o; fireOn(o, e); }); }
+    var ASEvent = cls('Event', null, function (type, bubbles, cancelable) { this.type = type; this.bubbles = !!bubbles; this.cancelable = !!cancelable; this.target = this.currentTarget = null; }, {
+      stopPropagation: function () { this.$stop = true; }, stopImmediatePropagation: function () { this.$stop = this.$now = true; }, preventDefault: function () { this.$prevented = true; }, isDefaultPrevented: function () { return !!this.$prevented; }, updateAfterEvent: noop,
+      clone: function () { var e = new this.constructor(this.type, this.bubbles); for (var k in this) if (k[0] !== '$' && k !== 'target') e[k] = this[k]; return e; }, toString: function () { return '[' + this.constructor.name + ' type="' + this.type + '"]'; }
+    });
+    consts(ASEvent, { ENTER_FRAME: 'enterFrame', EXIT_FRAME: 'exitFrame', ADDED: 'added', ADDED_TO_STAGE: 'addedToStage', REMOVED: 'removed', REMOVED_FROM_STAGE: 'removedFromStage', COMPLETE: 'complete', CHANGE: 'change', SOUND_COMPLETE: 'soundComplete', INIT: 'init', OPEN: 'open', CLOSE: 'close', SELECT: 'select', CANCEL: 'cancel', RESIZE: 'resize' });
+    var MouseEvent = consts(cls('MouseEvent', ASEvent), { CLICK: 'click', DOUBLE_CLICK: 'doubleClick', MOUSE_DOWN: 'mouseDown', MOUSE_UP: 'mouseUp', MOUSE_MOVE: 'mouseMove', MOUSE_OVER: 'mouseOver', MOUSE_OUT: 'mouseOut', ROLL_OVER: 'rollOver', ROLL_OUT: 'rollOut', MOUSE_WHEEL: 'mouseWheel' });
+    var KeyboardEvent = consts(cls('KeyboardEvent', ASEvent), { KEY_DOWN: 'keyDown', KEY_UP: 'keyUp' });
+    var TimerEvent = consts(cls('TimerEvent', ASEvent), { TIMER: 'timer', TIMER_COMPLETE: 'timerComplete' });
+    var TweenEvent = consts(cls('TweenEvent', ASEvent), { MOTION_CHANGE: 'motionChange', MOTION_FINISH: 'motionFinish', MOTION_LOOP: 'motionLoop' });
+    consts(cls('IOErrorEvent', ASEvent), { IO_ERROR: 'ioError' });
+
+    // ---------------- everything on the stage ----------------
+    // $ = { tl: the timeline it's on, k: its key there, ov: what scripts changed, r: its own record (made by script), ct: its own timeline }
+    function rec($) { return $.r || ($.tl && $.tl.byName[$.k]) || null; }
+    function kid($) { if ($.ct) return $.ct; var r = rec($); return r && $.tl && $.tl.children[r.id] || null; }
+    function val(o, p) { var $ = o.$, r; if (p in $.ov) return $.ov[p]; r = rec($); return r ? r[p] : undefined; }
+    function full($) { var r = rec($), o = {}, k; if (!r) return null; for (k in r) o[k] = r[k]; for (k in $.ov) o[k] = $.ov[k]; return o.anchor ? anchored(o) : o; }
+    // text made by script is placed by its top left corner, as in Flash
+    function anchored(o) { var s = size(o), a = (o.rotation || 0) * Math.PI / 180, x = s[0] / 2, y = s[1] / 2, ox = o.x; o.x += x * Math.cos(a) - y * Math.sin(a); o.y += x * Math.sin(a) + y * Math.cos(a); return o; }
+    this.anchored = anchored;
+    function childOf($, n) {
+      var ct = kid($); if (!ct) return undefined;
+      for (var d = ct.dyn, i = d.length - 1; i >= 0; i--) if (d[i].$.name === n) return d[i];
+      return hasOwn(ct.byName, n) && !ct.byName[n]._key ? as.obj(ct, n) : undefined;
+    }
+    var H = {
+      get: function (t, n, r) { if (typeof n !== 'string' || n in t) return Reflect.get(t, n, r); return childOf(t.$, n); },
+      has: function (t, n) { return n in t || (typeof n === 'string' && childOf(t.$, n) !== undefined); }
+    };
+    function make(proto, $) { var t = Object.create(proto); Object.defineProperty(t, '$', { value: $ }); $.raw = t; return $.me = new Proxy(t, H); }
+    function symbolNamed(n) { for (var k in P.symbols) if (P.symbols[k].name === n) return k; return null; }
+    function assetNamed(n) { var A = P.assets || {}; if (hasOwn(A, n)) return A[n]; for (var k in A) if (A[k].name === n || String(A[k].name).replace(/\.\w+$/, '') === n) return A[k]; return null; }
+    function assetKey(a) { for (var k in P.assets) if (P.assets[k] === a) return k; return ''; }
+    // a new one, made by script; it isn't on the stage until addChild / attachMovie
+    function fresh(T, type, symId, asset) {
+      var id = 'd' + (++uid), key = '\u0001' + id, $ = { tl: null, k: key, ov: {}, name: 'instance' + uid, dyn: true }, r = $.r = { id: id, type: type, name: key, _key: 1, x: 0, y: 0, rotation: 0, alpha: 1 };
+      var me = make(T.prototype, $);
+      if (type === 'clip') {
+        r.symbol = symId || '~empty'; r.w = r.h = r.bw = r.bh = 100; r._auto2 = 1;
+        var ct = $.ct = new Timeline(pl, symId ? P.symbols[symId] : EMPTY, null, id, r.symbol); ct.path = '~' + id; ct.self = me;
+        as.hold++; try { ct.enter(0); } finally { as.hold--; } // its scripts run when it gets to the stage
+      }
+      else if (type === 'text') { r.text = ''; r.font = 'sans-serif'; r.fontSize = 16; r.fill = '#000000'; r.align = 'left'; r.anchor = 1; r.lineHeight = 1.25; }
+      else if (type === 'image') { r.asset = asset ? assetKey(asset) : ''; r.w = asset && asset.w || 100; r.h = asset && asset.h || 100; }
+      return me;
+    }
+    function disp(name, Base, type, proto) { // a class of things that can be seen
+      var C = cls(name, Base, null, proto);
+      var D = function () {
+        if (!new.target) return arguments[0];
+        var T = new.target, A, sym = null, $ = pending;
+        if ($) { pending = null; return $.tl.objs[$.k] = make(T.prototype, $); }
+        for (A = T; A && A !== D && !sym; A = Object.getPrototypeOf(A)) sym = (hasOwn(A, '__sym') && A.__sym) || (hasOwn(A, '__as') && symbolNamed(A.__as.name)) || null;
+        return fresh(T, type, sym, T.__asset);
+      };
+      Object.defineProperty(D, 'name', { value: name }); D.prototype = C.prototype; Object.defineProperty(D.prototype, 'constructor', { value: D, writable: true, configurable: true }); Object.setPrototypeOf(D, Base); D.__native = noop; D.__disp = true;
+      return as.classes[name] = D;
+    }
+    function owner(tl) { // the movie-clip object of a timeline
+      if (!tl) return null; if (tl.self) return tl.self; if (!tl.parent) return null;
+      return tl.nm ? tl.self = as.obj(tl.parent, tl.nm) : null;
+    }
+    this.owner = owner;
+    this.obj = function (tl, n) { // the object called n on a timeline
+      if (hasOwn(tl.objs, n)) return tl.objs[n];
+      for (var i = 0; i < tl.dyn.length; i++) if (tl.dyn[i].$.name === n || tl.dyn[i].$.k === n) return tl.dyn[i];
+      var r = tl.byName[n], T = !r ? MovieClip : r.type === 'text' ? TextField : r.type === 'image' ? Bitmap : r.type === 'video' ? Video : r.type === 'clip' ? MovieClip : Shape;
+      var C = r && r.type === 'clip' && P.symbols[r.symbol] && as.classes[P.symbols[r.symbol].name], $ = { tl: tl, k: n, ov: tl.overrides[n] = tl.overrides[n] || {}, name: n };
+      if (C && C.__as && C.prototype instanceof MovieClip) { pending = $; try { new C(); } catch (e) { report('class ' + C.__as.name, e); } pending = null; if (tl.objs[n]) return tl.objs[n]; }
+      return tl.objs[n] = make(T.prototype, $);
+    };
+    function inStage(tl) { while (tl && tl.parent) tl = tl.parent; return !!tl && tl === pl.root; }
+    function eachBelow(me, fn) { fn(me); var ct = kid(me.$); if (ct) ct.display.slice().forEach(function (r) { var o = r._key ? as.obj(ct, r.name) : ct.objs[r.name]; if (o) eachBelow(o, fn); }); }
+    function wake(ct) { if (!ct) return; for (var k in ct.children) wake(ct.children[k]); if (ct.pend) { ct.pend = false; as.appeared(ct); ct.script(ct.frame); } }
+    function setDepths(ct) { for (var k in ct.children) { var c = ct.children[k]; c.depth = ct.depth + 1; setDepths(c); } }
+    function forget(o) { for (var t in bc) bc[t].delete(o); }
+    function zOf(tl, r) { return hasOwn(tl.z, r.name) ? tl.z[r.name] : tl.zi[r.name] || 0; }
+    function topZ(tl) { return tl.display.reduce(function (z, r) { return Math.max(z, zOf(tl, r) + 1); }, 0); }
+    function detach(me) {
+      var $ = me.$, tl = $.tl; if (!tl) return;
+      if (inStage(tl)) { say(me, 'removed', null, true); if (used.removedFromStage) eachBelow(me, function (o) { say(o, 'removedFromStage'); }); if ($.tl !== tl) return; }
+      if (!$.r) { // it was drawn in the studio: take it off the timeline and give it a life of its own
+        var r = rec($); if (!r) return; var ct = tl.children[r.id] || null;
+        $.r = clone(r); $.r.id = 'd' + (++uid); $.r._key = 1; tl.gone[$.k] = 1; delete tl.objs[$.k]; delete tl.overrides[$.k]; delete tl.children[r.id]; delete tl.z[$.k];
+        $.r.name = $.k = '\u0001' + $.r.id; $.dyn = true; if (ct) { $.ct = ct; ct.self = me; ct.instId = $.r.id; }
+      } else { tl.dyn.splice(tl.dyn.indexOf(me), 1); delete tl.overrides[$.k]; delete tl.children[$.r.id]; delete tl.z[$.k]; }
+      $.tl = null; if ($.ct) $.ct.parent = null; if (as.drag && as.drag.o === me) as.drag = null; tl.compute();
+    }
+    function attach(me, tl, z) {
+      if (me === as.root) throw new Error('the main timeline can\'t be put inside something else');
+      for (var t = tl; t; t = t.parent) if (t === kid(me.$)) throw new Error('a movie clip can\'t be put inside itself');
+      var $ = me.$; if (z == null) z = topZ(tl);
+      if ($.tl === tl) { tl.z[$.k] = z; tl.compute(); return me; }
+      detach(me); $.tl = tl; tl.dyn.push(me); tl.z[$.k] = z; tl.overrides[$.k] = $.ov;
+      if ($.ct) { $.ct.parent = tl; $.ct.depth = tl.depth + 1; $.ct.path = tl.path + '/' + $.r.id; setDepths($.ct); }
+      tl.compute();
+      if (inStage(tl)) { wake($.ct); say(me, 'added', null, true); if (used.addedToStage) eachBelow(me, function (o) { if (o.$.tl) say(o, 'addedToStage'); }); }
+      return me;
+    }
+    // called from Timeline.compute: adds what scripts made, takes out what they removed, and puts it all in depth order
+    this.arrange = function (tl, list, by, seen) {
+      var here = {}, k, sort = false; list.forEach(function (r) { here[r.name] = 1; });
+      for (k in tl.gone) if (!here[k]) delete tl.gone[k];
+      Object.keys(tl.objs).forEach(function (k) {
+        var o = tl.objs[k], $ = o.$; if (here[k]) { $.was = 1; return; } if (!$.was) return;
+        delete tl.objs[k]; delete tl.overrides[k]; delete tl.z[k]; forget(o); if (typeof o.onUnload === 'function') call(o.onUnload, o, [], 'onUnload of "' + k + '"');
+      });
+      var out = list.filter(function (r) { if (!tl.gone[r.name]) return true; delete by[r.name]; delete seen[r.id]; return false; });
+      tl.zi = {}; out.forEach(function (r, i) { tl.zi[r.name] = i - 16384; });
+      tl.dyn.forEach(function (d) { var r = d.$.r; out.push(r); by[r.name] = r; if (r.type === 'clip' && d.$.ct) { seen[r.id] = r; tl.children[r.id] = d.$.ct; } });
+      for (k in tl.z) sort = true;
+      if (sort) out.sort(function (a, b) { return zOf(tl, a) - zOf(tl, b); });
+      return out;
+    };
+    // an object has just appeared: run the scripts attached to it — on (release) { … }, onClipEvent (load) { … }
+    this.appeared = function (tl) {
+      var now = {}; tl.display.slice().forEach(function (r) {
+        if (r._key) return; now[r.id] = 1; if (tl.acted[r.id]) return; tl.acted[r.id] = 1;
+        var S = r.type === 'clip' && P.symbols[r.symbol], code = [r.actions, r.onClick && HAS_ON.test(r.onClick) ? r.onClick : ''].filter(Boolean).join('\n'), me;
+        if (S && hasOwn(as.classes, S.name)) as.obj(tl, r.name);
+        if (code) { me = as.obj(tl, r.name); me.$.h = {}; (tl.children[r.id] || tl).run(code, 'the actions of "' + r.name + '"', me); }
+      });
+      for (var k in tl.acted) if (!now[k]) delete tl.acted[k];
+    };
+
+    function bounds(ct) { // of what's really drawn, in the timeline's own coordinates
+      var b = ct.gfx ? ct.gfx._bounds() : null;
+      ct.display.forEach(function (r) { r = ct.resolved(r); if (r.visible === false) return; var c = r.type === 'clip' && ct.children[r.id]; if (c) { var i = bounds(c); if (i) b = join(b, boxThrough(mof(r), i)); } else b = join(b, worldBounds(r)); });
+      return b;
+    }
+    function matrix(tl) { var m = [1, 0, 0, 1, 0, 0]; for (; tl; tl = tl.parent) { var me = owner(tl), r = me && full(me.$); if (r) m = mmul(mof(r), m); } return m; }
+    function globalBounds(me) { var $ = me.$, r = full($), ct = kid($); if (!r) return null; if (ct) { var b = bounds(ct); return b && boxThrough(matrix(ct), b); } return boxThrough(matrix($.tl), worldBounds(r)); }
+    function contentHit(ct, x, y) { if (ct.gfx && ct.gfx._hit(x, y)) return true; return ct.display.some(function (r) { r = ct.resolved(r); if (r.visible === false) return false; var c = r.type === 'clip' && ct.children[r.id]; if (c) { var p = clipLocal(r, x, y); return contentHit(c, p[0], p[1]); } return hitTest(r, x, y); }); }
+    function hitsPoint(me, gx, gy) { var $ = me.$, r = full($), ct = kid($); if (!r) return false; var p = mapply(minv(ct ? matrix(ct) : matrix($.tl)), gx, gy); return ct ? contentHit(ct, p[0], p[1]) : hitTest(r, p[0], p[1]); }
+    function space(me) { return matrix(kid(me.$) || me.$.tl); }
+
+    function good(me, p, v) { if (typeof v === 'number' && v !== v) throw new Error('"' + me.name + '" was given ' + p + ' = NaN (not a number)'); return v; }
+    function num(p, k) { k = k || 1; return { get: function () { var v = val(this, p); return v == null ? (p === 'alpha' ? k : p === 'rotation' ? 0 : v) : typeof v === 'number' ? v * k : v; }, set: function (v) { good(this, p, v); this.$.ov[p] = k === 1 ? (typeof v === 'string' && v !== '' && !isNaN(v) ? +v : v) : v / k; }, configurable: true }; }
+    function dim(p, i) {
+      return {
+        get: function () { var r = full(this.$), ct = kid(this.$); if (!r) return 0; if (r._auto2) { var b = bounds(ct); return b ? b[p] * Math.abs(clipScale(r)[i]) : 0; } return r.type === 'text' ? textMetrics(r)[p] : Math.abs(r[p]); },
+        set: function (v) { var r = full(this.$); if (!r) return; good(this, i ? 'height' : 'width', v); if (r.type === 'text') { if (!i) this.$.ov.wrap = v; return; } if (r._auto2) { var b = bounds(kid(this.$)); if (b && b[p]) this.$.ov[p] = 100 * v / b[p]; } else this.$.ov[p] = v; }, configurable: true
+      };
+    }
+    function scale(i, k) {
+      var p = i ? 'h' : 'w', b = i ? 'bh' : 'bw';
+      function natural(r) { return (r.type === 'clip' && r[b]) || r[p] || 1; }
+      return {
+        get: function () { var $ = this.$, r = rec($); if (!r) return k; return r.type === 'text' ? k * ($.ts || 1) : k * val(this, p) / natural(r); },
+        set: function (v) { var $ = this.$, r = rec($); if (!r) return; good(this, i ? 'scaleY' : 'scaleX', v); v /= k; if (r.type === 'text') { v = Math.abs(v) || .01; $.ov.fontSize = (val(this, 'fontSize') || 16) / ($.ts || 1) * v; $.ts = v; } else $.ov[p] = natural(r) * v; }, configurable: true
+      };
+    }
+    function define(C, o) { for (var k in o) Object.defineProperty(C.prototype, k, o[k]); }
+    function ro(fn) { return { get: fn, configurable: true }; }
+    function localMouse(i) { return ro(function () { return mapply(minv(space(this)), pl.mouse.x, pl.mouse.y)[i]; }); }
+    function path(me) { if (me === as.root) return '_level0'; return (me.parent ? path(me.parent) + '.' : '') + me.name; }
+    function paint(me, c) { var ct = kid(me.$); if (!ct) { me.$.ov.fill = c; return; } ct.display.forEach(function (r) { paint(as.obj(ct, r.name), c); }); if (ct.gfx) ct.gfx.ops.forEach(function (o) { if (o.f) o.f = { c: c }; }); }
+    function drop(me) { if (!me.$.tl) return; if (typeof me.onUnload === 'function') call(me.onUnload, me, [], 'onUnload of ' + label(me)); eachBelow(me, forget); detach(me); }
+    function reorder(ct, names) { names.forEach(function (n, j) { ct.z[n] = j; }); ct.compute(); }
+    function names(ct) { return ct.display.map(function (r) { return r.name; }); }
+    function moveTo(ct, me, i) { var l = names(ct); l.splice(l.indexOf(me.$.k), 1); l.splice(Math.max(0, i), 0, me.$.k); reorder(ct, l); }
+
+    var DisplayObject = disp('DisplayObject', EventDispatcher, 'clip', {
+      reset: function () { for (var k in this.$.ov) delete this.$.ov[k]; }, exists: function () { return this === as.root || (!!this.$.tl && !!rec(this.$)); },
+      hitTestPoint: function (x, y) { return hitsPoint(this, x, y); },
+      hitTestObject: function (o) { return overlap(globalBounds(this), o && globalBounds(o)); },
+      hitTest: function (a, b) { if (typeof a === 'string') a = this[a] || (this.parent && this.parent[a]); if (a && a.$) return this.hitTestObject(a); return typeof a === 'number' ? hitsPoint(this, a, b) : false; },
+      localToGlobal: function (p) { var q = mapply(space(this), p.x, p.y); if (p instanceof Point) return new Point(q[0], q[1]); p.x = q[0]; p.y = q[1]; return p; },
+      globalToLocal: function (p) { var q = mapply(minv(space(this)), p.x, p.y); if (p instanceof Point) return new Point(q[0], q[1]); p.x = q[0]; p.y = q[1]; return p; },
+      getBounds: function (to) { var b = globalBounds(this) || { x: 0, y: 0, w: 0, h: 0 }, t = to && to.$ && kid(to.$); if (t) b = boxThrough(minv(matrix(t)), b); var R = new Rectangle(b.x, b.y, b.w, b.h); R.xMin = b.x; R.yMin = b.y; R.xMax = b.x + b.w; R.yMax = b.y + b.h; return R; },
+      getRect: function (to) { return this.getBounds(to); },
+      startDrag: function (lock, l, t, r, b) { var $ = this.$; if (!$.tl) return; var m = mapply(minv(matrix($.tl)), pl.mouse.x, pl.mouse.y); if (l && typeof l === 'object') { b = l.y + l.height; r = l.x + l.width; t = l.y; l = l.x; } as.drag = { o: this, dx: lock ? 0 : this.x - m[0], dy: lock ? 0 : this.y - m[1], b: l == null ? null : [l, t, r, b] }; moveDrag(); },
+      stopDrag: function () { as.drag = null; },
+      getDepth: function () { var r = rec(this.$); return this.$.tl && r ? zOf(this.$.tl, r) : undefined; },
+      swapDepths: function (o) { var $ = this.$, tl = $.tl, a = this.getDepth(), other = o && o.$ ? o : null; if (!tl) return; if (!other) tl.display.forEach(function (r) { if (zOf(tl, r) === o) other = as.obj(tl, r.name); }); tl.z[$.k] = other ? other.getDepth() : +o || 0; if (other) tl.z[other.$.k] = a; tl.compute(); },
+      duplicateMovieClip: function (name, depth, init) {
+        var $ = this.$, r = rec($), k; if (!$.tl || !r) return undefined; var par = owner($.tl), ct = kid($); clearSpot(par, name, depth);
+        var me = fresh(Object.getPrototypeOf(this).constructor, r.type, r.type === 'clip' && r.symbol !== '~empty' ? r.symbol : null), q = me.$.r; delete q._auto2;
+        for (k in r) if (!/^(id|name|_key|_auto|actions)$/.test(k)) q[k] = r[k]; for (k in $.ov) me.$.ov[k] = $.ov[k]; if (ct && ct.gfx) gfx(me).ops = ct.gfx.ops.slice();
+        for (k in this) if (hasOwn(this, k) && /^on[A-Z]/.test(k)) me[k] = this[k]; return place(par, me, name, depth, init);
+      },
+      setRGB: function (c) { paint(this, hexColor(c)); },
+      removeMovieClip: function () { drop(this); }, setMask: function (m) { this.mask = m; },
+      onEnterFrame: function (fn) { this.$.ef = typeof fn === 'function' ? fn : null; },
+      toString: function () { return path(this); }
+    });
+    Object.defineProperty(DisplayObject.prototype, Symbol.toPrimitive, { value: function (hint) { return hint === 'number' ? NaN : path(this); } });
+    var off = { get: function () { return val(this, 'visible') !== false; }, set: function (v) { this.$.ov.visible = !!v; }, configurable: true };
+    function color(p) { return { get: function () { return val(this, p); }, set: function (v) { this.$.ov[p] = hexColor(v); }, configurable: true }; }
+    define(DisplayObject, {
+      x: num('x'), y: num('y'), rotation: num('rotation'), alpha: num('alpha'), visible: off, _x: num('x'), _y: num('y'), _rotation: num('rotation'), _alpha: num('alpha', 100), _visible: off,
+      fill: color('fill'), stroke: color('stroke'), strokeWidth: num('strokeWidth'), fontSize: num('fontSize'), letterSpacing: num('letterSpacing'),
+      w: num('w'), h: num('h'), width: dim('w', 0), height: dim('h', 1), _width: dim('w', 0), _height: dim('h', 1), scaleX: scale(0, 1), scaleY: scale(1, 1), _xscale: scale(0, 100), _yscale: scale(1, 100),
+      name: { get: function () { return this.$.name; }, set: function (v) { if (this.$.dyn) this.$.name = String(v); }, configurable: true }, _name: { get: function () { return this.$.name; }, set: function (v) { this.name = v; }, configurable: true },
+      parent: ro(function () { return this === as.root ? null : owner(this.$.tl); }), _parent: ro(function () { return this === as.root ? undefined : owner(this.$.tl) || undefined; }), root: ro(function () { return as.root; }), _root: ro(function () { return as.root; }), stage: ro(function () { return this === as.root || inStage(this.$.tl) ? as.stage : null; }), _target: ro(function () { return path(this); }),
+      mouseX: localMouse(0), mouseY: localMouse(1), _xmouse: localMouse(0), _ymouse: localMouse(1), vars: ro(function () { return this; }),
+      mask: { get: function () { return this.$.ov._mask || null; }, set: function (m) { var old = this.$.ov._mask; if (old) delete old.$.ov._isMask; if (m && m.$) { this.$.ov._mask = m; m.$.ov._isMask = 1; } else delete this.$.ov._mask; }, configurable: true },
+      filters: { get: function () { return this.$.filters || []; }, set: function (a) { this.$.filters = a = [].concat(a || []); this.$.ov._filt = a.map(function (f) { return f.css ? f.css() : ''; }).join(' '); }, configurable: true },
+      blendMode: { get: function () { return this.$.blend || 'normal'; }, set: function (v) { this.$.blend = v; this.$.ov._blend = { add: 'lighter', multiply: 'multiply', screen: 'screen', overlay: 'overlay', darken: 'darken', lighten: 'lighten', difference: 'difference', hardlight: 'hard-light' }[v] || ''; }, configurable: true },
+      transform: { get: function () { var me = this; return { get colorTransform() { var c = new as.classes.ColorTransform(); c.$of = me; return c; }, set colorTransform(c) { if (c && c.color != null) paint(me, hexColor(c.color)); } }; }, configurable: true }
+    });
+    // a mask, as a path in the coordinates of the timeline that's being drawn
+    this.maskPath = function (tl, m) {
+      var out = new Path2D(), inv = minv(matrix(tl));
+      function add(p, M) { M = mmul(inv, M); out.addPath(p, new DOMMatrix(M)); }
+      function one(o, r, M) {
+        var ct = o ? kid(o.$) : null, p = new Path2D(), w = r.w, h = r.h;
+        if (ct) { var N = mmul(M, mof(r)); if (ct.gfx) ct.gfx.ops.forEach(function (q) { add(q.p, N); }); ct.display.forEach(function (c) { one(c.type === 'clip' ? as.obj(ct, c.name) : null, ct.resolved(c), N); }); return; }
+        if (r.type === 'ellipse') p.ellipse(0, 0, Math.abs(w / 2), Math.abs(h / 2), 0, 0, 7);
+        else if (r.type === 'path') { var sx = r.w0 ? w / r.w0 : 1, sy = r.h0 ? h / r.h0 : 1; r.points.forEach(function (q, i) { p[i ? 'lineTo' : 'moveTo'](q[0] * sx, q[1] * sy); }); p.closePath(); }
+        else { var s = size(r); p.rect(-s[0] / 2, -s[1] / 2, s[0], s[1]); }
+        add(p, mmul(M, mof(r)));
+      }
+      var r = full(m.$); if (r) one(m, r, matrix(m.$.tl)); return out;
+    };
+    var Interactive = disp('InteractiveObject', DisplayObject, 'clip');
+    function inside(me) { var ct = kid(me.$); if (!ct) throw new Error('"' + me.name + '" is not a movie clip, so nothing can be put inside it'); return ct; }
+    function seen(o) { if (!o || !o.$) throw new TypeError('addChild needs something to show (a MovieClip, Sprite, TextField …)'); return o; }
+    var Container = disp('DisplayObjectContainer', Interactive, 'clip', {
+      addChild: function (o) { return attach(seen(o), inside(this)); },
+      addChildAt: function (o, i) { var ct = inside(this); attach(seen(o), ct); moveTo(ct, o, i); return o; },
+      removeChild: function (o) { if (!o || !o.$ || o.$.tl !== inside(this)) throw new Error('removeChild: that isn\'t inside "' + this.name + '"'); detach(o); return o; },
+      removeChildAt: function (i) { return this.removeChild(this.getChildAt(i)); }, removeChildren: function () { while (this.numChildren) this.removeChildAt(this.numChildren - 1); },
+      getChildAt: function (i) { var ct = inside(this), r = ct.display[i]; return r ? as.obj(ct, r.name) : null; }, getChildByName: function (n) { return childOf(this.$, n) || null; },
+      getChildIndex: function (o) { return o && o.$ ? names(inside(this)).indexOf(o.$.k) : -1; }, setChildIndex: function (o, i) { moveTo(inside(this), o, i); },
+      swapChildren: function (a, b) { a.swapDepths(b); }, contains: function (o) { for (; o; o = o.parent) if (o === this) return true; return false; }
+    });
+    define(Container, { numChildren: ro(function () { var ct = kid(this.$); return ct ? ct.display.length : 0; }) });
+    var Sprite = disp('Sprite', Container, 'clip');
+    function gfx(me) { var ct = kid(me.$); return ct ? ct.gfx || (ct.gfx = new Graphics()) : me.$.g || (me.$.g = new Graphics()); }
+    var G = { graphics: ro(function () { return gfx(this); }) }; define(Sprite, G);
+    var Shape = disp('Shape', DisplayObject, 'clip'); define(Shape, G);
+    var go = function (play) { return function (f, g) { var c = kid(this.$); if (c) c.goto(g !== undefined ? g : f, play); }; };
+    function clearSpot(me, name, depth) { var ct = inside(me); ct.dyn.slice().forEach(function (d) { if (d.$.name === String(name) || ct.z[d.$.k] === depth) drop(d); }); }
+    function place(me, o, name, depth, init) { if (name != null) { o.$.name = String(name); inside(me).was[name] = 1; } if (init) for (var k in init) o[k] = init[k]; return attach(o, inside(me), typeof depth === 'number' ? depth : null); }
+    var clipProto = {
+      play: function () { var c = kid(this.$); if (c) c.playing = true; }, stop: function () { var c = kid(this.$); if (c) c.playing = false; }, gotoAndPlay: go(true), gotoAndStop: go(false),
+      nextFrame: function () { var c = kid(this.$); if (c) c.goto(c.frame + 2, false); }, prevFrame: function () { var c = kid(this.$); if (c) c.goto(c.frame, false); },
+      obj: function (n) { var c = kid(this.$); return c ? as.obj(c, n) : NULLPX; },
+      attachMovie: function (id, name, depth, init) {
+        var s = symbolNamed(id), a = s ? null : assetNamed(id), C = hasOwn(as.classes, id) && as.classes[id].__disp ? as.classes[id] : null;
+        if (!s && !a && !C) { pl.trace('attachMovie: nothing in the library is called "' + id + '"'); return undefined; }
+        clearSpot(this, name, depth); return place(this, C ? new C() : s ? fresh(MovieClip, 'clip', s) : fresh(Bitmap, 'image', null, a), name, depth, init);
+      },
+      createEmptyMovieClip: function (name, depth) { clearSpot(this, name, depth); return place(this, fresh(MovieClip, 'clip'), name, depth); },
+      createTextField: function (name, depth, x, y, w) { clearSpot(this, name, depth); var t = fresh(TextField, 'text'); t.x = x || 0; t.y = y || 0; if (w) t.$.ov.wrap = w; return place(this, t, name, depth); },
+      getNextHighestDepth: function () { return topZ(inside(this)); }, getInstanceAtDepth: function (d) { var ct = inside(this), o; ct.display.forEach(function (r) { if (zOf(ct, r) === d) o = as.obj(ct, r.name); }); return o; },
+      addFrameScript: function () { var c = kid(this.$); for (var i = 0; c && i < arguments.length; i += 2) c.extra[arguments[i]] = arguments[i + 1]; },
+      loadMovie: function (url) { var l = new Loader(); this.addChild(l); l.load(url); }, unloadMovie: function () { this.removeChildren(); }
+    };
+    ['clear', 'beginFill', 'beginGradientFill', 'endFill', 'lineStyle', 'moveTo', 'lineTo', 'curveTo', 'drawRect', 'drawRoundRect', 'drawCircle', 'drawEllipse'].forEach(function (k) { clipProto[k] = function () { var g = gfx(this); g[k].apply(g, arguments); }; });
+    var MovieClip = disp('MovieClip', Sprite, 'clip', clipProto);
+    var frameNo = ro(function () { var c = kid(this.$); return c ? c.frame + 1 : 0; }), frames = ro(function () { var c = kid(this.$); return c ? c.total : 0; });
+    define(MovieClip, {
+      currentFrame: frameNo, _currentframe: frameNo, totalFrames: frames, _totalframes: frames, framesLoaded: frames, _framesloaded: frames, isPlaying: ro(function () { var c = kid(this.$); return !!(c && c.playing); }),
+      currentLabel: ro(function () { var c = kid(this.$), l = null; if (c) for (var i = 0; i <= c.frame; i++) if (c.src.labels && c.src.labels[i]) l = c.src.labels[i]; return l; }),
+      currentLabels: ro(function () { var c = kid(this.$), L = c && c.src.labels || {}; return Object.keys(L).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return { name: L[k], frame: k + 1 }; }); })
+    });
+    disp('SimpleButton', Interactive, 'clip');
+    var Bitmap = disp('Bitmap', DisplayObject, 'image'), Video = disp('Video', DisplayObject, 'clip');
+    function info(me) { if (!me.$.info) { me.$.info = new EventDispatcher(); me.$.info.loader = me; } return me.$.info; }
+    var Loader = disp('Loader', Container, 'clip', {
+      load: function (req) {
+        var me = this, url = req && req.url || String(req), img = new Image(), id = 'u' + (++uid), I = info(this);
+        img.onload = function () { if (stopped) return; P.assets = P.assets || {}; P.assets[id] = { id: id, name: url, src: url, w: img.naturalWidth, h: img.naturalHeight }; imgCache.set(url, img); var b = fresh(Bitmap, 'image', null, P.assets[id]); b.$.r.anchor = 1; I.content = b; me.addChild(b); say(I, 'complete'); };
+        img.onerror = function () { if (stopped) return; pl.trace('Loader: could not load ' + url); say(I, 'ioError'); }; img.src = url;
+      }, unload: function () { this.removeChildren(); }
+    });
+    define(Loader, { contentLoaderInfo: ro(function () { return info(this); }), content: ro(function () { return info(this).content || null; }) });
+
+    // ---- text ----
+    function plainText(h) { return String(h == null ? '' : h).replace(/<br\s*\/?>|<\/p>\s*(?=<p)/gi, '\n').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'); }
+    function format(me, f) { if (!f) return; var o = me.$.ov; if (f.font) o.font = /^_?sans$/.test(f.font) ? 'sans-serif' : f.font === '_serif' ? 'serif' : f.font === '_typewriter' ? 'monospace' : f.font; if (f.size) o.fontSize = +f.size; if (f.color != null) o.fill = hexColor(f.color); if (f.bold != null) { o.bold = !!f.bold; o.weight = f.bold ? 'bold' : 'normal'; } if (f.italic != null) o.italic = !!f.italic; if (f.align) o.align = f.align; if (f.letterSpacing != null) o.letterSpacing = +f.letterSpacing; }
+    var TextField = disp('TextField', Interactive, 'text', {
+      appendText: function (s) { this.text += s; }, setTextFormat: function (f) { format(this, f); }, setNewTextFormat: function (f) { format(this, f); }, replaceText: function (a, b, s) { this.text = this.text.slice(0, a) + s + this.text.slice(b); }, setSelection: noop, removeTextField: function () { drop(this); },
+      getTextFormat: function () { return new TextFormat(val(this, 'font'), val(this, 'fontSize'), numColor(val(this, 'fill')), val(this, 'bold'), val(this, 'italic'), null, null, null, val(this, 'align')); }
+    });
+    function flag(p, get, set) { return { get: get || function () { return val(this, p); }, set: set || function (v) { this.$.ov[p] = v; }, configurable: true }; }
+    function boxed(p, dflt) { return flag(p, function () { var v = val(this, p); return !!v && v !== 'transparent'; }, function (v) { this.$.ov[p] = v ? this.$[p] || dflt : 'transparent'; this.$.ov._box = 1; }); }
+    function boxColor(p) { return flag(p, function () { return numColor(val(this, p)); }, function (v) { this.$[p] = hexColor(v); var c = val(this, p); if (c && c !== 'transparent') this.$.ov[p] = this.$[p]; }); }
+    define(TextField, {
+      text: flag('text', function () { var v = val(this, 'text'); return v == null ? '' : String(v); }, function (v) { this.$.ov.text = v == null ? '' : String(v); }),
+      htmlText: flag('text', function () { return this.text; }, function (v) { v = String(v); this.text = plainText(v); var m = /<font[^>]*color=["']?(#[0-9a-f]{6})/i.exec(v); if (m) this.$.ov.fill = m[1]; m = /<font[^>]*size=["']?(\d+)/i.exec(v); if (m) this.$.ov.fontSize = +m[1]; if (/^<b>/i.test(v)) this.$.ov.weight = 'bold'; }),
+      textColor: flag('', function () { return numColor(val(this, 'fill')); }, function (v) { this.$.ov.fill = hexColor(v); }), length: ro(function () { return this.text.length; }), numLines: ro(function () { var c = scratchCtx(), r = full(this.$); c.font = fontStr(r); return textLines(r, c).length; }),
+      textWidth: ro(function () { var r = full(this.$); r.wrap = 0; r.input = false; return textMetrics(r).w; }), textHeight: ro(function () { return textMetrics(full(this.$)).h; }),
+      defaultTextFormat: flag('', function () { return this.getTextFormat(); }, function (f) { format(this, f); }),
+      autoSize: flag('', function () { return this.$.auto || 'none'; }, function (v) { this.$.auto = v; if (v && v !== 'none' && !this.wordWrap) this.$.ov.wrap = 0; if (v === 'center' || v === 'right') this.$.ov.align = v; }),
+      type: flag('', function () { return val(this, 'input') ? 'input' : 'dynamic'; }, function (v) { this.$.ov.input = v === 'input'; if (v === 'input') { if (!val(this, 'wrap')) this.$.ov.wrap = 160; if (!val(this, 'boxFill')) this.$.ov.boxFill = '#ffffff'; if (!val(this, 'boxStroke')) this.$.ov.boxStroke = '#999999'; } }),
+      border: boxed('boxStroke', '#000000'), borderColor: boxColor('boxStroke'), background: boxed('boxFill', '#ffffff'), backgroundColor: boxColor('boxFill'),
+      maxChars: flag('maxLength'), displayAsPassword: flag('inputType', function () { return val(this, 'inputType') === 'password'; }, function (v) { this.$.ov.inputType = v ? 'password' : 'text'; }), placeholder: flag('placeholder')
+    });
+    var TextFormat = cls('TextFormat', null, function (font, size, color, bold, italic, underline, url, target, align) { this.font = font; this.size = size; this.color = color; this.bold = bold; this.italic = italic; this.align = align; });
+    as.lib = { TextFieldType: { INPUT: 'input', DYNAMIC: 'dynamic' }, TextFieldAutoSize: { LEFT: 'left', RIGHT: 'right', CENTER: 'center', NONE: 'none' }, TextFormatAlign: { LEFT: 'left', RIGHT: 'right', CENTER: 'center', JUSTIFY: 'left' }, GradientType: { LINEAR: 'linear', RADIAL: 'radial' }, StageAlign: { TOP_LEFT: 'TL', TOP: 'T' }, StageScaleMode: { NO_SCALE: 'noScale', SHOW_ALL: 'showAll', EXACT_FIT: 'exactFit' }, StageDisplayState: { FULL_SCREEN: 'fullScreen', NORMAL: 'normal' }, BlendMode: { NORMAL: 'normal', ADD: 'add', MULTIPLY: 'multiply', SCREEN: 'screen', OVERLAY: 'overlay', DARKEN: 'darken', LIGHTEN: 'lighten', DIFFERENCE: 'difference', HARDLIGHT: 'hardlight' } };
+
+    // ---------------- the stage, frames and the mouse ----------------
+    as.stage = new EventDispatcher();
+    mix(as.stage, {
+      get stageWidth() { return P.width; }, get stageHeight() { return P.height; }, get width() { return P.width; }, get height() { return P.height; }, get frameRate() { return P.fps || 24; }, set frameRate(v) { P.fps = Math.max(1, Math.min(120, +v || 24)); },
+      get mouseX() { return pl.mouse.x; }, get mouseY() { return pl.mouse.y; }, get color() { return numColor(P.bg); }, set color(v) { P.bg = hexColor(v); }, get parent() { return null; }, get name() { return 'stage'; }, get numChildren() { return 1; },
+      scaleMode: 'showAll', align: '', quality: 'HIGH', focus: null, get displayState() { return document.fullscreenElement ? 'fullScreen' : 'normal'; }, set displayState(v) { fullscreen(/full/i.test(v)); },
+      addChild: function (o) { return as.root.addChild(o); }, removeChild: function (o) { return as.root.removeChild(o); }, contains: function () { return true; }, getChildAt: function () { return as.root; }, toString: function () { return '[object Stage]'; }
+    });
+    function fullscreen(on) { try { var p = on ? pl.canvas.parentNode.requestFullscreen() : document.exitFullscreen(); if (p && p.catch) p.catch(noop); } catch (e) {} }
+    this.makeRoot = function (tl) { tl.self = as.root = make(MovieClip.prototype, { tl: null, k: '', ov: {}, name: 'root1', r: { id: 'root', type: 'clip', x: 0, y: 0, rotation: 0, alpha: 1, w: 100, h: 100, bw: 100, bh: 100, _auto2: 1 }, ct: tl }); };
+    this.rootRec = function () { return full(as.root.$); };
+    function walk(tl, fn) { tl.display.slice().forEach(function (r) { var o = r._key ? as.obj(tl, r.name) : tl.objs[r.name], c = tl.children[r.id]; if (o) fn(o); if (c) walk(c, fn); }); }
+    function all() { var list = [as.root]; walk(pl.root, function (o) { list.push(o); }); return list; }
+    function fire(me, name, args) { // AS2 handlers: ball.onRelease = …, and on (release) { … }
+      var f = me[name], h = me.$.h && me.$.h[name]; if (typeof f === 'function' && f !== DisplayObject.prototype[name]) call(f, me, args, name + ' of ' + label(me));
+      if (h) h.slice().forEach(function (g) { call(g, me, args, name + ' of ' + label(me)); });
+    }
+    function everyone(name) { all().forEach(function (o) { if (o !== as.root && !o.$.tl) return; if (name === 'onEnterFrame' && o.$.ef) call(o.$.ef, o, [], name + ' of ' + label(o)); fire(o, name); }); }
+    this.tick = function () { broadcast('enterFrame'); everyone('onEnterFrame'); tweens.slice().forEach(function (t) { t.$tick(); }); broadcast('exitFrame'); };
+    function has(o, names) { return names.some(function (n) { return typeof o[n] === 'function'; }); }
+    function wants(o, r) { // does this react to the mouse?
+      if (r && (r.onClick || r.onRollOver || r.onRollOut)) return true; if (!o || o.mouseEnabled === false || o.enabled === false) return false;
+      if (o.buttonMode === true || has(o, HANDLERS)) return true; var h = o.$.h, l = hasOwn(o, '$l') && o.$l, k; if (h) for (k in h) if (HANDLERS.indexOf(k) >= 0) return true; if (l) for (k in l) if (MOUSE[k]) return true; return false;
+    }
+    // the top thing under the mouse that reacts to it (the same order things are drawn in)
+    this.pick = function (tl, x, y) {
+      for (var i = tl.display.length - 1; i >= 0; i--) {
+        var r0 = tl.display[i], r = tl.resolved(r0); if (r.visible === false || r._isMask) continue;
+        var o = r0._key ? as.obj(tl, r0.name) : tl.objs[r0.name], ct = r.type === 'clip' && tl.children[r0.id], p, h;
+        if (ct) {
+          p = clipLocal(r, x, y); if (!o || o.mouseChildren !== false) { h = as.pick(ct, p[0], p[1]); if (h) return h; }
+          if (wants(o, r) && (contentHit(ct, p[0], p[1]) || (!r._auto2 && hitTest(r, x, y)))) return { o: r, tl: tl, me: as.obj(tl, r0.name) };
+        } else if (wants(o, r) && hitTest(r, x, y)) return { o: r, tl: tl, me: as.obj(tl, r0.name) };
+      }
+      return null;
+    };
+    function deepest(tl, x, y) { // what AS3 calls e.target
+      for (var i = tl.display.length - 1; i >= 0; i--) {
+        var r0 = tl.display[i], r = tl.resolved(r0); if (r.visible === false || r._isMask) continue; var ct = r.type === 'clip' && tl.children[r0.id], o = r0._key ? as.obj(tl, r0.name) : tl.objs[r0.name];
+        if (o && o.mouseEnabled === false) continue;
+        if (ct) { var p = clipLocal(r, x, y); if (!contentHit(ct, p[0], p[1])) continue; return (!o || o.mouseChildren !== false) && deepest(ct, p[0], p[1]) || as.obj(tl, r0.name); }
+        if (!r0._auto && hitTest(r, x, y)) return as.obj(tl, r0.name);
+      }
+      return null;
+    }
+    this.handCursor = function (h) { var o = h && h.me, l = o && hasOwn(o, '$l') && o.$l; if (!o || o.useHandCursor === false) return false; return !!(h.o.onClick || o.buttonMode || has(o, ['onPress', 'onRelease']) || (o.$.h && (o.$.h.onRelease || o.$.h.onPress)) || (l && (l.click || l.mouseDown))); };
+    function at(me) { return mapply(minv(space(me)), pl.mouse.x, pl.mouse.y); }
+    function mouse(type, h, extra, bubbles) {
+      if (!used[type]) return; var me = h && h.me, to = me, p, q;
+      if (!me) { p = at(as.root); to = deepest(pl.root, p[0], p[1]) || as.stage; } else if (bubbles !== false && me.mouseChildren !== false && (q = kid(me.$))) { p = at(me); to = deepest(q, p[0], p[1]) || me; }
+      p = to.$ ? at(to) : [pl.mouse.x, pl.mouse.y]; var x = { stageX: pl.mouse.x, stageY: pl.mouse.y, localX: p[0], localY: p[1], buttonDown: pl.mouse.down, shiftKey: !!pl.keys.Shift, ctrlKey: !!pl.keys.Control, altKey: !!pl.keys.Alt }; for (var k in extra) x[k] = extra[k];
+      say(to, type, x, bubbles !== false, MouseEvent);
+    }
+    function moveDrag() { var d = as.drag; if (!d) return; var tl = d.o.$.tl; if (!tl) { as.drag = null; return; } var m = mapply(minv(matrix(tl)), pl.mouse.x, pl.mouse.y), x = m[0] + d.dx, y = m[1] + d.dy; if (d.b) { x = Math.max(d.b[0], Math.min(d.b[2], x)); y = Math.max(d.b[1], Math.min(d.b[3], y)); } d.o.x = x; d.o.y = y; }
+    function under() { var r = clipLocal(as.rootRec(), pl.mouse.x, pl.mouse.y); return as.pick(pl.root, r[0], r[1]); }
+    this.under = under;
+    this.down = function () { var h = as.pressed = under(); everyone('onMouseDown'); listen('Mouse', 'onMouseDown'); mouse('mouseDown', h); if (h) { fire(h.me, 'onPress'); if (h.o.onClick && !HAS_ON.test(h.o.onClick)) h.tl.run(h.o.onClick, 'onClick of "' + h.me.name + '"', h.me); } };
+    this.up = function (inside) {
+      var h = inside ? under() : null, p = as.pressed, now = performance.now(), l = as.lastClick; as.pressed = null; everyone('onMouseUp'); listen('Mouse', 'onMouseUp'); mouse('mouseUp', h);
+      if (p && h && p.me === h.me) { fire(p.me, 'onRelease'); mouse('click', h); if (l && l[0] === h.me && now - l[1] < 450) { mouse('doubleClick', h); as.lastClick = null; } else as.lastClick = [h.me, now]; }
+      else if (p) fire(p.me, 'onReleaseOutside'); else if (inside && !h) mouse('click', null);
+    };
+    this.move = function () { moveDrag(); everyone('onMouseMove'); listen('Mouse', 'onMouseMove'); mouse('mouseMove', as.hover || null); };
+    this.wheel = function (e) { var h = under(), d = e.deltaY > 0 ? -3 : 3; if (!used.mouseWheel && !listeners.Mouse.length) return; e.preventDefault(); listen('Mouse', 'onMouseWheel', [d]); mouse('mouseWheel', h, { delta: d }); };
+    this.hoverTo = function (h) {
+      var a = as.hover, b = h; if ((a && a.me) === (b && b.me)) return; as.hover = h;
+      if (a && a.me.$.tl) { fire(a.me, 'onRollOut'); mouse('rollOut', a, null, false); mouse('mouseOut', a, null, false); if (a.o.onRollOut) a.tl.run(a.o.onRollOut, 'onRollOut of "' + a.me.name + '"', a.me); }
+      if (b) { fire(b.me, 'onRollOver'); mouse('rollOver', b, null, false); mouse('mouseOver', b, null, false); if (b.o.onRollOver) b.tl.run(b.o.onRollOver, 'onRollOver of "' + b.me.name + '"', b.me); }
+    };
+    // ---- the keyboard ----
+    var listeners = { Key: [], Mouse: [] };
+    function listen(which, name, args) { listeners[which].slice().forEach(function (o) { if (typeof o[name] === 'function') call(o[name], o, args, name); }); }
+    function listenerApi(which) { return { addListener: function (o) { if (listeners[which].indexOf(o) < 0) listeners[which].push(o); }, removeListener: function (o) { listeners[which] = listeners[which].filter(function (x) { return x !== o; }); } }; }
+    this.key = function (e, dn) {
+      var code = e.keyCode || 0, again = dn && downKeys[code], ascii = e.key && e.key.length === 1 ? e.key.charCodeAt(0) : code < 32 ? code : 0; downKeys[code] = dn; lastKey = { code: code, ascii: ascii };
+      var name = dn ? 'onKeyDown' : 'onKeyUp', want = { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down' }[e.key] || e.key;
+      broadcast(dn ? 'keyDown' : 'keyUp', { keyCode: code, charCode: ascii, key: e.key, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, repeat: !!again }, KeyboardEvent); listen('Key', name); everyone(name);
+      if (dn) all().forEach(function (o) { var k = o.$.h && o.$.h.keys; if (k) k.forEach(function (q) { if (q[0] === '<' + want + '>' || q[0] === want) call(q[1], o, [], 'on (keyPress) of ' + label(o)); }); });
+    };
+    this.blur = function () { downKeys = {}; pl.keys = pl.keys || {}; for (var k in pl.keys) pl.keys[k] = false; };
+    var codes = { BACKSPACE: 8, TAB: 9, ENTER: 13, SHIFT: 16, CONTROL: 17, ALT: 18, CAPSLOCK: 20, CAPS_LOCK: 20, ESCAPE: 27, SPACE: 32, PGUP: 33, PAGE_UP: 33, PGDN: 34, PAGE_DOWN: 34, END: 35, HOME: 36, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, INSERT: 45, DELETE: 46, DELETEKEY: 46 }, i;
+    for (i = 65; i < 91; i++) codes[String.fromCharCode(i)] = i; for (i = 0; i < 10; i++) { codes['NUMBER_' + i] = 48 + i; codes['NUMPAD_' + i] = 96 + i; } for (i = 1; i < 13; i++) codes['F' + i] = 111 + i;
+    as.lib.Keyboard = codes;
+    as.lib.Key = Object.assign({}, codes, listenerApi('Key'), { isDown: function (k) { return typeof k === 'number' ? !!downKeys[k] : !!(pl.keys[k] || downKeys[String(k).toUpperCase().charCodeAt(0)]); }, getCode: function () { return lastKey.code; }, getAscii: function () { return lastKey.ascii; } });
+    as.lib.Mouse = Object.assign(listenerApi('Mouse'), { hide: function () { as.noCursor = true; pl.canvas.style.cursor = 'none'; }, show: function () { as.noCursor = false; pl.canvas.style.cursor = 'default'; } });
+    this.inputChanged = function (tl, name) { var o = as.obj(tl, name); say(o, 'change', null, true); fire(o, 'onChanged', [o]); };
+
+    // ---------------- time ----------------
+    function every(ms, fn, once) { var id = ++uid; ms = Math.max(once ? 0 : 1, +ms || 0); timers[id] = { once: once, t: once ? window.setTimeout(function () { delete timers[id]; fn(); }, ms) : window.setInterval(fn, ms) }; return id; }
+    function cancel(id) { var t = timers[id]; if (t) { (t.once ? window.clearTimeout : window.clearInterval)(t.t); delete timers[id]; } }
+    function timed(once) { // setInterval(fn, ms, …) and ActionScript's setInterval(object, "method", ms, …)
+      var nm = once ? 'setTimeout' : 'setInterval'; return function (a, b, c) {
+        var rest; if (typeof a === 'function') { rest = [].slice.call(arguments, 2); return every(b, function () { call(a, a.__own || as.root, rest, nm); }, once); }
+        if (a == null) throw new TypeError(nm + ' needs a function'); rest = [].slice.call(arguments, 3); return every(c, function () { if (typeof a[b] === 'function') call(a[b], a, rest, nm); }, once);
+      };
+    }
+    cls('Timer', EventDispatcher, function (delay, count) { this.delay = delay; this.repeatCount = count || 0; this.currentCount = 0; }, {
+      start: function () { var me = this; if (me.$id) return; me.$id = every(me.delay, function () { me.currentCount++; say(me, 'timer', null, false, TimerEvent); if (me.repeatCount && me.currentCount >= me.repeatCount && me.$id) { me.stop(); say(me, 'timerComplete', null, false, TimerEvent); } }); },
+      stop: function () { cancel(this.$id); this.$id = 0; }, reset: function () { this.stop(); this.currentCount = 0; }, get running() { return !!this.$id; }
+    });
+    // ---- tweens and easing ----
+    var E = { None: function (t) { return t; }, Regular: function (t) { return t * t; }, Cubic: function (t) { return t * t * t; }, Quart: function (t) { return t * t * t * t; }, Strong: function (t) { return t * t * t * t * t; }, Sine: function (t) { return 1 - Math.cos(t * Math.PI / 2); }, Expo: function (t) { return t ? Math.pow(2, 10 * (t - 1)) : 0; }, Circ: function (t) { return 1 - Math.sqrt(1 - t * t); }, Back: function (t) { return t * t * (2.70158 * t - 1.70158); }, Elastic: function (t) { return t === 0 || t === 1 ? t : -Math.pow(2, 10 * (t - 1)) * Math.sin((t - 1.075) * 2 * Math.PI / .3); }, Bounce: function (t) { t = 1 - t; return 1 - (t < 1 / 2.75 ? 7.5625 * t * t : t < 2 / 2.75 ? 7.5625 * (t -= 1.5 / 2.75) * t + .75 : t < 2.5 / 2.75 ? 7.5625 * (t -= 2.25 / 2.75) * t + .9375 : 7.5625 * (t -= 2.625 / 2.75) * t + .984375); } };
+    Object.keys(E).forEach(function (n) { var f = E[n]; function w(g) { return function (t, b, c, d) { return d === undefined ? g(t) : (b || 0) + c * g(d ? Math.min(1, t / d) : 1); }; } as.lib[n] = { easeIn: w(f), easeOut: w(function (t) { return 1 - f(1 - t); }), easeInOut: w(function (t) { return t < .5 ? f(t * 2) / 2 : 1 - f(2 - t * 2) / 2; }), easeNone: w(E.None) }; });
+    as.lib.Quad = as.lib.Regular; as.lib.Quint = as.lib.Strong; as.lib.Linear = as.lib.None;
+    var Tween = cls('Tween', EventDispatcher, function (o, prop, fn, begin, finish, duration, useSeconds) { if (!o) throw new TypeError('Tween: there is nothing to move (the first value is ' + o + ')'); this.obj = o; this.prop = prop; this.func = fn || as.lib.None.easeNone; this.begin = begin == null ? o[prop] : +begin; this.finish = +finish; this.duration = +duration || 0; this.useSeconds = !!useSeconds; this.looping = false; this.start(); }, {
+      start: function () { this.time = 0; this.resume(); this.$set(); }, resume: function () { this.$t = performance.now() - this.time * 1000; this.isPlaying = true; if (tweens.indexOf(this) < 0) tweens.push(this); },
+      $set: function () { var d = this.duration, me = this; this.position = d && this.time < d ? this.func(this.time, this.begin, this.finish - this.begin, d) : this.finish; call(function () { me.obj[me.prop] = me.position; }, null, [], 'a Tween of ' + this.prop); },
+      $tick: function () { if (!this.isPlaying) return; this.time = this.useSeconds ? (performance.now() - this.$t) / 1000 : this.time + 1; var end = this.time >= this.duration; if (end) this.time = this.duration; this.$set(); this.$say('onMotionChanged', 'motionChange'); if (end && this.isPlaying) { if (this.looping) { this.start(); this.$say('onMotionLooped', 'motionLoop'); } else { this.stop(); this.$say('onMotionFinished', 'motionFinish'); } } },
+      $say: function (a, b) { if (typeof this[a] === 'function') call(this[a], this, [this], a); say(this, b, { position: this.position, time: this.time }, false, TweenEvent); },
+      stop: function () { var me = this; this.isPlaying = false; tweens = tweens.filter(function (t) { return t !== me; }); }, rewind: function () { this.time = 0; this.$t = performance.now(); this.$set(); }, fforward: function () { this.time = this.duration; this.$set(); },
+      yoyo: function () { this.continueTo(this.begin, this.duration); }, continueTo: function (to, d) { this.begin = this.position; this.finish = +to; if (d != null) this.duration = d; this.start(); },
+      addListener: function (o) { var me = this; ['onMotionFinished', 'onMotionChanged', 'onMotionLooped'].forEach(function (k) { if (typeof o[k] === 'function') me[k] = function () { o[k](me); }; }); }
+    });
+    var LITE = /^(ease|delay|onComplete|onCompleteParams|onUpdate|onStart|overwrite|repeat|yoyo)$/;
+    function lite(from) {
+      return function (o, sec, v) {
+        if (!o) throw new TypeError('TweenLite: there is nothing to move'); var mine = [], n = +v.repeat || 0, wait = 0;
+        function go() {
+          if (v.onStart) call(v.onStart, v.onStart.__own || o, [], 'onStart');
+          for (var k in v) if (!LITE.test(k)) mine.push(new Tween(o, k, v.ease || as.lib.Regular.easeOut, from ? v[k] : o[k], from ? o[k] : v[k], sec, true));
+          var l = mine[mine.length - 1]; if (!l) return; if (v.onUpdate) l.onMotionChanged = function () { call(v.onUpdate, v.onUpdate.__own || o, [], 'onUpdate'); };
+          l.onMotionFinished = function () { if (n) { if (n > 0) n--; mine.forEach(function (m) { if (v.yoyo) m.yoyo(); else m.start(); }); } else if (v.onComplete) call(v.onComplete, v.onComplete.__own || o, v.onCompleteParams || [], 'onComplete'); };
+        }
+        if (v.delay) wait = every(v.delay * 1000, go, true); else go(); return { kill: function () { cancel(wait); mine.forEach(function (m) { m.stop(); }); } };
+      };
+    }
+    as.lib.TweenLite = as.lib.TweenMax = { to: lite(false), from: lite(true), killTweensOf: function (o) { tweens.filter(function (t) { return t.obj === o; }).forEach(function (t) { t.stop(); }); }, delayedCall: function (s, f, a) { return every(s * 1000, function () { call(f, f.__own || as.root, a || [], 'delayedCall'); }, true); } };
+
+    // ---------------- sound, saving, the web ----------------
+    function soundAsset(s) { var a = s.$a, b; if (typeof a !== 'string') return a; b = pl.findSound(a) || assetNamed(a); return b && assetKind(b) !== 'image' ? b : null; }
+    var SoundTransform = cls('SoundTransform', null, function (v, pan) { this.volume = v == null ? 1 : +v; this.pan = pan || 0; });
+    var SoundChannel = cls('SoundChannel', EventDispatcher, noop, { stop: function () { this.$left = 0; if (this.$s) this.$s.stop(); }, get position() { return this.$s ? this.$s.element.currentTime * 1000 : 0; }, get soundTransform() { return new SoundTransform(this.$v == null ? 1 : this.$v); }, set soundTransform(t) { this.$v = t.volume; if (this.$s) this.$s.element.volume = vol(t.volume); } });
+    cls('Sound', EventDispatcher, function (x) { if (x && x.url) this.load(x); else if (this.constructor.__asset) this.$a = this.constructor.__asset; }, {
+      attachSound: function (n) { this.$a = n; }, load: function (r) { var u = r && r.url || String(r); this.$a = { id: u, src: u, name: u, kind: 'audio' }; }, loadSound: function (u) { this.load(u); this.start(); },
+      play: function (ms, loops, tr) {
+        var me = this, c = new SoundChannel(), a = soundAsset(this); if (!a) { pl.trace('Sound: nothing in the library is called "' + (this.$a || '') + '"'); return c; }
+        c.$left = Math.min(1e6, loops | 0); c.$v = tr ? tr.volume : me.$v == null ? 1 : me.$v; me.$c = c;
+        (function go() { c.$s = pl.playSound(a, { volume: c.$v }); if (!c.$s) return; if (ms) seekEl(c.$s.element, ms / 1000); c.$s.element.addEventListener('ended', function () { if (stopped) return; if (--c.$left > 0) return go(); say(c, 'soundComplete'); if (typeof me.onSoundComplete === 'function') call(me.onSoundComplete, me, [], 'onSoundComplete'); }); })(); return c;
+      },
+      start: function (sec, loops) { return this.play((sec || 0) * 1000, loops); }, stop: function () { if (this.$c) this.$c.stop(); }, setVolume: function (v) { this.$v = v / 100; if (this.$c) this.$c.soundTransform = { volume: this.$v }; }, getVolume: function () { return this.$v == null ? 100 : this.$v * 100; }, setPan: noop,
+      get position() { return this.$c ? this.$c.position : 0; }, get length() { var a = soundAsset(this); return a && a.duration ? a.duration * 1000 : 0; }, get duration() { return this.length; }
+    });
+    as.lib.SoundMixer = { stopAll: function () { pl.stopAllSounds(); } };
+    var SO = cls('SharedObject', null, noop, { flush: function () { try { localStorage.setItem(this.$k, JSON.stringify(this.data)); return true; } catch (e) { return false; } }, clear: function () { for (var k in this.data) delete this.data[k]; try { localStorage.removeItem(this.$k); } catch (e) {} }, close: function () { this.flush(); } });
+    SO.getLocal = function (n) { var k = 'flash2:' + (P.name || 'movie') + ':' + n, s = shared[k]; if (s) return s; s = shared[k] = new SO(); Object.defineProperty(s, '$k', { value: k }); s.data = {}; try { s.data = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {} return s; };
+    this.save = function () { for (var k in shared) if (Object.keys(shared[k].data).length) shared[k].flush(); };
+    var URLRequest = cls('URLRequest', null, function (u) { this.url = u; this.method = 'GET'; this.data = null; }); as.lib.URLRequestMethod = { GET: 'GET', POST: 'POST' };
+    var URLVariables = cls('URLVariables', null, function (s) { if (s) this.decode(s); }, { decode: function (s) { var me = this; new URLSearchParams(s).forEach(function (v, k) { me[k] = v; }); }, toString: function () { return new URLSearchParams(Object.assign({}, this)).toString(); } });
+    function fetchFor(req, done, fail) {
+      var u = req && req.url || String(req), d = req && req.data, m = req && req.method || 'GET', o = { method: m, credentials: 'same-origin' }, form = d instanceof URLVariables, b = d == null ? null : form ? d.toString() : typeof d === 'object' ? JSON.stringify(d) : String(d);
+      if (b && m === 'GET') u += (u.indexOf('?') < 0 ? '?' : '&') + b; else if (b) { o.body = b; o.headers = { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }; }
+      fetch(u, o).then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error('the server answered ' + r.status); return t; }); }).then(function (t) { if (!stopped) done(t); }, function (e) { if (!stopped) fail(e.message); });
+    }
+    cls('URLLoader', EventDispatcher, function (r) { this.dataFormat = 'text'; if (r) this.load(r); }, { load: function (r) { var me = this; fetchFor(r, function (t) { me.data = me.dataFormat === 'variables' ? new URLVariables(t) : t; say(me, 'complete'); }, function (m) { if (!me.hasEventListener('ioError')) pl.trace('URLLoader: ' + m); say(me, 'ioError', { text: m }); }); }, close: noop }); as.lib.URLLoaderDataFormat = { TEXT: 'text', VARIABLES: 'variables' };
+    cls('LoadVars', null, noop, {
+      load: function (u) { this.sendAndLoad(u, this, 'GET', 1); }, send: function (u, t, m) { this.sendAndLoad(u, {}, m); },
+      sendAndLoad: function (u, to, m, bare) { var q = new URLRequest(u), k; q.method = m || 'POST'; if (!bare) { q.data = new URLVariables(); for (k in this) if (typeof this[k] !== 'function') q.data[k] = this[k]; } function end(ok, t) { if (to.onData) { call(to.onData, to, [t], 'onData'); return; } if (ok) Object.assign(to, new URLVariables(t)); if (to.onLoad) call(to.onLoad, to, [ok], 'onLoad'); } fetchFor(q, function (t) { end(true, t); }, function () { end(false); }); }
+    });
+    as.lib.ExternalInterface = { available: true, call: function (n) { pl.hostEmit(n, [].slice.call(arguments, 1)); }, addCallback: function (n, f) { pl.hostOn(pl.root, n, f); } };
+
+    // ---------------- geometry, filters, odds and ends ----------------
+    var Point = cls('Point', null, function (x, y) { this.x = +x || 0; this.y = +y || 0; }, { add: function (p) { return new Point(this.x + p.x, this.y + p.y); }, subtract: function (p) { return new Point(this.x - p.x, this.y - p.y); }, offset: function (x, y) { this.x += x; this.y += y; }, equals: function (p) { return this.x === p.x && this.y === p.y; }, clone: function () { return new Point(this.x, this.y); }, normalize: function (n) { var l = this.length; if (l) { this.x *= n / l; this.y *= n / l; } }, get length() { return Math.hypot(this.x, this.y); }, toString: function () { return '(x=' + this.x + ', y=' + this.y + ')'; } });
+    consts(Point, { distance: function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }, interpolate: function (a, b, f) { return new Point(b.x + (a.x - b.x) * f, b.y + (a.y - b.y) * f); }, polar: function (l, a) { return new Point(l * Math.cos(a), l * Math.sin(a)); } });
+    var Rectangle = cls('Rectangle', null, function (x, y, w, h) { this.x = +x || 0; this.y = +y || 0; this.width = +w || 0; this.height = +h || 0; }, {
+      contains: function (x, y) { return x >= this.x && y >= this.y && x < this.right && y < this.bottom; }, containsPoint: function (p) { return this.contains(p.x, p.y); }, intersects: function (r) { return this.x < r.x + r.width && r.x < this.right && this.y < r.y + r.height && r.y < this.bottom; },
+      union: function (r) { var x = Math.min(this.x, r.x), y = Math.min(this.y, r.y); return new Rectangle(x, y, Math.max(this.right, r.right) - x, Math.max(this.bottom, r.bottom) - y); }, inflate: function (a, b) { this.x -= a; this.y -= b; this.width += 2 * a; this.height += 2 * b; }, clone: function () { return new Rectangle(this.x, this.y, this.width, this.height); },
+      get left() { return this.x; }, get top() { return this.y; }, get right() { return this.x + this.width; }, get bottom() { return this.y + this.height; }, toString: function () { return '(x=' + this.x + ', y=' + this.y + ', w=' + this.width + ', h=' + this.height + ')'; }
+    });
+    cls('Matrix', null, noop, { createGradientBox: function (w, h, r, x, y) { this.box = { x: x || 0, y: y || 0, w: w, h: h, r: r || 0 }; } });
+    cls('ColorTransform', null, noop, { get color() { return this.$c; }, set color(c) { this.$c = c; if (this.$of) paint(this.$of, hexColor(c)); } });
+    cls('Color', null, function (o) { this.$o = typeof o === 'string' ? as.root[o] : o; }, { setRGB: function (c) { this.$n = c; if (this.$o) paint(this.$o, hexColor(c)); }, getRGB: function () { return this.$n; } });
+    cls('GlowFilter', null, function (c, a, bx) { this.color = c == null ? 0xff0000 : c; this.alpha = a == null ? 1 : a; this.blurX = bx == null ? 6 : bx; }, { css: function () { var d = 'drop-shadow(0 0 ' + this.blurX / 2 + 'px ' + rgba(this.color, this.alpha) + ')'; return d + ' ' + d; } });
+    cls('DropShadowFilter', null, function (dist, ang, c, a, bx) { this.distance = dist == null ? 4 : dist; this.angle = ang == null ? 45 : ang; this.color = c || 0; this.alpha = a == null ? 1 : a; this.blurX = bx == null ? 4 : bx; }, { css: function () { var r = this.angle * Math.PI / 180; return 'drop-shadow(' + (this.distance * Math.cos(r)).toFixed(2) + 'px ' + (this.distance * Math.sin(r)).toFixed(2) + 'px ' + this.blurX / 2 + 'px ' + rgba(this.color, this.alpha) + ')'; } });
+    cls('BlurFilter', null, function (x) { this.blurX = x == null ? 4 : x; }, { css: function () { return 'blur(' + this.blurX / 2 + 'px)'; } });
+    cls('Dictionary', null, noop);
+    function Vector(a) { if (!new.target) return Array.from(a || []); return new Array(+a || 0).fill(null); } Vector.__native = noop; as.classes.Vector = Vector;
+    as.lib.int = Object.assign(function (v) { return Number(v) | 0; }, { MAX_VALUE: 2147483647, MIN_VALUE: -2147483648 }); as.lib.uint = Object.assign(function (v) { return Number(v) >>> 0; }, { MAX_VALUE: 4294967295, MIN_VALUE: 0 });
+    // ActionScript's extra Array methods, kept out of for…in loops
+    var extra = {
+      sortOn: function (f, o) { f = [].concat(f); o = [].concat(o || 0); return this.sort(function (a, b) { for (var i = 0; i < f.length; i++) { var q = (o[i] == null ? o[0] : o[i]) | 0, x = a[f[i]], y = b[f[i]]; if (q & 16) { x = +x; y = +y; } else { x = String(x); y = String(y); if (q & 1) { x = x.toLowerCase(); y = y.toLowerCase(); } } if (x < y) return q & 2 ? 1 : -1; if (x > y) return q & 2 ? -1 : 1; } return 0; }); },
+      removeAt: function (i) { return this.splice(i, 1)[0]; }, insertAt: function (i, v) { this.splice(i, 0, v); }
+    }, flags = { CASEINSENSITIVE: 1, DESCENDING: 2, NUMERIC: 16 }, k;
+    for (k in extra) if (!(k in Array.prototype)) Object.defineProperty(Array.prototype, k, { value: extra[k], writable: true, configurable: true });
+    for (k in flags) if (!(k in Array)) Object.defineProperty(Array, k, { value: flags[k], configurable: true });
+
+    Object.assign(as.lib, {
+      setInterval: timed(false), setTimeout: timed(true), clearInterval: cancel, clearTimeout: cancel, getTimer: function () { return Math.round(performance.now() - t0); }, _global: as.globals, Stage: as.stage,
+      navigateToURL: function (r, t) { pl.root.api.getURL(r && r.url || String(r), t); }, fscommand: function (c, v) { if (c === 'fullscreen') fullscreen(String(v) !== 'false'); else pl.hostEmit(c, v); }, updateAfterEvent: noop,
+      removeMovieClip: function (o) { if (typeof o === 'string') o = as.root[o]; if (o && o.$) drop(o); }, duplicateMovieClip: function (o, n, d) { if (typeof o === 'string') o = as.root[o]; return o && o.duplicateMovieClip(n, d); },
+      startDrag: function (o, a, l, t, r, b) { if (typeof o === 'string') o = as.root[o]; if (o && o.$) o.startDrag(a, l, t, r, b); }, stopDrag: function () { as.drag = null; },
+      random: function (a, b) { return b === undefined ? Math.floor(Math.random() * Math.floor(a || 0)) : a + Math.random() * (b - a); }, getDefinitionByName: function (n) { return find(String(n).split(/\.|::/).pop()); }
+    });
+
+    // library names used as classes: new Ball(), new Explosion() (a symbol, picture or sound called that)
+    var libClass = {};
+    function find(n) {
+      if (hasOwn(as.classes, n)) return as.classes[n]; if (hasOwn(as.lib, n)) return as.lib[n]; if (hasOwn(as.globals, n)) return as.globals[n]; if (hasOwn(libClass, n)) return libClass[n];
+      if (!/^[A-Z]/.test(n) || n in window) return undefined; var s = symbolNamed(n), a = s ? null : assetNamed(n); if (!s && !a) return undefined;
+      var k = a && assetKind(a), Base = s ? MovieClip : k === 'image' ? Bitmap : as.classes.Sound, C = function () { if (!new.target) return arguments[0]; return Reflect.construct(Base, [], new.target); };
+      C.prototype = Object.create(Base.prototype); Object.defineProperty(C.prototype, 'constructor', { value: C, writable: true, configurable: true }); Object.setPrototypeOf(C, Base); Object.defineProperty(C, 'name', { value: n }); if (s) C.__sym = s; else C.__asset = a; return libClass[n] = C;
+    }
+
+    // ---------------- the names a script can see ----------------
+    // on the main timeline, x or name on its own is a variable of yours, not the movie's own position
+    var ROOT_OWN = {}; 'x y w h rotation alpha visible text fill stroke strokeWidth fontSize letterSpacing name filters transform blendMode mask scaleX scaleY reset exists clear'.split(' ').forEach(function (n) { ROOT_OWN[n] = 1; });
+    function scopeOf(tl) {
+      var me = owner(tl), isRoot = tl === pl.root, shadow = tl.api.locals, raw = me.$.raw, proto = Object.getPrototypeOf(me);
+      function inMe(n) { return hasOwn(me, n) || (n in proto && !(n in OP) && !(isRoot && ROOT_OWN[n])); }
+      function look(n) { // [value], or null when it's none of ours
+        if (tl.names[n]) return [hasOwn(shadow, n) ? shadow[n] : hasOwn(me, n) ? me[n] : undefined];
+        if (n === 'hitTest') return [function (a, b) { return typeof a === 'string' && typeof b === 'string' ? !!(me[a] && me[b]) && me[a].hitTestObject(me[b]) : me.hitTest(a, b); }];
+        if (n === 'vars') return [pl.vars]; if (isRoot && n === 'width') return [P.width]; if (isRoot && n === 'height') return [P.height];
+        if (n === '_root' || n === '_level0' || n === 'root') return [as.root]; if (n === 'stage') return [as.stage];
+        if (inMe(n)) { var v = me[n]; return [typeof v === 'function' && !hasOwn(me, n) && !v.__own ? bound(me, v) : v]; }
+        var c = childOf(me.$, n); if (c !== undefined) return [c];
+        if (hasOwn(as.lib, n)) return [as.lib[n]];
+        if (n in tl.api && !(n in OP)) return [tl.api[n]];
+        c = find(n); if (c !== undefined) return [c];
+        return hasOwn(tl.implied, n) || hasOwn(tl.was, n) || tl.known(n) ? [undefined] : null;
+      }
+      function declare(n, v) { tl.names[n] = 1; if (n in proto || n in tl.api || n in as.lib) shadow[n] = v; else me[n] = v; }
+      return new Proxy({}, {
+        has: function (t, n) { if (typeof n !== 'string') return false; if (tl.names[n]) return true; return n !== '__as' && n !== 'undefined' && n !== 'arguments' && look(n) !== null; },
+        get: function (t, n) { if (typeof n !== 'string') return undefined; if (tl.names[n]) return hasOwn(shadow, n) ? shadow[n] : raw[n]; var r = look(n); return r ? r[0] : undefined; },
+        set: function (t, n, v) {
+          if (tl.names[n] || (isRoot && ROOT_OWN[n])) declare(n, v); else if (inMe(n) || !hasOwn(as.globals, n)) me[n] = v; else as.globals[n] = v;
+          return true;
+        },
+        deleteProperty: function (t, n) { delete me[n]; delete shadow[n]; return true; }
+      });
+    }
+
+    // ---------------- classes written in ActionScript ----------------
+    function runCtor(C, self, args) { var d = hasOwn(C, '__as') && C.__as; if (!d) { if (hasOwn(C, '__native') && args.length) C.__native.apply(self, args); return; } if (!d.ctor) { runCtor(d.base, self, []); return; } if (!d.sup) runCtor(d.base, self, []); d.ctor.apply(self, args); }
+    function staticOf(C, n) { for (var K = C; K && K.__as; K = K.__as.base) if (hasOwn(K, '__as') && hasOwn(K.__as.statics, n)) return K; return null; }
+    function only(names) { var h = {}; names.forEach(function (n) { h[n] = 1; }); return h; }
+    function isClass(v) { return hasOwn(v, '__native') || hasOwn(v, '__as'); }
+    function defineClass(name, baseOf, def) {
+      var Base; try { Base = baseOf(); } catch (e) { throw new Error('class ' + name + ': what it extends doesn\'t exist (' + e.message + ')'); }
+      if (Base === undefined) throw new Error('class ' + name + ': the class it extends has to be written above it'); Base = Base || Object;
+      var d = { name: name, base: Base, fields: [], ctor: null, sup: false, statics: {} };
+      var C = function () {
+        if (!new.target) return arguments[0]; var T = new.target, N = C, chain = [], self;
+        while (hasOwn(N, '__as')) { chain.unshift(N); N = N.__as.base; }
+        self = N === Object ? Object.create(T.prototype) : Reflect.construct(N, [], T);
+        chain.forEach(function (K) { K.__as.fields.forEach(function (f) { f.call(self); }); }); runCtor(C, self, [].slice.call(arguments)); return self;
+      };
+      Object.defineProperty(C, 'name', { value: name }); C.prototype = Object.create(Base.prototype); Object.defineProperty(C.prototype, 'constructor', { value: C, writable: true, configurable: true }); if (Base !== Object) Object.setPrototypeOf(C, Base);
+      Object.defineProperty(C, '__as', { value: d });
+      function accessor(n, k, f) { var o = Object.getOwnPropertyDescriptor(C.prototype, n) || {}, up = {}, p = Base.prototype; for (; p && !(up.get || up.set); p = Object.getPrototypeOf(p)) up = Object.getOwnPropertyDescriptor(p, n) || {}; var q = { get: o.get || up.get, set: o.set || up.set, configurable: true }; q[k] = f; Object.defineProperty(C.prototype, n, q); }
+      var p = {
+        s: function (n) { d.statics[n] = 1; }, f: function (f) { d.fields.push(f); }, sv: function (f) { f.call(C); }, c: function (n, f, sup) { d.ctor = f; d.sup = sup; }, sm: function (n, f) { d.statics[n] = 1; C[n] = f; },
+        // a method always knows its own object, even when it's handed to addEventListener
+        m: function (n, f) { Object.defineProperty(C.prototype, n, { get: function () { return this === C.prototype ? f : bound(this, f); }, set: function (v) { Object.defineProperty(this, n, { value: v, writable: true, configurable: true, enumerable: true }); }, configurable: true }); },
+        g: function (n, f) { accessor(n, 'get', f); }, t: function (n, f) { accessor(n, 'set', f); },
+        sup: function (self) { return function () { runCtor(Base, self, [].slice.call(arguments)); }; },
+        b: function (self, n) { var v = Reflect.get(Base.prototype, n, self); return typeof v === 'function' && !v.__own ? v.bind(self) : v; },
+        z: function (hide) { var h = only(hide); return new Proxy({}, { has: function (t, n) { return typeof n === 'string' && !hasOwn(h, n) && !!staticOf(C, n); }, get: function (t, n) { return typeof n === 'string' ? C[n] : undefined; }, set: function (t, n, v) { (staticOf(C, n) || C)[n] = v; return true; } }); },
+        w: function (self, hide) {
+          var h = only(hide); if (self == null || self === window) return {};
+          return new Proxy({}, { has: function (t, n) { return typeof n === 'string' && !hasOwn(h, n) && (n in OP ? hasOwn(self, n) : n in self); }, get: function (t, n) { if (typeof n !== 'string') return undefined; var v = self[n]; return typeof v === 'function' && !hasOwn(self, n) && !v.__own && !isClass(v) ? bound(self, v) : v; }, set: function (t, n, v) { self[n] = v; return true; } });
+        }
+      };
+      def(p, p.z([])); as.classes[name] = C; return C;
+    }
+
+    // what the translated script calls (one set for each timeline)
+    function helpers(tl) {
+      var fns = {}; return {
+        cls: defineClass,
+        fn: function (n, f) { // a timeline's function: one of it, however often the frame runs, and "this" is the timeline
+          var me = owner(tl), s = String(f), g; if (hasOwn(fns, n) && fns[n].__src === s) g = fns[n]; else {
+            g = fns[n] = function () { if (new.target) return Reflect.construct(f, arguments, new.target === g ? f : new.target); return f.apply(this == null || this === window || this === tl.scope ? me : this, arguments); };
+            g.prototype = f.prototype; g.__own = me; g.__src = s;
+          }
+          tl.scope[n] = g; return g;
+        },
+        vals: function (o) { return o == null ? [] : typeof o === 'object' && o[Symbol.iterator] ? Array.from(o) : Object.keys(o).map(function (k) { return o[k]; }); },
+        t: function (T) { var f = T === as.lib.int ? function (v) { return typeof v === 'number' && v === (v | 0); } : T === as.lib.uint ? function (v) { return typeof v === 'number' && v === v >>> 0; } : T === Number ? function (v) { return typeof v === 'number'; } : T === String ? function (v) { return typeof v === 'string'; } : T === Boolean ? function (v) { return typeof v === 'boolean'; } : T === Object ? function (v) { return v != null; } : T === Vector ? Array.isArray : null; if (!f) return T; var q = {}; Object.defineProperty(q, Symbol.hasInstance, { value: f }); return q; },
+        on: function (self, evs, fn) { // on (release, rollOver) { … }   onClipEvent (enterFrame) { … }
+          var me = self && self.$ ? self : owner(tl), h = me.$.h = me.$.h || {}, s = String(fn);
+          evs.split(',').forEach(function (e) {
+            e = e.trim(); var key = /^keyPress\s*(.*)$/.exec(e), n; if (key) { h.keys = (h.keys || []).filter(function (q) { return q[0] !== key[1] || String(q[1]) !== s; }); h.keys.push([key[1].trim(), fn]); return; }
+            if (e === 'load' || e === 'initialize' || e === 'construct') { call(fn, me, [], 'onClipEvent (load) of ' + label(me)); return; }
+            n = 'on' + e[0].toUpperCase() + e.slice(1); h[n] = (h[n] || []).filter(function (f) { return String(f) !== s; }); h[n].push(fn);
+          });
+        }
+      };
+    }
+    var compiled = {};
+    this.run = function (tl, code, where, self) {
+      try {
+        var c = hasOwn(compiled, code) ? compiled[code] : compiled[code] = asCompile(code);
+        if (!tl.scope) { tl.scope = scopeOf(tl); tl.asx = helpers(tl); }
+        c.vars.concat(c.funcs).forEach(function (n) { tl.names[n] = 1; }); c.implied.forEach(function (n) { tl.implied[n] = 1; });
+        c.run.call(self || owner(tl), tl.scope, tl.asx);
+      } catch (e) {
+        var bad = e instanceof SyntaxError && asCheck(code); report(tl.where() + where, bad && bad.line ? { message: bad.message + ' (line ' + bad.line + ')' } : e);
+      }
+    };
+    this.prepare = function (tl) {
+      tl.dyn = []; tl.objs = {}; tl.z = {}; tl.zi = {}; tl.gone = {}; tl.acted = {}; tl.names = Object.create(null); tl.implied = {}; tl.was = {}; tl.extra = {}; tl.gfx = null; var all;
+      tl.known = function (n) { if (!all) { all = {}; tl.src.layers.forEach(function (L) { for (var k in L.keys) L.keys[k].objects.forEach(function (o) { if (o.name) all[o.name] = 1; }); }); } return hasOwn(all, n); };
+    };
+    this.frameExtra = function (tl, idx) { var f = tl.extra[idx]; if (typeof f === 'function') call(f, f.__own || owner(tl), [], tl.where() + 'frame ' + (idx + 1) + ' (addFrameScript)'); };
+    this.start = function () { 
+      // a movie that follows or drags with the mouse needs the finger to move things, not scroll the page
+      if (/startDrag|MOUSE_MOVE|onMouseMove|mouseMove/.test(JSON.stringify([P.script, P.actions, P.layers, P.symbols]))) pl.canvas.style.touchAction = 'none';
+      if (P.script && String(P.script).trim()) this.run(pl.root, P.script, 'the classes'); };
+    window.addEventListener('pagehide', this.save); window.addEventListener('blur', this.blur);
+    this.destroy = function () { as.save(); stopped = true; for (var k in timers) cancel(k); tweens = []; window.removeEventListener('pagehide', as.save); window.removeEventListener('blur', as.blur); };
+  }
+  return { AS: AS, asTokens: asTokens, asTranslate: asTranslate, asCheck: asCheck };
+});
 </script>
 
 <!-- ===================== EDITOR ===================== -->
@@ -1793,6 +2741,7 @@ function renderProps(force) {
       <div class="f"><span>Stroke</span><input type="color" data-p="stroke"><label class="chk"><input type="checkbox" data-p="strokeNone"> none</label><input type="number" data-p="strokeWidth" min="0" step="1" style="width:64px" title="Stroke width"></div>
       ${o.type === 'rect' ? `<div class="f"><span>Corners</span><input type="number" data-p="radius" min="0" step="1"></div>` : ''}`}
     <div class="row" style="margin-top:4px"><button class="btn" data-arr="front">To front</button><button class="btn" data-arr="up">Forward</button><button class="btn" data-arr="down">Back</button><button class="btn" data-arr="back">To back</button></div></div>
+    ${project.as ? `<div class="sec"><h4><b>Actions</b><button class="btn sm" data-code="here">Open editor (F9)</button></h4><textarea class="code" data-p="actions" spellcheck="false" placeholder="on (release) {\n  gotoAndPlay(&quot;intro&quot;);\n}"></textarea></div>` : ''}
     <div class="sec"><h4><b>On click</b><span>runs when clicked in the movie</span></h4><textarea class="code" data-p="onClick" spellcheck="false" placeholder="// e.g.\ngotoAndPlay('intro');\nthis.alpha = 0.5;"></textarea></div>
     <div class="sec"><h4><b>Roll over / out</b><span>mouse enters / leaves</span></h4><textarea class="code" data-p="onRollOver" spellcheck="false" style="min-height:60px" placeholder="// e.g.\nthis.fill = '#ffffff';"></textarea><textarea class="code" data-p="onRollOut" spellcheck="false" style="min-height:60px;margin-top:6px" placeholder="this.fill = '#888888';"></textarea></div>`;
   } else if (objs.length) {
@@ -1810,7 +2759,9 @@ function renderProps(force) {
     <div class="f"><span>Title</span><input type="text" data-d="name"></div>
     <div class="g2"><label><span>W</span><input type="number" data-d="width" min="16"></label><label><span>H</span><input type="number" data-d="height" min="16"></label>
     <label><span style="width:24px">FPS</span><input type="number" data-d="fps" min="1" max="120"></label><label><span style="width:24px">BG</span><input type="color" data-d="bg"></label></div>
-    <label class="chk"><input type="checkbox" data-d="loop"> Loop playback</label></div>`;
+    <label class="chk"><input type="checkbox" data-d="loop"> Loop playback</label>
+    <div style="margin-top:8px"><label class="chk"><input type="checkbox" data-d="as"> ActionScript</label>
+    <p class="hint" style="margin:4px 0 0">${project.as ? 'Scripts can use types, classes, <code>ball._x</code>, <code>addEventListener</code>, Tween, Timer and the rest. Classes go in the Actions editor under Classes.' : 'Turn this on to write ActionScript: types, classes, <code>ball._x</code>, <code>addEventListener</code>, Tween, Timer … Scripts you already have should keep working; test the movie to be sure.'}</p></div></div>`;
   }
   const auds = Object.values(project.assets || {}).filter(a => a.kind === 'audio');
   h += `<div class="sec"><h4><b>Sound</b><span>layer: ${esc(curLayer().name)} · frame ${cur.frame + 1}</span></h4>
@@ -1819,11 +2770,11 @@ function renderProps(force) {
     <div class="f"><span>Volume</span><input type="number" data-snd="volume" min="0" max="100" step="5" style="width:70px"><label class="chk"><input type="checkbox" data-snd="loop"> Loop</label></div>
     <p class="hint" style="margin:0">Sounds start on a keyframe — picking one here makes this frame a keyframe. Hear them with Test movie.</p>`
     : '<p class="hint" style="margin:0">Import an MP3, WAV, OGG or M4A (Import, or drop it on the stage) to put sound on the timeline.</p>'}</div>`;
-  h += `<div class="sec"><h4><b>Frame ${cur.frame + 1} actions</b><span>runs on entering frame</span></h4>
+  h += `<div class="sec"><h4><b>Frame ${cur.frame + 1} actions</b><button class="btn sm" data-code="f:${editStack.length ? editStack[editStack.length - 1].sym : ''}:${cur.frame}">Open editor (F9)</button></h4>
     <div class="f"><span>Label</span><input type="text" data-fr="label" placeholder="e.g. intro" spellcheck="false"></div>
-    <textarea class="code" data-fr="actions" spellcheck="false" placeholder="// e.g.\nstop();\nobj('ball').fill = '#ff0000';"></textarea>
-    <div style="margin-top:10px">${API_HELP}</div></div>
-    <div class="sec hint">Shortcuts: V R O L P T H tools · F5 frame · F6 keyframe · F7 blank · ⇧F6 clear · F8 movie clip · ⇧F8 new clip · Ctrl+L library · Esc leave clip · Enter preview · Ctrl+Enter test · Ctrl+C/V/D · drop or paste images, video or audio to import · arrows nudge · , . step frames</div>`;
+    <textarea class="code" data-fr="actions" spellcheck="false" placeholder="${project.as ? '// runs on entering this frame\nstop();\nball.x += 10;' : "// e.g.\nstop();\nobj('ball').fill = '#ff0000';"}"></textarea>
+    <div style="margin-top:10px">${project.as ? AS_HELP : API_HELP}</div></div>
+    <div class="sec hint">Shortcuts: V R O L P T H tools · F9 actions · F5 frame · F6 keyframe · F7 blank · ⇧F6 clear · F8 movie clip · ⇧F8 new clip · Ctrl+L library · Esc leave clip · Enter preview · Ctrl+Enter test · Ctrl+C/V/D · drop or paste images, video or audio to import · arrows nudge · , . step frames</div>`;
   $('#props').innerHTML = h;
   updatePropValues(true);
 }
@@ -1853,7 +2804,7 @@ function updatePropValues(all) {
     else if (f === 'volume') el.value = Math.round((snd && snd.volume != null ? snd.volume : 1) * 100);
     else el.value = (snd && snd.sync) || 'event';
   });
-  panel.querySelectorAll('[data-d]').forEach(el => { if (el === act && !all) return; const p = el.dataset.d; if (el.type === 'checkbox') el.checked = project[p] !== false; else el.value = project[p]; });
+  panel.querySelectorAll('[data-d]').forEach(el => { if (el === act && !all) return; const p = el.dataset.d; if (el.type === 'checkbox') el.checked = p === 'as' ? !!project.as : project[p] !== false; else el.value = project[p]; });
   panel.querySelectorAll('[data-sym]').forEach(el => { if (el === act && !all) return; el.value = T().name || ''; });
   panel.querySelectorAll('[data-fr]').forEach(el => { if (el === act && !all) return; const v = el.dataset.fr === 'label' ? T().labels[cur.frame] : T().actions[cur.frame]; el.value = v || ''; });
 }
@@ -1885,7 +2836,7 @@ $('#props').addEventListener('input', e => {
     }
     changed();
   } else if (el.dataset.d) {
-    const p = el.dataset.d; pushUndo('d' + p);
+    const p = el.dataset.d; if (p === 'as') { setActionScript(el.checked); return; } pushUndo('d' + p);
     if (el.type === 'checkbox') project[p] = el.checked;
     else if (el.type === 'number') { if (el.value === '') return; project[p] = Math.max(+el.min || 0, Math.min(+el.max || 1e5, +el.value)); }
     else project[p] = el.value;
@@ -2034,10 +2985,12 @@ function focusField(p) { if (sideTab !== 'props') setSideTab('props'); renderPro
 
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', e => {
-  if ($('#m-test').classList.contains('open') || $('#m-export').classList.contains('open') || $('#m-about').classList.contains('open')) { if (e.key === 'Escape') closeModals(); return; }
+  if ($('#m-code').classList.contains('open')) { if (e.key === 'Escape' || e.key === 'F9') { e.preventDefault(); closeModals(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); testFromCode(); } return; }
+  if ($('#m-test').classList.contains('open') || $('#m-export').classList.contains('open') || $('#m-about').classList.contains('open')) { if (e.key === 'Escape') closeTest(); return; }
   const t = e.target, typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key === 'Enter') { e.preventDefault(); openTest(); return; }
+  if (e.key === 'F9') { e.preventDefault(); openCode(); return; }
   if (typing) return;
   const k = e.key.toLowerCase();
   if (e.key === 'F5') { e.preventDefault(); e.shiftKey ? removeFrame() : insertFrame(); return; }
@@ -2085,8 +3038,8 @@ $('#t-ease').onchange = e => { const L = curLayer(), k = MC.prevKeyIndex(L, cur.
 $('#t-onion').onclick = () => { onion = !onion; changed(); };
 $('#b-convert').onclick = convertToClip;
 $('#b-undo').onclick = undo; $('#b-redo').onclick = redo;
-$('#b-new').onclick = () => { pushUndo(); project = newProject(); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('New movie · Undo brings the old one back'); };
-$('#b-demo').onclick = () => { pushUndo(); project = demoProject(); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); };
+$('#b-new').onclick = () => { pushUndo(); project = newProject(); project.as = true; editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('New movie · Undo brings the old one back'); };
+$('#b-demo').onchange = e => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return; pushUndo(); project = k === 'game' ? asDemoProject() : demoProject(); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('Ctrl+Enter plays it · F9 shows the code · Undo brings your movie back'); };
 $('#f-open').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   f.text().then(txt => {
@@ -2098,6 +3051,7 @@ $('#f-open').onchange = e => {
 /* ---------- test movie ---------- */
 function log(msg, err) { const c = $('#console'), d = document.createElement('div'); d.textContent = msg; if (err) d.className = 'err'; c.appendChild(d); c.scrollTop = c.scrollHeight; }
 function openTest() {
+  backToCode = null;
   stopPreview(); closeModals();
   $('#m-test').classList.add('open'); $('#test-title').textContent = 'Test movie · ' + project.name;
   startTest();
@@ -2110,13 +3064,15 @@ function startTest() {
   testPlayer = new MC.Player(cv, project, { fit: 'parent', trace: m => log(m), onError: m => log(m, true) }).start();
 }
 function closeModals() { if (testPlayer) { testPlayer.destroy(); testPlayer = null; } document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
-$('#b-test').onclick = openTest; $('#test-close').onclick = closeModals; $('#test-restart').onclick = startTest;
+// closing a test started from the Actions editor goes back to the script
+function closeTest() { const id = backToCode; backToCode = null; closeModals(); if (id) openCode(id); }
+$('#b-test').onclick = openTest; $('#test-close').onclick = closeTest; $('#test-restart').onclick = startTest;
 
 /* ---------- export ---------- */
 let exKind = 'html';
 function slug() { return (project.name || 'movie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'movie'; }
 function dataJSON() { return JSON.stringify(project).replace(/</g, '\\u003c').replace(new RegExp('\\u2028', 'g'), '\\u2028').replace(new RegExp('\\u2029', 'g'), '\\u2029'); }
-function runtimeSrc() { return $('#flicker-runtime').textContent.trim(); }
+function runtimeSrc() { return $('#flicker-runtime').textContent.trim() + (project.as ? '\n' + $('#flicker-actionscript').textContent.trim() : ''); }
 function buildExport(kind) {
   if (kind === 'json') return JSON.stringify(project, null, 2);
   if (kind === 'js') return `/*! ${project.name} — exported from Flash2 (runtime ${MC.version})
@@ -2226,6 +3182,288 @@ function demoProject() {
   P.layers = [ui, birds, ball, bg];
   P.labels = { 0: 'start' };
   P.actions = { 0: "// Runs each time the playhead enters frame 1\nvars.clicks = vars.clicks || 0;\n\nonEnterFrame(function () {\n  obj('spinner').rotation += 4;\n  // arrow keys nudge the spinner\n  if (isKeyDown('ArrowLeft'))  obj('spinner').x -= 4;\n  if (isKeyDown('ArrowRight')) obj('spinner').x += 4;\n});" };
+  return P;
+}
+
+/* ---------- Actions editor (F9) ---------- */
+// [group, code, what it does]. Clicking one in the editor types it in.
+const AS_REF = [
+  ['Timeline', 'gotoAndPlay("intro");', 'jump to a frame number or label and play'], ['Timeline', 'gotoAndStop(5);', 'jump and stop there'], ['Timeline', 'stop();', 'stop this timeline — play() starts it again'], ['Timeline', 'nextFrame();', 'also prevFrame()'], ['Timeline', 'currentFrame', 'also _currentframe, totalFrames, currentLabel'], ['Timeline', 'this', 'the timeline (or object) the script is on; _root / root is the main timeline, _parent / parent the one around it'],
+  ['Objects', 'ball.x += 5;', 'use an object by its instance name: x, y, rotation, alpha (0–1), visible, width, height, scaleX, scaleY'], ['Objects', 'ball._alpha = 50;', 'the ActionScript 2 names work too: _x _y _rotation _alpha (0–100) _visible _width _height _xscale _yscale'], ['Objects', 'ball.wing.rotation = 20;', 'reach inside a movie clip'], ['Objects', '_root["ball" + i]', 'find an object by a name you build'], ['Objects', 'ball.speed = 3;', 'give an object variables of your own'], ['Objects', 'ball.fill = 0xff0000;', 'colour of a shape, also stroke; ball.setRGB(0xff0000) colours a whole clip'], ['Objects', 'ball.filters = [new DropShadowFilter(4, 45, 0x000000, 0.5, 8)];', 'also GlowFilter(color, alpha, blur), BlurFilter(amount)'], ['Objects', 'ball.blendMode = "multiply";', 'add, screen, overlay, darken, lighten …'], ['Objects', 'photo.mask = hole;', 'show only the part under another shape'],
+  ['Events', 'addEventListener(Event.ENTER_FRAME, onTick);\n\nfunction onTick(e:Event):void {\n  \n}', 'run a function on every frame'], ['Events', 'btn.addEventListener(MouseEvent.CLICK, onClick);\n\nfunction onClick(e:MouseEvent):void {\n  trace(e.currentTarget.name);\n}', 'CLICK, MOUSE_DOWN, MOUSE_UP, MOUSE_MOVE, ROLL_OVER, ROLL_OUT, DOUBLE_CLICK, MOUSE_WHEEL'], ['Events', 'btn.onRelease = function() {\n  \n};', 'ActionScript 2: onPress, onRelease, onReleaseOutside, onRollOver, onRollOut, onEnterFrame'], ['Events', 'on (release) {\n  \n}', 'in an object\'s own actions: press, release, rollOver, rollOut, keyPress "<Left>"'], ['Events', 'onClipEvent (enterFrame) {\n  \n}', 'in a movie clip\'s own actions: load, enterFrame, mouseDown, mouseMove, keyDown …'], ['Events', 'btn.removeEventListener(MouseEvent.CLICK, onClick);', 'stop listening'], ['Events', 'dispatchEvent(new Event("scored", true));', 'send events of your own'],
+  ['Keyboard', 'if (Key.isDown(Key.LEFT)) {\n  \n}', 'is a key held? LEFT, RIGHT, UP, DOWN, SPACE, ENTER, or Key.A … Key.Z'], ['Keyboard', 'stage.addEventListener(KeyboardEvent.KEY_DOWN, onKey);\n\nfunction onKey(e:KeyboardEvent):void {\n  if (e.keyCode == Keyboard.SPACE) {\n    \n  }\n}', 'when a key goes down (KEY_UP when it comes up)'],
+  ['Mouse', 'mouseX', 'and mouseY: where the mouse is, seen from this clip (_xmouse, _ymouse)'], ['Mouse', 'ball.startDrag(false, new Rectangle(0, 0, 400, 300));', 'drag with the mouse (the limits are optional); stopDrag() lets go'], ['Mouse', 'Mouse.hide();', 'hide the pointer — Mouse.show() brings it back'],
+  ['Make things', 'var c:MovieClip = attachMovie("Clip 1", "c1", getNextHighestDepth());', 'put a library clip on the stage by its Library name'], ['Make things', 'var b:MovieClip = new Ball();\nb.x = 100;\nb.y = 100;\naddChild(b);', 'ActionScript 3: the clip must be called Ball in the Library'], ['Make things', 'removeChild(b);', 'also b.removeMovieClip()'], ['Make things', 'var s:Sprite = new Sprite();\ns.graphics.beginFill(0xff8a3d);\ns.graphics.drawCircle(0, 0, 20);\ns.graphics.endFill();\naddChild(s);', 'draw shapes: lineStyle, moveTo, lineTo, curveTo, drawRect, drawRoundRect, drawEllipse, beginGradientFill'], ['Make things', 'ball.duplicateMovieClip("ball2", 10);', 'copy an object'], ['Make things', 'createEmptyMovieClip("holder", 1);', 'an empty clip to draw in or fill'], ['Make things', 'setChildIndex(ball, numChildren - 1);', 'bring to the front; also swapDepths, getChildAt, numChildren'],
+  ['Text', 'score_txt.text = "Score: " + score;', 'change a text object'], ['Text', 'var t:TextField = new TextField();\nt.defaultTextFormat = new TextFormat("Arial", 24, 0x222222, true);\nt.text = "Hello";\nt.x = 20;\nt.y = 20;\naddChild(t);', 'make text; placed by its top left corner'], ['Text', 't.type = TextFieldType.INPUT;', 'let the viewer type; listen for Event.CHANGE'],
+  ['Collisions', 'if (ball.hitTestObject(wall)) {\n  \n}', 'do two objects overlap? (also ball.hitTest(wall))'], ['Collisions', 'ball.hitTestPoint(mouseX, mouseY, true)', 'is a point on it?'],
+  ['Time', 'var timer:Timer = new Timer(1000, 10);\ntimer.addEventListener(TimerEvent.TIMER, onTimer);\ntimer.start();\n\nfunction onTimer(e:TimerEvent):void {\n  \n}', 'every second, ten times'], ['Time', 'setTimeout(function() {\n  \n}, 1000);', 'once, after a second; setInterval repeats; clearInterval(id) stops it'], ['Time', 'getTimer()', 'milliseconds since the movie started'], ['Time', 'stage.frameRate = 30;', 'change the speed'],
+  ['Tweens', 'new Tween(ball, "x", Bounce.easeOut, ball.x, 300, 1, true);', 'from, to, seconds. Easing: Strong, Back, Elastic, Bounce, Regular, Sine … with easeIn, easeOut, easeInOut'], ['Tweens', 'TweenLite.to(ball, 1, {x: 300, alpha: 0.5, ease: Back.easeOut, onComplete: done});', 'several properties at once; also delay, repeat, yoyo'],
+  ['Sound', 'var snd:Sound = new Sound();\nsnd.attachSound("boom");\nsnd.start();', 'play a Library sound; start(0, 3) plays it three times, setVolume(50), stop()'], ['Sound', 'playSound("boom", {loop: true, volume: 0.5});', 'the short way; stopSound("boom"), stopAllSounds()'],
+  ['Saving', 'var save:SharedObject = SharedObject.getLocal("game");\nsave.data.best = 100;\nsave.flush();', 'remember things in the viewer\'s browser'],
+  ['Classes', 'class Enemy extends MovieClip {\n  public var speed:Number = 2;\n\n  public function Enemy() {\n    addEventListener(Event.ENTER_FRAME, tick);\n  }\n\n  private function tick(e:Event):void {\n    x += speed;\n  }\n}', 'write it under Classes. A Library clip called Enemy uses it by itself'], ['Classes', 'for each (var e:Enemy in enemies) {\n  \n}', 'go through a list'], ['Classes', 'if (thing is Enemy) {\n  \n}', 'what kind of thing is it?'],
+  ['Numbers', 'random(10)', 'a whole number from 0 to 9; random(5, 10) is a decimal between the two'], ['Numbers', 'int(4.7)', 'cut off the decimals'], ['Numbers', 'Point.distance(new Point(0, 0), new Point(3, 4))', 'also Rectangle, Math.atan2, Math.sin …'], ['Numbers', 'list.sortOn("score", Array.NUMERIC | Array.DESCENDING);', 'sort a list of objects'],
+  ['Web', 'navigateToURL(new URLRequest("https://example.com"));', 'open a page; getURL("…") too'], ['Web', 'trace("hello");', 'show something in the Test movie output'], ['Web', 'emit("scored", { points: 5 });', 'tell the Magic Cat Engine app around the movie; also on(), pipe(), mceVar()']
+];
+const AS_SNIPPETS = {
+  'Move with the arrow keys': 'addEventListener(Event.ENTER_FRAME, move);\n\nfunction move(e:Event):void {\n  if (Key.isDown(Key.LEFT))  player.x -= 5;\n  if (Key.isDown(Key.RIGHT)) player.x += 5;\n  if (Key.isDown(Key.UP))    player.y -= 5;\n  if (Key.isDown(Key.DOWN))  player.y += 5;\n}\n',
+  'Drag and drop': 'piece.buttonMode = true;\npiece.addEventListener(MouseEvent.MOUSE_DOWN, pick);\nstage.addEventListener(MouseEvent.MOUSE_UP, drop);\n\nfunction pick(e:MouseEvent):void {\n  piece.startDrag();\n}\nfunction drop(e:MouseEvent):void {\n  stopDrag();\n  if (piece.hitTestObject(target_mc)) trace("dropped on the target");\n}\n',
+  'Button that goes to a frame': 'stop();\nbtn.addEventListener(MouseEvent.CLICK, go);\n\nfunction go(e:MouseEvent):void {\n  gotoAndPlay("intro");\n}\n',
+  'Countdown': 'var left:int = 30;\nvar clock:Timer = new Timer(1000, left);\nclock.addEventListener(TimerEvent.TIMER, tick);\nclock.addEventListener(TimerEvent.TIMER_COMPLETE, timeUp);\nclock.start();\n\nfunction tick(e:TimerEvent):void {\n  left--;\n  time_txt.text = String(left);\n}\nfunction timeUp(e:TimerEvent):void {\n  trace("Time is up!");\n}\n',
+  'Follow the mouse smoothly': 'addEventListener(Event.ENTER_FRAME, follow);\n\nfunction follow(e:Event):void {\n  eye.x += (mouseX - eye.x) / 8;\n  eye.y += (mouseY - eye.y) / 8;\n  eye.rotation = Math.atan2(mouseY - eye.y, mouseX - eye.x) * 180 / Math.PI;\n}\n',
+  'Snow': 'var flakes:Array = [];\nfor (var i:int = 0; i < 60; i++) {\n  var f:Shape = new Shape();\n  f.graphics.beginFill(0xffffff, 0.8);\n  f.graphics.drawCircle(0, 0, random(1, 4));\n  f.x = random(0, stage.stageWidth);\n  f.y = random(0, stage.stageHeight);\n  addChild(f);\n  flakes.push({mc: f, speed: random(1, 3)});\n}\naddEventListener(Event.ENTER_FRAME, fall);\n\nfunction fall(e:Event):void {\n  for each (var s:Object in flakes) {\n    s.mc.y += s.speed;\n    s.mc.x += Math.sin(s.mc.y / 20);\n    if (s.mc.y > stage.stageHeight) s.mc.y = -5;\n  }\n}\n',
+  'Drawing pad': 'var pen:Sprite = new Sprite();\naddChild(pen);\nstage.addEventListener(MouseEvent.MOUSE_DOWN, start);\nstage.addEventListener(MouseEvent.MOUSE_MOVE, draw);\n\nfunction start(e:MouseEvent):void {\n  pen.graphics.lineStyle(4, 0xef3340);\n  pen.graphics.moveTo(mouseX, mouseY);\n}\nfunction draw(e:MouseEvent):void {\n  if (e.buttonDown) pen.graphics.lineTo(mouseX, mouseY);\n}\n',
+  'Best score that is remembered': 'var save:SharedObject = SharedObject.getLocal("scores");\n\nfunction gameOver(score:int):void {\n  if (!save.data.best || score > save.data.best) {\n    save.data.best = score;\n    save.flush();\n  }\n  trace("Best: " + save.data.best);\n}\n'
+};
+const AS_MEMBERS = 'x y rotation alpha visible width height scaleX scaleY name parent root stage mouseX mouseY mask filters blendMode fill stroke text textColor htmlText autoSize defaultTextFormat setTextFormat appendText graphics currentFrame totalFrames currentLabel numChildren buttonMode mouseEnabled mouseChildren play stop gotoAndPlay gotoAndStop nextFrame prevFrame addChild addChildAt removeChild removeChildAt getChildAt getChildByName getChildIndex setChildIndex swapChildren addEventListener removeEventListener dispatchEvent hasEventListener hitTestObject hitTestPoint hitTest startDrag stopDrag localToGlobal globalToLocal getBounds attachMovie duplicateMovieClip createEmptyMovieClip createTextField removeMovieClip getNextHighestDepth swapDepths getDepth setRGB beginFill endFill lineStyle moveTo lineTo curveTo clear drawRect drawRoundRect drawCircle drawEllipse beginGradientFill onPress onRelease onReleaseOutside onRollOver onRollOut onEnterFrame onMouseMove _x _y _rotation _alpha _visible _width _height _xscale _yscale _name _parent _root _currentframe _totalframes _xmouse _ymouse length push pop splice indexOf join sort sortOn slice concat start reset running currentCount attachSound setVolume data flush clear target currentTarget keyCode stageX stageY localX localY stageWidth stageHeight frameRate'.split(' ');
+const AS_WORDS = 'var function return if else for each in while do switch case break continue new this true false null undefined class extends public private protected static override get set super import package is as typeof delete try catch finally throw trace stop play gotoAndPlay gotoAndStop nextFrame prevFrame addChild removeChild addEventListener removeEventListener attachMovie createEmptyMovieClip createTextField getNextHighestDepth stopDrag hitTest random getTimer setInterval setTimeout clearInterval clearTimeout navigateToURL getURL playSound stopSound stopAllSounds stage root parent _root _parent mouseX mouseY currentFrame totalFrames int uint Number String Boolean Array Object Math MovieClip Sprite Shape TextField TextFormat Event MouseEvent KeyboardEvent TimerEvent TweenEvent Timer Tween TweenLite Key Keyboard Mouse Sound SoundTransform SharedObject Point Rectangle Dictionary Vector URLRequest URLLoader DropShadowFilter GlowFilter BlurFilter Strong Back Elastic Bounce Regular Sine Cubic None EventDispatcher SoundMixer ExternalInterface emit pipe mceVar setMceVar vars'.split(' ');
+const AS_STATICS = { Event: 'ENTER_FRAME ADDED_TO_STAGE REMOVED_FROM_STAGE COMPLETE CHANGE SOUND_COMPLETE', MouseEvent: 'CLICK DOUBLE_CLICK MOUSE_DOWN MOUSE_UP MOUSE_MOVE MOUSE_OVER MOUSE_OUT ROLL_OVER ROLL_OUT MOUSE_WHEEL', KeyboardEvent: 'KEY_DOWN KEY_UP', TimerEvent: 'TIMER TIMER_COMPLETE', TweenEvent: 'MOTION_FINISH MOTION_CHANGE', Key: 'isDown LEFT RIGHT UP DOWN SPACE ENTER ESCAPE SHIFT CONTROL getCode addListener', Keyboard: 'LEFT RIGHT UP DOWN SPACE ENTER ESCAPE SHIFT CONTROL', Math: 'abs atan2 ceil cos floor max min PI pow random round sin sqrt', Point: 'distance interpolate polar', SharedObject: 'getLocal', TweenLite: 'to from killTweensOf delayedCall', Mouse: 'hide show', Array: 'NUMERIC DESCENDING CASEINSENSITIVE', TextFieldType: 'INPUT DYNAMIC', TextFieldAutoSize: 'LEFT CENTER RIGHT NONE', SoundMixer: 'stopAll' };
+['Strong', 'Back', 'Elastic', 'Bounce', 'Regular', 'Sine', 'Cubic'].forEach(k => { AS_STATICS[k] = 'easeIn easeOut easeInOut'; });
+
+const AS_HELP = `<button class="btn" data-code="here" style="width:100%;justify-content:center">Open the Actions editor (F9)</button>
+  <details class="api" style="margin-top:10px"><summary>ActionScript in a minute</summary><ul>
+  <li>Give objects an instance name, then use it: <code>ball.x += 5;</code> or <code>ball._x += 5;</code></li>
+  <li><code>addEventListener(Event.ENTER_FRAME, tick);</code> runs <code>tick</code> on every frame.</li>
+  <li><code>btn.addEventListener(MouseEvent.CLICK, go);</code> or <code>btn.onRelease = function() { … };</code></li>
+  <li><code>new Ball()</code> and <code>attachMovie("Ball", "b1", 1)</code> make copies of a Library clip.</li>
+  <li>Types (<code>var n:int = 3;</code>), classes, Timer, Tween, Key, Sound and SharedObject all work. So does the older <code>obj('ball').x</code> style.</li>
+  <li>F9 has the full reference and ready-made examples.</li></ul></details>`;
+const jsObjectHelp = { actions: 'on (release) {\n  gotoAndPlay("intro");\n}' };
+
+const CT = { items: [], cur: null, timer: null, pop: null };
+const codeEl = $('#code-in'), codeHi = $('#code-hi'), codeNo = $('#code-no'), codePop = $('#code-pop');
+// every place in the movie that can hold a script
+function codeItems() {
+  const list = [], as = !!project.as;
+  if (as || project.script) list.push({ id: 'classes', group: 'Movie', name: 'Classes', hint: 'run first, before frame 1', get: () => project.script || '', set: v => { if (v.trim()) project.script = v; else delete project.script; } });
+  const lines = [[null, project, 'Scene']].concat(Object.values(project.symbols).filter(S => S.kind !== 'graphic').map(S => [S.id, S, S.name]));
+  const here = editStack.length ? editStack[editStack.length - 1].sym : null;
+  lines.forEach(([sym, S, name]) => {
+    const frames = new Set(Object.keys(S.actions || {}).map(Number)); if (sym === here) frames.add(cur.frame); frames.add(0);
+    [...frames].sort((a, b) => a - b).forEach(f => list.push({ id: `f:${sym || ''}:${f}`, group: name, name: 'Frame ' + (f + 1) + (S.labels && S.labels[f] ? ` “${S.labels[f]}”` : ''), hint: 'runs when the playhead enters the frame', get: () => ((sym ? project.symbols[sym] : project).actions || {})[f] || '', set: v => { const t = sym ? project.symbols[sym] : project; t.actions = t.actions || {}; if (v.trim()) t.actions[f] = v; else delete t.actions[f]; } }));
+    const sl = sym === here ? sel[0] : null;
+    S.layers.forEach((L, li) => Object.keys(L.keys).map(Number).forEach(k => L.keys[k].objects.forEach(o => {
+      (as ? ['actions', 'onClick', 'onRollOver', 'onRollOut', 'onEnter'] : ['onClick', 'onRollOver', 'onRollOut', 'onEnter']).forEach(p => {
+        const isSel = o.id === sl && li === cur.layer && k === MC.prevKeyIndex(L, cur.frame); if (!o[p] && !(isSel && (p === 'onClick' || p === 'actions'))) return;
+        const label = { actions: 'actions', onClick: 'on click', onRollOver: 'roll over', onRollOut: 'roll out', onEnter: 'on Enter key' }[p];
+        list.push({ id: `o:${sym || ''}:${li}:${k}:${o.id}:${p}`, group: name, name: `${o.name || o.type} · ${label}${k ? ` (frame ${k + 1})` : ''}`, hint: p === 'actions' ? 'on (release) { … }, onClipEvent (enterFrame) { … }' : 'this = the object', get: () => { const x = find(); return x && x[p] || ''; }, set: v => { const x = find(); if (!x) return; if (v.trim()) x[p] = v; else delete x[p]; } });
+        function find() { const t = sym ? project.symbols[sym] : project, K = t && t.layers[li] && t.layers[li].keys[k]; return K && K.objects.find(x => x.id === o.id); }
+      });
+    })));
+  });
+  return list;
+}
+function drawCodeList() {
+  let g = null; $('#code-list').innerHTML = CT.items.map((it, i) => (it.group !== g ? (g = it.group, `<h5>${esc(g)}</h5>`) : '') + `<button data-i="${i}" class="${it.id === CT.cur ? 'on' : ''}${it.get().trim() ? ' has' : ''}">${esc(it.name)}</button>`).join('');
+}
+const curItem = () => CT.items.find(i => i.id === CT.cur);
+function openCode(id) {
+  stopPreview(); closeModals(); CT.items = codeItems();
+  if (!id) { // what's selected, or the frame we're on
+    const here = editStack.length ? editStack[editStack.length - 1].sym : '', one = sel.length === 1 ? CT.items.filter(i => i.id.includes(`:${sel[0]}:`) && i.id.startsWith(`o:${here}:${cur.layer}:`)) : [];
+    id = (one.find(i => i.get().trim()) || one[0] || { id: `f:${here}:${cur.frame}` }).id;
+  }
+  $('#m-code').classList.add('open'); $('#code-as').checked = !!project.as; drawRef(); pickCode(CT.items.some(i => i.id === id) ? id : CT.items[0].id);
+}
+function pickCode(id) {
+  CT.cur = id; const it = curItem(); drawCodeList(); hidePop();
+  $('#code-title').textContent = `${it.group} · ${it.name}`; $('#code-hint').textContent = it.hint; codeEl.value = it.get(); codeEl.scrollTop = 0; checkCode(); codeEl.focus(); codeEl.setSelectionRange(0, 0);
+  const on = $('#code-list .on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+const KW = /^(?:var|let|const|function|return|if|else|for|each|in|of|while|do|switch|case|default|break|continue|new|this|true|false|null|undefined|class|extends|public|private|protected|internal|static|override|final|dynamic|get|set|super|import|package|is|as|typeof|instanceof|delete|try|catch|finally|throw|on|onClipEvent|void)$/;
+function paintCode(bad) {
+  const src = codeEl.value, T = MC.asTokens(src); let h = '', known = new Set(AS_WORDS);
+  T.forEach((t, i) => {
+    const s = esc(t.t), next = T[i + 1], prev = T[i - 1];
+    h += t.k === 'ws' ? (t.t.trim() ? `<i class="hc">${s}</i>` : s) : t.k === 'str' ? `<i class="hs">${s}</i>` : t.k === 'num' ? `<i class="hn">${s}</i>`
+      : t.k === 'id' ? (KW.test(t.t) && !(prev && prev.t === '.') ? `<i class="hk">${s}</i>` : /^[A-Z]/.test(t.t) && known.has(t.t) ? `<i class="ht">${s}</i>` : next && next.t === '(' ? `<i class="hf">${s}</i>` : s) : s;
+  });
+  codeHi.innerHTML = h + '\n'; const n = src.split('\n').length;
+  if (codeNo._n !== n || bad !== codeNo._b) { codeNo._n = n; codeNo._b = bad; codeNo.innerHTML = Array.from({ length: n }, (_, i) => i + 1 === bad ? `<b>${i + 1}</b>` : i + 1).join('\n'); }
+  syncCode();
+}
+function syncCode() { codeHi.style.transform = `translate(${-codeEl.scrollLeft}px,${-codeEl.scrollTop}px)`; codeNo.style.transform = `translateY(${-codeEl.scrollTop}px)`; }
+codeEl.addEventListener('scroll', () => { syncCode(); hidePop(); });
+function checkCode() {
+  const src = codeEl.value, st = $('#code-status'); let bad = null;
+  if (src.trim()) { if (project.as) bad = MC.asCheck(src); else { const c = MC.asCheck(src); if (c && c.line) bad = c; else try { new Function('with(a){\n' + src + '\n}'); } catch (e) { bad = { line: 0, message: e.message }; } } }
+  st.className = bad ? 'bad' : 'good'; st.textContent = bad ? (bad.line ? `Line ${bad.line}: ` : '') + bad.message : src.trim() ? 'No mistakes found' : 'Empty'; paintCode(bad && bad.line);
+}
+function saveCode() {
+  const it = curItem(); if (!it) return; if (it.get() !== codeEl.value) { pushUndo('code' + it.id); it.set(codeEl.value); changed(true); const b = $('#code-list .on'); if (b) b.classList.toggle('has', !!codeEl.value.trim()); }
+  paintCode(codeNo._b); clearTimeout(CT.timer); CT.timer = setTimeout(checkCode, 450);
+}
+codeEl.addEventListener('input', e => { saveCode(); if (e.inputType === 'insertText' || e.inputType === 'deleteContentBackward') offer(false); else hidePop(); });
+function typeIn(text, from, to) { // keeps the browser's own undo working
+  codeEl.focus(); if (from != null) codeEl.setSelectionRange(from, to); if (!document.execCommand || !document.execCommand('insertText', false, text)) { codeEl.setRangeText(text, codeEl.selectionStart, codeEl.selectionEnd, 'end'); saveCode(); }
+}
+// ---- suggestions while typing ----
+function projectNames() {
+  const out = new Set(); [project].concat(Object.values(project.symbols)).forEach(S => { S.layers.forEach(L => Object.values(L.keys).forEach(K => K.objects.forEach(o => { if (o.name && /^[\w$]+$/.test(o.name)) out.add(o.name); }))); if (S.name && S !== project && /^[A-Za-z_]\w*$/.test(S.name)) out.add(S.name); });
+  MC.asTokens(codeEl.value).concat(MC.asTokens(project.script || '')).forEach(t => { if (t.k === 'id' && t.t.length > 2) out.add(t.t); }); return out;
+}
+function offer(force) {
+  const at = codeEl.selectionStart, before = codeEl.value.slice(0, at), m = /([A-Za-z_$][\w$]*)?(\.)?([\w$]*)$/.exec(before); let word = m[3], list;
+  if (m[2]) list = m[1] && AS_STATICS[m[1]] ? AS_STATICS[m[1]].split(' ') : AS_MEMBERS.concat([...projectNames()]);
+  else { word = (/[A-Za-z_$][\w$]*$/.exec(before) || [''])[0]; if (!force && word.length < 2) return hidePop(); list = AS_WORDS.concat([...projectNames()]); }
+  if (!project.as || /(?:\/\/[^\n]*|:\s*\d)$/.test(before)) { if (!force) return hidePop(); }
+  const lw = word.toLowerCase(), hits = [...new Set(list)].filter(w => w !== word && w.toLowerCase().startsWith(lw)).sort((a, b) => (b.startsWith(word) - a.startsWith(word)) || a.length - b.length).slice(0, 8); if (!hits.length) return hidePop();
+  CT.pop = { hits, i: 0, from: at - word.length }; const line = before.split('\n'), cs = getComputedStyle(codeEl), cv = offer.c || (offer.c = document.createElement('canvas').getContext('2d')); cv.font = cs.font;
+  const col = cv.measureText(line[line.length - 1].slice(0, -word.length || undefined)).width, lh = parseFloat(cs.lineHeight), y = line.length * lh + 10 - codeEl.scrollTop, room = codeEl.clientHeight - y;
+  codePop.style.left = Math.max(0, Math.min(codeEl.clientWidth - 220, col + 10 - codeEl.scrollLeft)) + 'px'; codePop.style.top = (room < 190 ? Math.max(0, y - lh - Math.min(8, hits.length) * 24 - 8) : y) + 'px'; drawPop(); codePop.hidden = false;
+}
+function drawPop() { codePop.innerHTML = CT.pop.hits.map((h, i) => `<div data-h="${i}" class="${i === CT.pop.i ? 'on' : ''}">${esc(h)}</div>`).join(''); }
+function hidePop() { CT.pop = null; codePop.hidden = true; }
+function takePop() { const p = CT.pop, w = p.hits[p.i]; hidePop(); typeIn(w, p.from, codeEl.selectionStart); hidePop(); }
+codePop.addEventListener('pointerdown', e => { const d = e.target.closest('[data-h]'); if (d) { e.preventDefault(); CT.pop.i = +d.dataset.h; takePop(); } });
+codeEl.addEventListener('blur', () => setTimeout(hidePop, 150));
+codeEl.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey, s = codeEl.selectionStart, t = codeEl.selectionEnd, v = codeEl.value;
+  if (CT.pop) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = CT.pop.hits.length; CT.pop.i = (CT.pop.i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; drawPop(); return; }
+    if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); takePop(); return; } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hidePop(); return; }
+  }
+  if (mod && e.key === ' ') { e.preventDefault(); offer(true); return; }
+  if (mod && e.key === '/' || e.key === 'Tab') { // comment or indent the chosen lines
+    e.preventDefault(); if (e.key === 'Tab' && s === t && !e.shiftKey) { typeIn('  '); return; }
+    const a = v.lastIndexOf('\n', s - 1) + 1; let b = v.indexOf('\n', t > s ? t - 1 : t); if (b < 0) b = v.length; const rows = v.slice(a, b).split('\n'), off = rows.every(r => !r.trim() || /^\s*\/\//.test(r));
+    const out = rows.map(r => e.key === 'Tab' ? (e.shiftKey ? r.replace(/^ {1,2}/, '') : '  ' + r) : !r.trim() ? r : off ? r.replace(/^(\s*)\/\/ ?/, '$1') : r.replace(/^(\s*)/, '$1// ')).join('\n'); typeIn(out, a, b); codeEl.setSelectionRange(a, a + out.length); return;
+  }
+  if (e.key === 'Enter' && !mod) { e.preventDefault(); const row = v.slice(v.lastIndexOf('\n', s - 1) + 1, s), ind = /^\s*/.exec(row)[0], open = /[{(\[]\s*$/.test(row), shut = /^\s*[})\]]/.test(v.slice(t)); typeIn('\n' + ind + (open ? '  ' : '') + (open && shut ? '\n' + ind : '')); if (open && shut) codeEl.setSelectionRange(s + 1 + ind.length + 2, s + 1 + ind.length + 2); return; }
+  if (e.key === '}' && s === t) { const a = v.lastIndexOf('\n', s - 1) + 1, row = v.slice(a, s); if (row.length > 1 && !row.trim()) { e.preventDefault(); typeIn('}', Math.max(a, s - 2), s); } }
+});
+function drawRef() {
+  const q = $('#code-find').value.trim().toLowerCase(); let g = null;
+  $('#code-ref').innerHTML = !project.as ? `<p class="hint">This movie uses plain JavaScript scripts. Turn on ActionScript (top right) for the full language.</p>${API_HELP.replace('<details class="api">', '<details class="api" open>')}`
+    : AS_REF.map((r, i) => q && !(r.join(' ').toLowerCase().includes(q)) ? '' : (r[0] !== g ? (g = r[0], `<h5>${esc(g)}</h5>`) : '') + `<button data-ref="${i}" title="Click to add it to the script"><code>${esc(r[1].split('\n')[0])}</code><span>${esc(r[2])}</span></button>`).join('') || '<p class="hint">Nothing found.</p>';
+  $('#code-find').hidden = !project.as;
+}
+$('#code-find').oninput = drawRef;
+$('#code-ref').onclick = e => { const b = e.target.closest('[data-ref]'); if (b) addSnippet(AS_REF[+b.dataset.ref][1]); };
+function addSnippet(text) { const v = codeEl.value, s = codeEl.selectionStart, row = v.slice(v.lastIndexOf('\n', s - 1) + 1, s), ind = /^\s*/.exec(row)[0]; typeIn(text.replace(/\n/g, '\n' + ind)); }
+$('#code-snip').innerHTML = '<option value="">Examples…</option>' + Object.keys(AS_SNIPPETS).map(k => `<option>${esc(k)}</option>`).join('');
+$('#code-snip').onchange = e => { const k = e.target.value; e.target.value = ''; if (!k) return; if (!project.as) { toast('Turn on ActionScript to use the examples'); return; } addSnippet(AS_SNIPPETS[k]); };
+$('#code-list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) pickCode(CT.items[+b.dataset.i].id); };
+$('#code-as').onchange = e => { setActionScript(e.target.checked); openCode(CT.cur); };
+$('#code-close').onclick = closeModals;
+$('#code-test').onclick = () => testFromCode();
+function testFromCode() { const id = CT.cur; openTest(); backToCode = id; }
+let backToCode = null;
+$('#b-code').onclick = () => openCode();
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-code]'); if (b) openCode(b.dataset.code === 'here' ? null : b.dataset.code); });
+function setActionScript(on) {
+  pushUndo(); if (on) project.as = true; else delete project.as; changed(true); propSig = ''; renderProps(true);
+  toast(on ? 'ActionScript is on for this movie' : 'ActionScript is off: scripts run as plain JavaScript');
+}
+
+/* ---------- ActionScript example: Star Catcher ---------- */
+function asDemoProject() {
+  const P = newProject(); P.as = true; P.name = 'Star Catcher'; P.width = 640; P.height = 400; P.fps = 30; P.bg = '#141a3a';
+  const shape = (type, name, x, y, w, h, fill, e) => Object.assign({ id: uid(), type, name, x, y, w, h, rotation: 0, alpha: 1, fill, stroke: null, strokeWidth: 0 }, e);
+  const star = { id: uid(), name: 'Star', kind: 'movieclip', actions: {}, labels: {}, layers: [newLayer('Star', 1)] }, pts = [];
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 8 : 18, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([r1(Math.cos(a) * r), r1(Math.sin(a) * r)]); }
+  star.layers[0].keys[0].objects = [shape('path', '', 0, 0, 36, 36, '#ffd24a', { points: pts, closed: true, w0: 36, h0: 36 })];
+  const cat = { id: uid(), name: 'Cat', kind: 'movieclip', actions: {}, labels: {}, layers: [newLayer('Face', 1)] }, dark = '#2a2140';
+  cat.layers[0].keys[0].objects = [
+    shape('path', '', -18, -20, 18, 22, '#ff8a3d', { points: [[-9, 11], [-5, -11], [9, 6]], closed: true, w0: 18, h0: 22 }), shape('path', '', 18, -20, 18, 22, '#ff8a3d', { points: [[9, 11], [5, -11], [-9, 6]], closed: true, w0: 18, h0: 22 }),
+    shape('ellipse', 'face', 0, 0, 60, 50, '#ff8a3d'), shape('ellipse', 'eyeL', -12, -3, 8, 12, dark), shape('ellipse', 'eyeR', 12, -3, 8, 12, dark), shape('ellipse', '', 0, 8, 8, 6, '#ffd5dc')];
+  P.symbols = { [star.id]: star, [cat.id]: cat };
+  const bg = newLayer('Background'), play = newLayer('Player'), ui = newLayer('Text');
+  bg.keys[0].objects = [shape('ellipse', 'moon', 560, 70, 70, 70, '#f4ecd0'), shape('rect', 'ground', 320, 382, 640, 36, '#2f6b4f')];
+  play.keys[0].objects = [{ id: uid(), type: 'clip', symbol: cat.id, name: 'cat', x: 320, y: 340, w: 60, h: 62, bw: 60, bh: 62, rotation: 0, alpha: 1 }];
+  const score = makeText(90, 30, 'Score: 0'), time = makeText(320, 30, '30'), msg = makeText(320, 180, ' ');
+  Object.assign(score, { name: 'score_txt', fontSize: 22, bold: true, fill: '#ffffff' }); Object.assign(time, { name: 'time_txt', fontSize: 26, bold: true, fill: '#ffd24a' }); Object.assign(msg, { name: 'msg_txt', fontSize: 30, bold: true, fill: '#ffffff' }); [score, time, msg].forEach(fixText);
+  ui.keys[0].objects = [score, time, msg]; P.layers = [ui, play, bg];
+  P.script = `// Classes run first. The Library clip called "Star" uses this class by itself.
+class Star extends MovieClip {
+  public var speed:Number = 2;
+
+  public function Star() {
+    x = random(30, 610);
+    y = -20;
+    speed = random(2, 5);
+    addEventListener(Event.ENTER_FRAME, fall);
+  }
+
+  private function fall(e:Event):void {
+    y += speed;
+    rotation += speed;
+    if (hitTestObject(_root.cat)) {
+      _root.addPoint(this);
+      remove();
+    } else if (y > 375) {
+      remove();
+    }
+  }
+
+  public function remove():void {
+    removeEventListener(Event.ENTER_FRAME, fall);
+    if (parent) parent.removeChild(this);
+  }
+}`;
+  P.actions = { 0: `// Star Catcher: arrow keys or the mouse move the cat.
+var score:int = 0;
+var left:int = 30;
+var playing:Boolean = true;
+var useMouse:Boolean = false;
+var save:SharedObject = SharedObject.getLocal("best");
+
+var clock:Timer = new Timer(1000, left);
+clock.addEventListener(TimerEvent.TIMER, tick);
+clock.addEventListener(TimerEvent.TIMER_COMPLETE, gameOver);
+clock.start();
+
+addEventListener(Event.ENTER_FRAME, move);
+stage.addEventListener(MouseEvent.CLICK, again);
+
+function move(e:Event):void {
+  if (Key.isDown(Key.LEFT))  cat.x -= 9;
+  if (Key.isDown(Key.RIGHT)) cat.x += 9;
+  if (useMouse) cat.x += (mouseX - cat.x) / 5;
+  cat.x = Math.max(30, Math.min(610, cat.x));
+  if (playing && random(14) == 0) addChild(new Star());
+}
+
+stage.addEventListener(MouseEvent.MOUSE_MOVE, function(e:MouseEvent):void { useMouse = true; });
+stage.addEventListener(KeyboardEvent.KEY_DOWN, function(e:KeyboardEvent):void { useMouse = false; });
+
+function addPoint(star:Star):void {
+  score++;
+  score_txt.text = "Score: " + score;
+  new Tween(cat, "scaleY", Elastic.easeOut, 0.7, 1, 0.6, true);
+
+  // a little ring where the star was
+  var ring:Shape = new Shape();
+  ring.graphics.lineStyle(3, 0xffd24a);
+  ring.graphics.drawCircle(0, 0, 12);
+  ring.x = star.x;
+  ring.y = star.y;
+  addChild(ring);
+  TweenLite.to(ring, 0.5, {scaleX: 3, scaleY: 3, alpha: 0, onComplete: function():void { removeChild(ring); }});
+}
+
+function tick(e:TimerEvent):void {
+  left--;
+  time_txt.text = String(left);
+}
+
+function gameOver(e:TimerEvent):void {
+  playing = false;
+  if (!save.data.best || score > save.data.best) save.data.best = score;
+  save.flush();
+  msg_txt.text = "You caught " + score + "!  Best: " + save.data.best + "\\nClick to play again";
+}
+
+function again(e:MouseEvent):void {
+  if (playing) return;
+  score = 0;
+  left = 30;
+  playing = true;
+  score_txt.text = "Score: 0";
+  time_txt.text = "30";
+  msg_txt.text = " ";
+  clock.reset();
+  clock.start();
+}` };
   return P;
 }
 

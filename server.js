@@ -1970,10 +1970,12 @@ function flickerStudioHTML() {
   try { return fs.readFileSync(FLICKER_STUDIO, 'utf8'); } catch { return null; }
 }
 
-function flickerRuntimeJS() {
+// The player; movies with ActionScript on (data.as) get the ActionScript part too.
+function flickerRuntimeJS(movie) {
   const html = flickerStudioHTML();
   const m = html && html.match(/<script id="flicker-runtime">([\s\S]*?)<\/script>/);
-  return m ? m[1].trim() : null;
+  const as = m && movie && movie.data && movie.data.as && html.match(/<script id="flicker-actionscript">([\s\S]*?)<\/script>/);
+  return m ? m[1].trim() + (as ? '\n' + as[1].trim() : '') : null;
 }
 
 // JSON safe to drop inside a <script> block
@@ -2230,7 +2232,7 @@ app.get('/studio', (req, res) => res.redirect(301, '/flash'));
 app.get('/flash/play/:id', async (req, res) => {
   const movie = await findPlayableMovie(req);
   if (!movie) return res.status(404).send('Movie not found or not published');
-  const runtime = flickerRuntimeJS();
+  const runtime = flickerRuntimeJS(movie);
   if (!runtime) return res.status(503).send('Flash runtime unavailable');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', movie.published ? 'public, max-age=60' : 'no-store');
@@ -2244,7 +2246,7 @@ app.get('/flash/embed/:id.js', async (req, res) => {
   const movie = await findPlayableMovie(req);
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   if (!movie) return res.status(404).send('/* movie not found or not published */');
-  const runtime = flickerRuntimeJS();
+  const runtime = flickerRuntimeJS(movie);
   if (!runtime) return res.status(503).send('/* Flash runtime unavailable */');
   res.setHeader('Cache-Control', movie.published ? 'public, max-age=60' : 'no-store');
   res.send(`/*! ${String(movie.name).replace(/\*\//g, '')} — Flash2 · Magic Cat Engine */
