@@ -186,6 +186,7 @@ details.api ul{padding-left:16px;margin:4px 0}
 #oss-note{position:fixed;left:14px;bottom:14px;z-index:25;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:#1d1e23;border:1px solid rgba(239,51,64,.45);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;max-width:calc(100vw - 28px)}
 #oss-note[hidden]{display:none}
 .oss-x{border:0;background:none;color:var(--dim);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}
+#ex-help{padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.5}#ex-help[hidden]{display:none}#ex-hint.warn{color:#ffbf46}.btn:disabled{opacity:.5;cursor:default}
 #exportcode{flex:1;min-height:340px;height:55vh;margin:0;border:0;border-radius:0;font-size:11.5px;white-space:pre;overflow:auto}
 .tabs{display:flex;gap:4px}
 #toast{position:fixed;left:50%;bottom:250px;transform:translateX(-50%);background:#0e0e10;border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
@@ -202,7 +203,7 @@ details.api ul{padding-left:16px;margin:4px 0}
   <select class="btn" id="b-demo" title="Open an example movie" aria-label="Examples"><option value="">Examples</option><option value="demo">Bouncing demo (animation)</option><option value="game">Star Catcher (ActionScript game)</option></select>
   <label class="btn" title="Open a .flk / .json project">Open<input type="file" id="f-open" accept=".flk,.json,application/json" hidden></label>
   <label class="btn" title="Import images (JPG, PNG), video (MP4, WebM) or audio (MP3, WAV, OGG, M4A) — or drop / paste them onto the stage">Import<input type="file" id="f-img" accept="image/png,image/jpeg,video/mp4,video/webm,video/quicktime,audio/*" multiple hidden></label>
-  <button class="btn" id="b-save" title="Copy the project file (JSON)">Save project</button>
+  <button class="btn" id="b-save" title="Download or copy the project file, to open again later">Save project</button>
   <div class="sep"></div>
   <button class="btn" id="b-undo" title="Undo (Ctrl+Z)">Undo</button>
   <button class="btn" id="b-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
@@ -213,7 +214,7 @@ details.api ul{padding-left:16px;margin:4px 0}
   <button class="btn oss" id="b-about" title="Flash2 is open source and free for everyone">♥<span class="wide"> Open source</span></button>
   <button class="btn" id="b-code" title="Write scripts (F9)">Actions</button>
   <button class="btn" id="b-test" title="Test movie (Ctrl+Enter)">▶ Test movie</button>
-  <button class="btn primary" id="b-export" title="Export as a JavaScript app">Export JS app</button>
+  <button class="btn primary" id="b-export" title="Download your movie as one index.html file for your own site">Export</button>
 </header>
 
 <nav id="tools" aria-label="Tools">
@@ -297,9 +298,10 @@ details.api ul{padding-left:16px;margin:4px 0}
 
 <div class="modal" id="m-export"><div class="card">
   <div class="top"><b id="ex-title">Export</b>
-    <div class="tabs"><button class="btn" data-ex="html">Standalone HTML</button><button class="btn" data-ex="js">Embeddable .js</button><button class="btn" data-ex="json">Project file</button></div>
-    <button class="btn primary" id="ex-copy">Copy</button><button class="btn" id="ex-close">Close</button></div>
+    <div class="tabs"><button class="btn" data-ex="html">Web page</button><button class="btn" data-ex="js">Embeddable .js</button><button class="btn" data-ex="json">Project file</button></div>
+    <button class="btn primary" id="ex-download">⬇ Download index.html</button><button class="btn" id="ex-copy">Copy</button><button class="btn" id="ex-close">Close</button></div>
   <div class="hint" id="ex-hint" style="padding:8px 14px;border-bottom:1px solid var(--line)"></div>
+  <div id="ex-help"><b>Put it on your site:</b> upload <b>index.html</b> with your host’s file manager or FTP. If your site already has an index.html, put this one in its own folder (like <b>/movie/</b>) or rename it first, so it doesn’t replace your home page.</div>
   <textarea id="exportcode" class="code" readonly spellcheck="false"></textarea>
 </div></div>
 
@@ -307,7 +309,7 @@ details.api ul{padding-left:16px;margin:4px 0}
   <div class="top"><b id="about-title">♥ Flash2 is open source</b><button class="btn" id="about-close">Close</button></div>
   <div class="about-body">
     <p class="lead">Flash2 is <strong>open source and free to use for everyone</strong> — no sign-up, no fees, no watermark.</p>
-    <p>Make animations, games and interactive movies for fun, for school, or for your business. The movies you make are yours: export them as a standalone web page or an embeddable script and put them anywhere you like.</p>
+    <p>Make animations, games and interactive movies for fun, for school, or for your business. The movies you make are yours: download them as a single web page (index.html) or an embeddable script and put them anywhere you like.</p>
     <p>The full source code is on GitHub under the <strong>MIT License</strong>. You can use it, change it, share it, and build it into your own projects and products, commercial or not — just keep the copyright and license notice with the code.</p>
     <p class="about-links"><a class="btn primary" href="https://github.com/MagicCatSoftware/Flash2" target="_blank" rel="noopener">View the source on GitHub ↗</a><a class="btn" href="https://github.com/MagicCatSoftware/Flash2/blob/main/LICENSE" target="_blank" rel="noopener">Read the license</a></p>
     <p class="fine">Made by Adom Patchett · Magic Cat Software. Contributions, bug reports and ideas are welcome on GitHub. Flash2 is an independent project, not affiliated with or endorsed by Adobe; Adobe Flash is a trademark of Adobe Inc.</p>
@@ -924,6 +926,14 @@ var Flicker = (function () {
   Player.prototype.unlockAudio = function () {
     if (this.audioOk) return; this.audioOk = true;
     if (this.options.onAudioUnlock) this.options.onAudioUnlock();
+    // sounds that began while the browser kept them silent: let them be heard, from where they'd be by now
+    var list = this.sounds, now = performance.now(), had = {};
+    for (var i = list.length - 1; i >= 0; i--) {
+      var m = list[i]; m.muted = false; if (!m._blocked) continue;
+      var late = (now - m._at) / 1000, len = m.duration || 0; m._blocked = false;
+      if (had[m._asset] || (!m.loop && len && m.currentTime + late >= len)) { list.splice(i, 1); continue; }
+      had[m._asset] = 1; if (!m.loop && late > .25) seekEl(m, m.currentTime + late); playEl(m);
+    }
     if (this.started && !this.stopped) this.syncMedia();
   };
   Player.prototype.hasMedia = function () { var A = this.P.assets || {}; for (var k in A) if (A[k].kind === 'audio' || A[k].kind === 'video') return true; return false; };
@@ -944,7 +954,7 @@ var Flicker = (function () {
     m.loop = !!o.loop; m.volume = vol(o.volume); m.muted = !this.audioOk; m._asset = a.id;
     list.push(m); if (list.length > 24) list.shift().pause();
     m.addEventListener('ended', function () { var i = list.indexOf(m); if (i >= 0) list.splice(i, 1); });
-    playEl(m);
+    m._at = performance.now(); var p = m.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') m._blocked = true; });
     return { element: m, stop: function () { m.pause(); var i = list.indexOf(m); if (i >= 0) list.splice(i, 1); } };
   };
   Player.prototype.stopSound = function (n) {
@@ -3069,13 +3079,115 @@ function closeTest() { const id = backToCode; backToCode = null; closeModals(); 
 $('#b-test').onclick = openTest; $('#test-close').onclick = closeTest; $('#test-restart').onclick = startTest;
 
 /* ---------- export ---------- */
-let exKind = 'html';
+let exKind = 'html', exCode = '', exRun = 0;
 function slug() { return (project.name || 'movie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'movie'; }
-function dataJSON() { return JSON.stringify(project).replace(/</g, '\\u003c').replace(new RegExp('\\u2028', 'g'), '\\u2028').replace(new RegExp('\\u2029', 'g'), '\\u2029'); }
+function safeJSON(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(new RegExp('\\u2028', 'g'), '\\u2028').replace(new RegExp('\\u2029', 'g'), '\\u2029'); }
+function dataJSON() { return safeJSON(project); }
 function runtimeSrc() { return $('#flicker-runtime').textContent.trim() + (project.as ? '\n' + $('#flicker-actionscript').textContent.trim() : ''); }
+const sizeText = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+
+// The single index.html has to work on its own, so pictures, sounds and video kept at a web
+// address (uploads to an account) are fetched and packed into the page, and so are web fonts.
+const PACK_MAX = 250 * 1048576, packed = new Map(); // address -> data URL
+function readDataURL(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); }); }
+async function fetchBlob(url) {
+  let r; try { r = await fetch(url); } catch (e) { r = await fetch(url, { cache: 'reload' }); } // (a copy cached by an <img> can lack the header that lets us read it)
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.blob();
+}
+async function packAsset(a, room) {
+  const url = new URL(a.src, location.href).href;
+  if (packed.has(url)) return packed.get(url);
+  let b = await fetchBlob(url); const kind = MC.assetKind(a);
+  if (/^text\/|json/.test(b.type)) throw new Error('not a media file');
+  if (b.size > room) throw new Error('too big');
+  if (!b.type.startsWith(kind + '/')) b = new Blob([b], { type: { image: 'image/png', audio: 'audio/mpeg', video: 'video/mp4' }[kind] });
+  const d = await readDataURL(b); packed.set(url, d); return d;
+}
+async function packMovie(note) {
+  const P = Object.assign({}, project, { assets: {} }), linked = []; let used = 0;
+  const all = Object.entries(project.assets || {}), remote = all.filter(([, a]) => a.src && !/^data:/i.test(a.src)); let i = 0;
+  for (const [id, a] of all) {
+    if (!a.src || /^data:/i.test(a.src)) { P.assets[id] = a; continue; }
+    note(`Packing ${++i} of ${remote.length}: ${a.name || 'media'}…`);
+    try { const d = await packAsset(a, PACK_MAX - used); used += d.length * .75; P.assets[id] = Object.assign({}, a, { src: d }); }
+    catch (e) { const src = /^blob:/i.test(a.src) ? a.src : new URL(a.src, location.href).href; P.assets[id] = Object.assign({}, a, { src }); linked.push(a.name || src); }
+  }
+  return { P, linked };
+}
+function exportFonts() { return (Array.isArray(project.webfonts) ? project.webfonts : []).filter(f => f && /^[A-Za-z0-9 ]{1,50}$/.test(f.family || '')).slice(0, 6); }
+// Google Fonts as @font-face rules with the font files inside; only the alphabets the movie uses
+async function packFonts(list) {
+  if (!list.length) return '';
+  const q = list.map(f => 'family=' + f.family.trim().replace(/ +/g, '+') + (Array.isArray(f.weights) && f.weights.length ? ':wght@' + [...new Set(f.weights.map(Number).filter(w => w >= 100 && w <= 900))].sort((a, b) => a - b).join(';') : '')).join('&').replace(/:wght@(?=&|$)/g, '');
+  const href = `https://fonts.googleapis.com/css2?${q}&display=swap`;
+  try {
+    const css = packed.get(href) || await fetchBlob(href).then(b => b.text()); packed.set(href, css);
+    const used = new Set(Array.from(JSON.stringify(Object.assign({}, project, { assets: 0 })), c => c.codePointAt(0)));
+    const out = [];
+    for (const face of css.match(/@font-face\s*{[^}]*}/g) || []) {
+      const m = face.match(/unicode-range:\s*([^;}]+)/), rs = m && m[1].split(',').map(r => { const p = r.trim().replace(/^U\+/i, '').split('-'); return [parseInt(p[0].replace(/\?/g, '0'), 16), parseInt((p[1] || p[0]).replace(/\?/g, 'F'), 16)]; });
+      if (rs && ![...used].some(c => rs.some(r => c >= r[0] && c <= r[1]))) continue;
+      const u = face.match(/url\((https:[^)]+)\)/); if (!u) continue;
+      if (!packed.has(u[1])) packed.set(u[1], await readDataURL(await fetchBlob(u[1])));
+      out.push(face.replace(u[1], packed.get(u[1])));
+    }
+    if (!out.length) throw new Error('no fonts');
+    return `<style>${out.join('\n')}</style>\n`;
+  } catch (e) { return `<link rel="stylesheet" href="${esc(href)}">\n`; } // offline: the page asks Google for them instead
+}
+function pageHTML(P, fontTags, fonts) {
+  const bg = /^#[0-9a-f]{3,8}$/i.test(P.bg || '') ? P.bg : '#111';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Flash2">
+<meta name="referrer" content="no-referrer">
+<title>${esc(P.name)}</title>
+${fontTags}<style>html,body{margin:0;height:100%;background:${bg};overflow:hidden}#stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}canvas{display:block;outline:0${P.captureTouch ? ';touch-action:none' : ''}}#snd{position:fixed;right:10px;bottom:10px;z-index:2;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(17,17,17,.82);border:1px solid #444;border-radius:16px;padding:6px 12px;cursor:pointer}#snd[hidden]{display:none}</style>
+</head>
+<body>
+<div id="stage"><canvas id="movie" tabindex="0"></canvas></div>
+<button id="snd" hidden>🔇 Click for sound</button>
+<script>
+${runtimeSrc()}
+<\/script>
+<script>
+var movie = ${safeJSON(P)};
+// sounds and video are packed in as text; Safari only plays them as files, so turn them back into files
+Object.keys(movie.assets || {}).forEach(function (k) {
+  var a = movie.assets[k], m = /^data:((?:audio|video)\\/[^;,]+)[^,]*;base64,/i.exec(a.src || '');
+  if (!m) return;
+  try {
+    var s = atob(a.src.slice(m[0].length)), b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    a.src = URL.createObjectURL(new Blob([b], { type: m[1] }));
+  } catch (e) {}
+});
+var player = Flicker.embed('#movie', movie, { fit: 'parent' });
+if (window.ResizeObserver) new ResizeObserver(function () { player.resize(); }).observe(document.getElementById('stage'));
+window.addEventListener('pageshow', function () { player.resize(); });
+if (document.fonts && document.fonts.load) ${safeJSON(fonts.map(f => f.family))}.forEach(function (f) { document.fonts.load('700 16px "' + f + '"'); document.fonts.load('400 16px "' + f + '"'); });
+// keys work straight away; inside someone else's page, only after a click (so it never scrolls them here)
+var cv = document.getElementById('movie'), snd = document.getElementById('snd');
+if (window.top === window) cv.focus(); else cv.addEventListener('pointerdown', function () { cv.focus({ preventScroll: true }); });
+// browsers keep sound off until the visitor clicks
+if (player.hasAutoMedia() && !player.audioOk) snd.hidden = false;
+player.options.onAudioUnlock = function () { snd.hidden = true; };
+snd.addEventListener('click', function () { player.unlockAudio(); });
+<\/script>
+</body>
+</html>
+`;
+}
+function shortCode(code) { // (split, not a regular expression: those overflow on many megabytes)
+  return code.split(';base64,').map((part, i) => { if (!i) return part; const n = part.search(/[^A-Za-z0-9+/=]/), len = n < 0 ? part.length : n; return len < 400 ? part : `…[${sizeText(len * .75)} packed here]…` + part.slice(len); }).join(';base64,');
+}
 function buildExport(kind) {
   if (kind === 'json') return JSON.stringify(project, null, 2);
-  if (kind === 'js') return `/*! ${project.name} — exported from Flash2 (runtime ${MC.version})
+  return `/*! ${String(project.name).replace(/\*\//g, '')} — exported from Flash2 (runtime ${MC.version})
  *  Usage:
  *    <canvas id="movie"></canvas>
  *    <script src="${slug()}.js"><\/script>
@@ -3087,38 +3199,40 @@ function buildExport(kind) {
 ${runtimeSrc()}
 var FlickerMovie = { data: ${dataJSON()}, embed: function (target, options) { return Flicker.embed(target, this.data, options); } };
 `;
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(project.name)}</title>
-<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}body{display:grid;place-items:center}canvas{display:block}</style>
-</head>
-<body>
-<canvas id="movie"></canvas>
-<script>
-${runtimeSrc()}
-<\/script>
-<script>
-var player = Flicker.embed('#movie', ${dataJSON()}, { fit: true });
-<\/script>
-</body>
-</html>
-`;
 }
-function showExport(kind) {
-  exKind = kind;
+const exFile = () => ({ html: 'index.html', js: slug() + '.js', json: slug() + '.flk' })[exKind];
+async function showExport(kind) {
+  const run = ++exRun, hint = $('#ex-hint'), dl = $('#ex-download'), note = t => { if (run === exRun) hint.textContent = t; };
+  exKind = kind; exCode = '';
   document.querySelectorAll('[data-ex]').forEach(b => b.classList.toggle('on', b.dataset.ex === kind));
-  const code = buildExport(kind);
-  $('#exportcode').value = code;
-  const kb = (new Blob([code]).size / 1024).toFixed(1);
-  $('#ex-hint').textContent = {
-    html: `Save as ${slug()}.html and open it in any browser. One file, no dependencies · ${kb} KB`,
-    js: `Save as ${slug()}.js and drop it into any site or app (MCEngine, React, plain HTML): FlickerMovie.embed('#canvas') · ${kb} KB`,
-    json: `Save as ${slug()}.flk and reopen it later with Open · ${kb} KB`
-  }[kind];
+  dl.textContent = '⬇ Download ' + exFile(); dl.disabled = $('#ex-copy').disabled = true; $('#exportcode').value = ''; $('#ex-help').hidden = kind !== 'html';
+  let code, linked = [];
+  try {
+    if (kind === 'html') {
+      note('Making your page…');
+      const fonts = exportFonts(), m = await packMovie(note), tags = await packFonts(fonts); if (run !== exRun) return;
+      linked = m.linked; code = pageHTML(m.P, tags, fonts);
+    } else code = buildExport(kind);
+  } catch (e) { note('Could not make the file: ' + e.message); return; }
+  const size = new Blob([code]).size;
+  exCode = code; dl.disabled = $('#ex-copy').disabled = false;
+  // megabytes of packed media would freeze the text box, so it shows them shortened
+  const big = code.length > 2e6;
+  $('#exportcode').value = big ? shortCode(code) : code;
+  hint.textContent = {
+    html: `Your whole movie in one file · ${sizeText(size)}` + (linked.length ? ` · Not packed in, so the page still loads ${linked.length > 1 ? 'them' : 'it'} from the web: ${linked.join(', ')}` : ''),
+    js: `Drop ${slug()}.js into any site or app (MCEngine, React, plain HTML): FlickerMovie.embed('#canvas') · ${sizeText(size)}`,
+    json: `Keep ${slug()}.flk and reopen it later with Open · ${sizeText(size)}`
+  }[kind] + (big ? ' · Use Download or Copy: media is shortened in the box below' : '');
+  hint.classList.toggle('warn', linked.length > 0);
 }
+function downloadExport() {
+  if (!exCode) return;
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([exCode], { type: { html: 'text/html', js: 'text/javascript', json: 'application/json' }[exKind] }));
+  a.href = url; a.download = exFile(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('Downloading ' + exFile());
+}
+$('#ex-download').onclick = downloadExport;
 $('#b-export').onclick = () => { stopPreview(); closeModals(); $('#m-export').classList.add('open'); $('#ex-title').textContent = 'Export · ' + project.name; showExport('html'); };
 $('#b-save').onclick = () => { stopPreview(); closeModals(); $('#m-export').classList.add('open'); $('#ex-title').textContent = 'Save · ' + project.name; showExport('json'); };
 document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => showExport(b.dataset.ex));
@@ -3131,10 +3245,11 @@ $('#b-about').onclick = openAbout; $('#about-close').onclick = closeModals;
 $('#oss-more').onclick = openAbout; $('#oss-x').onclick = hideOssNote;
 try { if (!localStorage.getItem('flash2.ossNote')) $('#oss-note').hidden = false; } catch (e) {}
 $('#ex-copy').onclick = () => {
+  if (!exCode) return;
   const ta = $('#exportcode');
   const ok = () => toast('Copied to clipboard');
-  const fallback = () => { ta.focus(); ta.select(); try { document.execCommand('copy') ? ok() : toast('Press Ctrl+C to copy'); } catch (e) { toast('Press Ctrl+C to copy'); } };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, fallback); else fallback();
+  const fallback = () => { ta.value = exCode; ta.focus(); ta.select(); try { document.execCommand('copy') ? ok() : toast('Press Ctrl+C to copy'); } catch (e) { toast('Press Ctrl+C to copy'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(exCode).then(ok, fallback); else fallback();
 };
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
 
