@@ -22,6 +22,10 @@ const feedMix = require('../lib/feedMix');
 const Game = require('../lib/gameBuilder');
 const siteScan = require('../lib/siteScan');
 const ArtAI = require('../lib/articleArt');
+const Posts = require('../lib/posts');
+const Tags = require('../lib/tags');
+const Comments = require('../lib/comments');
+const Comment = require('../models/Comment');
 const Like  = require('../models/Like');
 const { mongoose } = require('../db/mongoose');
 
@@ -84,7 +88,7 @@ module.exports = function mountPages(app, d) {
   }));
   function editable(p) {
     const i = p.info || {};
-    return { id: String(p._id), kind: p.kind, slug: p.slug, name: p.name, url: P.urlOf(p), aiPrompt: p.aiPrompt || '', aiMedia: p.aiMedia || null, unpaid: !!p.unpaid, aiPending: !!p.aiPending,
+    return { id: String(p._id), tags: p.tags || [], kind: p.kind, slug: p.slug, name: p.name, url: P.urlOf(p), aiPrompt: p.aiPrompt || '', aiMedia: p.aiMedia || null, unpaid: !!p.unpaid, aiPending: !!p.aiPending,
       content: { source: (p.content && p.content.source) || 'none', movieId: p.content && p.content.movieId ? String(p.content.movieId) : '', phoneMovieId: p.content && p.content.phoneMovieId ? String(p.content.phoneMovieId) : '', projectId: p.content && p.content.projectId ? String(p.content.projectId) : '' },
       info: { description: i.description || '', category: i.category || '', address: i.address || '', phone: i.phone || '', website: i.website || '', email: i.email || '', logo: i.logo || '',
         hours: (i.hours || []).map(h => ({ day: h.day, open: h.open, close: h.close, closed: !!h.closed })) } };
@@ -108,20 +112,38 @@ module.exports = function mountPages(app, d) {
   // The front page feed (lib/feedMix.js): most liked this week, most popular this week, made by the team
   // and random, woven together. ?kind=page|business|article, ?seed=<this visit's mix>&page=<n>, 12 at a time.
   app.get('/api/feed', asyncH(async (req, res) => {
-    const kind = ['page', 'business', 'article', 'game'].includes(req.query.kind) ? req.query.kind : '';
+    const kind = ['page', 'business', 'article', 'game', 'post'].includes(req.query.kind) ? req.query.kind : '';
     const seed = /^[a-z0-9]{4,16}$/.test(String(req.query.seed || '')) ? String(req.query.seed) : Math.random().toString(36).slice(2, 10);
     const n = Math.max(0, Math.min(500, parseInt(req.query.page, 10) || 0));
+    if (req.query.tag !== undefined) { // one hashtag's page: ?tag=<tag>&sort=new|top
+      const tag = Tags.cleanTag(req.query.tag); if (!tag) return res.json({ items: [], next: null });
+      const r = await Tags.pagesWith(tag, { kind, sort: req.query.sort === 'top' ? 'top' : 'new', n, size: 12 });
+      return res.json({ items: await feedItems(req, r.rows), next: r.more ? { seed, page: n + 1 } : null });
+    }
     const pick = await feedMix.page(kind, seed, n, 12);
     const byId = new Map((await Page.find({ _id: { $in: pick.ids.map(x => x.id) }, hidden: { $ne: true }, unpaid: { $ne: true } }).lean()).map(p => [String(p._id), p]));
     const items = pick.ids.map(x => byId.get(x.id) && Object.assign(byId.get(x.id), { _why: x.why })).filter(Boolean); // (removed since the mix was made: skipped)
+    res.json({ items: await feedItems(req, items), next: pick.more ? { seed, page: n + 1 } : null });
+  }));
+  // ── hashtags (lib/tags.js): our-stuff.ca/hashtag/<tag>, and /hashtags to search and browse them ──
+  app.get('/api/tags', rateLimit({ windowMs: 60_000, max: 120 }), asyncH(async (req, res) => {
+    const limit = Math.max(1, Math.min(60, parseInt(req.query.limit, 10) || 10));
+    res.json({ tags: await Tags.find({ sort: req.query.sort === 'popular' ? 'popular' : 'trending', q: String(req.query.q || '').slice(0, 60), limit }) });
+  }));
+  app.get('/hashtags', (req, res) => send(res, views.hashtags({ viewer: viewerOf(req), q: String(req.query.q || '').slice(0, 60) })));
+  app.get('/hashtag/:tag', (req, res) => {
+    const tag = Tags.cleanTag(req.params.tag);
+    if (!tag) return res.redirect('/hashtags');
+    if (tag !== req.params.tag) return res.redirect('/hashtag/' + encodeURIComponent(tag));
+    send(res, views.home({ viewer: viewerOf(req), mce: MCE_URL, tag }));
+  });
+  // pages, posts… as the feed shows them
+  async function feedItems(req, items) {
     const owners = await ownersOf(items);
     const likedSet = new Set(req.user ? (await Like.find({ kind: 'page', userId: req.user._id, targetId: { $in: items.map(p => p._id) } }, 'targetId').lean()).map(l => String(l.targetId)) : []);
-    res.json({
-      items: items.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, createdAt: p.createdAt, src: P.contentSrc(p, MCE_URL), why: p._why,
-        liked: likedSet.has(String(p._id)), mine: !!(req.user && String(req.user._id) === String(p.ownerId)) })),
-      next: pick.more ? { seed, page: n + 1 } : null,
-    });
-  }));
+    return items.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, createdAt: p.createdAt, src: P.contentSrc(p, MCE_URL), why: p._why,
+      liked: likedSet.has(String(p._id)), mine: !!(req.user && String(req.user._id) === String(p.ownerId)) }));
+  }
   app.get('/api/pages/mine', requireUser, asyncH(async (req, res) => {
     const rows = await Page.find({ ownerId: req.user._id }).sort('-updatedAt').lean();
     res.json({ limit: P.LIMIT, unlimited: Fees.isFree(req.user), fee: feeFor(req.user), pages: rows.map(p => P.pageOut(p, { unpaid: !!p.unpaid })) });
@@ -161,7 +183,7 @@ module.exports = function mountPages(app, d) {
     return null;
   }
   const dirSize = dir => { try { return fs.readdirSync(dir).reduce((s, n) => { try { return s + fs.statSync(path.join(dir, n)).size; } catch (e) { return s; } }, 0); } catch (e) { return 0; } };
-  app.post('/api/pages/ai-file', requireUser, aiFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }), asyncH(async (req, res) => {
+  const saveUpload = prefix => asyncH(async (req, res) => {
     const kind = ['audio', 'video'].includes(req.query.kind) ? req.query.kind : 'image', audio = kind === 'audio', buf = req.body;
     if (!Buffer.isBuffer(buf) || !buf.length) return res.status(400).json({ error: 'No file received' });
     if (kind === 'image' && buf.length > IMAGE_MAX) return res.status(413).json({ error: 'That image is too large (6 MB max)' });
@@ -172,11 +194,16 @@ module.exports = function mountPages(app, d) {
     if (dirSize(dir) + buf.length > STORAGE_MAX) return res.status(413).json({ error: 'Your storage is full (1 GB) — delete some files in Magic Cat Engine first' });
     const shown = String(req.query.name || (kind === 'video' ? 'video' : audio ? 'track' : 'photo')).replace(/[\r\n]+/g, ' ').slice(0, 120);
     const base = shown.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[^a-z0-9._-]/gi, '_').slice(0, 60) || 'file';
-    const name = `ai-${base}_${Date.now()}.${ext}`;
+    const name = `${prefix}${base}_${Date.now()}.${ext}`;
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, name), buf);
     res.json({ url: `${PUBLIC_URL}/media/${req.user._id}/${encodeURIComponent(name)}`, name: shown });
-  }));
+  });
+  app.post('/api/pages/ai-file', requireUser, aiFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }), saveUpload('ai-'));
+  // photos and videos for posts (the same, kept apart so they can be deleted with their post)
+  const postFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 120, keyFn: req => 'postf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
+  app.post('/api/posts/file', requireUser, postFileLimit, (req, res, next) => (req.query.kind === 'audio' ? res.status(400).json({ error: 'Posts can have photos and videos' }) : next()),
+    express.raw({ type: () => true, limit: VIDEO_MAX }), saveUpload(Posts.FILE_PREFIX));
   const aiLimit = rateLimit({ windowMs: 60 * 60_000, max: 10, keyFn: req => 'pgai:' + req.user._id, message: 'That’s a lot of AI designs in an hour — please try again later.' });
   app.post('/api/pages/:id/ai', requireUser, aiLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
@@ -251,7 +278,7 @@ module.exports = function mountPages(app, d) {
   const htmlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function articleOut(p) {
     const a = p.article || {};
-    return { id: String(p._id), slug: p.slug, title: p.name, url: P.urlOf(p), dek: a.dek || '', shownDek: (p.info && p.info.description) || '', text: a.text || '',
+    return { id: String(p._id), tags: p.tags || [], slug: p.slug, title: p.name, url: P.urlOf(p), dek: a.dek || '', shownDek: (p.info && p.info.description) || '', text: a.text || '',
       images: (a.images || []).map(i => ({ url: i.url, name: i.name, caption: i.caption || '', ai: !!i.ai })), cover: a.cover || '', words: a.words || 0, minutes: Math.max(1, Math.round((a.words || 0) / 220)), citations: a.citations || [],
       createdAt: p.createdAt, updatedAt: p.updatedAt, laidOutBy: (a.layout && a.layout.by) || 'auto' };
     // (the editor always offers the AI layout; "laidOutBy" says which one the current version got)
@@ -293,6 +320,7 @@ module.exports = function mountPages(app, d) {
       content: { source: 'flash', movieId: wide._id, phoneMovieId: phone._id },
       article: { text: a.text, dek: a.dek, images: a.images, cover: a.images[layout.cover] ? a.images[layout.cover].url : '', layout, citations, words: a.words } } });
     if (old && old.length) await FlashMovie.deleteMany({ _id: { $in: old }, userId: req.user._id }); // the movies of the last version
+    await Tags.sync(p._id);
     return { url: P.urlOf(p), laidOutBy: layout.by, note, citations: citations.length };
   }
   // The article's citations: its links and source list (each link visited for its real title and site —
@@ -400,7 +428,7 @@ module.exports = function mountPages(app, d) {
   }));
   function gameOut(p) {
     const g = p.game || {};
-    return { id: String(p._id), slug: p.slug, name: p.name, url: P.urlOf(p), genre: (p.info && p.info.category) || '', description: (p.info && p.info.description) || '',
+    return { id: String(p._id), tags: p.tags || [], slug: p.slug, name: p.name, url: P.urlOf(p), genre: (p.info && p.info.category) || '', description: (p.info && p.info.description) || '',
       howToPlay: (g.spec && g.spec.howToPlay) || '', prompt: g.prompt || '', status: g.status || 'ready', step: g.step || '', error: g.error || '', canUndo: !!g.prev,
       changes: (g.changes || []).slice(-5), createdAt: p.createdAt, ready: !!(p.content && p.content.source === 'flash'), unpaid: !!p.unpaid };
   }
@@ -420,6 +448,7 @@ module.exports = function mountPages(app, d) {
         'info.description': spec.description, 'info.category': spec.genre, content: { source: 'flash', movieId: movie._id },
         'game.status': 'ready', 'game.step': '', 'game.error': '', 'game.spec': keep,
         'game.prev': g.spec || null, 'game.prevMovie': oldMovie || null, ...(job.change ? { 'game.changes': (g.changes || []).concat([{ request: job.change, at: new Date() }]).slice(-20) } : {}) } });
+      await Tags.sync(p._id);
       if (olderMovie) await FlashMovie.deleteOne({ _id: olderMovie, userId: user._id }).catch(() => {}); // keep just the current and the one before (for undo)
       push(user._id, 'game', { name, url: P.urlOf(fresh), changed: !!job.change });
     } catch (e) {
@@ -504,6 +533,111 @@ module.exports = function mountPages(app, d) {
     res.json({ status: g.status || 'ready', step: g.step || '', error: g.error || '', startedAt: g.startedAt || null, ready: !!(p.content && p.content.source === 'flash') });
   }));
 
+  // ── posts: our-stuff.ca/posts/<id> — up to 2,000 words, with photos, videos and a Flash2 movie (lib/posts.js). Free. ──
+  app.get('/posts', (req, res) => send(res, views.home({ viewer: viewerOf(req), mce: MCE_URL, tab: 'post' })));
+  app.get('/posts/new', (req, res) => {
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
+    if (!req.user.username) return res.redirect('/welcome');
+    send(res, views.postEditor({ viewer: viewerOf(req), mce: MCE_URL, post: null, tag: Tags.cleanTag(req.query.tag) }));
+  });
+  app.get('/posts/:slug/edit', asyncH(async (req, res, next) => {
+    const p = await Page.findOne({ kind: 'post', slug: String(req.params.slug).toLowerCase() });
+    if (!p) return next();
+    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
+    if (!isOwner(req, p)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'Only the person who posted this can edit it.' }), 403);
+    send(res, views.postEditor({ viewer: viewerOf(req), mce: MCE_URL, post: { id: String(p._id), url: P.urlOf(p), text: p.post.text || '', media: p.post.media || [], movieId: p.content && p.content.movieId ? String(p.content.movieId) : '' } }));
+  }));
+  app.get('/posts/:slug', asyncH(async (req, res, next) => {
+    const p = await Page.findOne({ kind: 'post', slug: String(req.params.slug).toLowerCase() });
+    if (!p) return next();
+    const owner = await User.findById(p.ownerId), staff = mod.isStaff(req.user), mine = isOwner(req, p);
+    if (!owner || (mod.isBanned(owner) && !staff)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This account is suspended.' }), 404);
+    if (p.hidden && !mine && !staff) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This post was removed by our moderators.' }), 404);
+    const counted = await countPageView(req, p).catch(() => false), [item] = await feedItems(req, [p]);
+    item.views += counted ? 1 : 0;
+    send(res, views.postView({ viewer: viewerOf(req), mine, post: Object.assign(item, { hiddenReason: p.hiddenReason || '' }) }));
+  }));
+  // Posts newest first, for one member (their profile): ?owner=<username>&before=<ISO date>
+  app.get('/api/posts', asyncH(async (req, res) => {
+    const o = await User.findOne({ username: String(req.query.owner || '').toLowerCase() }, '_id bannedUntil');
+    if (!o || mod.isBanned(o)) return res.json({ items: [], next: null });
+    const where = { kind: 'post', ownerId: o._id, hidden: { $ne: true } }, before = new Date(String(req.query.before || ''));
+    if (!isNaN(before)) where.createdAt = { $lt: before };
+    const rows = await Page.find(where).sort({ createdAt: -1 }).limit(11).lean(), more = rows.length > 10;
+    res.json({ items: await feedItems(req, rows.slice(0, 10)), next: more ? rows[9].createdAt : null });
+  }));
+  // the member's input -> { post, content } or throws { status, message }
+  async function readPost(req) {
+    const post = Posts.cleanPost(req.user, req.body);
+    let content = { source: 'none' };
+    if (req.body.movieId) {
+      const m = validId(req.body.movieId) && await FlashMovie.findOne({ _id: req.body.movieId, userId: req.user._id }, 'published');
+      if (!m) throw { status: 400, message: 'Pick one of your Flash2 movies' };
+      if (!m.published) await FlashMovie.updateOne({ _id: m._id }, { $set: { published: true } }); // posts are public, so the movie is too
+      content = { source: 'flash', movieId: m._id };
+    }
+    if (!post.text && !post.media.length && content.source === 'none') throw { status: 400, message: 'Write something, or add a photo, a video or a Flash2 movie.' };
+    return { post, content };
+  }
+  const postLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'post:' + req.user._id, message: 'You’ve posted a lot in the last hour — please try again later.' });
+  const postEditLimit = rateLimit({ windowMs: 60 * 60_000, max: 60, keyFn: req => 'poste:' + req.user._id, message: 'That’s a lot of edits — please try again later.' });
+  app.post('/api/posts', requireUser, postLimit, asyncH(async (req, res) => {
+    let r; try { r = await readPost(req); } catch (e) { if (!e.status) throw e; return res.status(e.status).json({ error: e.message }); }
+    const p = await Page.create({ kind: 'post', slug: Posts.newSlug(), name: Posts.titleOf(r.post, r.content.movieId), ownerId: req.user._id, info: { description: Posts.snippet(r.post.text) }, content: r.content, post: r.post, tags: Tags.tagsIn(r.post.text) });
+    await Tags.sync(p._id);
+    res.json({ ok: true, url: P.urlOf(p), item: (await feedItems(req, [p.toObject()]))[0] });
+  }));
+  app.put('/api/posts/:id', requireUser, postEditLimit, asyncH(async (req, res) => {
+    const p = await loadOwned(req, res); if (!p) return;
+    if (p.kind !== 'post') return res.status(400).json({ error: 'That’s not a post' });
+    let r; try { r = await readPost(req); } catch (e) { if (!e.status) throw e; return res.status(e.status).json({ error: e.message }); }
+    const gone = ((p.post && p.post.media) || []).filter(m => !r.post.media.some(n => n.url === m.url));
+    await Page.updateOne({ _id: p._id }, { $set: { name: Posts.titleOf(r.post, r.content.movieId), 'info.description': Posts.snippet(r.post.text), content: r.content, post: Object.assign(r.post, { editedAt: new Date() }) } });
+    await Tags.sync(p._id);
+    if (gone.length) await Posts.removeFiles(p.ownerId, gone).catch(e => console.error('[posts] files', e.message));
+    res.json({ ok: true, url: P.urlOf(p) });
+  }));
+
+  // ── comments on posts (lib/comments.js), and their likes (POST /api/likes, kind 'comment') ──
+  async function visiblePost(req, res) {
+    const p = validId(req.params.id) ? await Page.findOne({ _id: req.params.id, kind: 'post' }) : null, owner = p && await User.findById(p.ownerId, 'bannedUntil');
+    if (!owner || ((p.hidden || mod.isBanned(owner)) && !mod.isStaff(req.user) && !isOwner(req, p))) { res.status(404).json({ error: 'That post was removed' }); return null; }
+    return p;
+  }
+  async function commentsOut(req, p, rows) {
+    const people = new Map((await User.find({ _id: { $in: rows.map(c => c.userId) } }, 'username name picture').lean()).map(u => [String(u._id), { username: u.username, name: u.name || u.username, picture: u.picture || '' }]));
+    const liked = new Set(req.user ? (await Like.find({ kind: 'comment', userId: req.user._id, targetId: { $in: rows.map(c => c._id) } }, 'targetId').lean()).map(l => String(l.targetId)) : []);
+    const staff = mod.isStaff(req.user), host = isOwner(req, p);
+    return rows.map(c => { const mine = !!(req.user && String(req.user._id) === String(c.userId));
+      return { id: String(c._id), text: c.text, at: c.createdAt, likes: c.likes || 0, liked: liked.has(String(c._id)), mine, canDelete: mine || host || staff, by: people.get(String(c.userId)) || null }; }).filter(c => c.by);
+  }
+  // newest first, 20 at a time: ?before=<comment id>
+  app.get('/api/posts/:id/comments', asyncH(async (req, res) => {
+    const p = await visiblePost(req, res); if (!p) return;
+    const where = { postId: p._id, userId: { $nin: await bannedOwners() } };
+    if (validId(req.query.before)) where._id = { $lt: req.query.before };
+    const rows = await Comment.find(where).sort({ _id: -1 }).limit(21).lean();
+    res.json({ comments: await commentsOut(req, p, rows.slice(0, 20)), next: rows.length > 20 ? String(rows[19]._id) : null, total: p.comments || 0 });
+  }));
+  const commentLimit = rateLimit({ windowMs: 10 * 60_000, max: 30, keyFn: req => 'com:' + req.user._id, message: 'You’re commenting very fast — take a short break and try again.' });
+  app.post('/api/posts/:id/comments', requireUser, commentLimit, asyncH(async (req, res) => {
+    const p = await visiblePost(req, res); if (!p) return;
+    let text; try { text = Comments.clean(req.body.text); } catch (e) { return res.status(e.status).json({ error: e.message }); }
+    const c = await Comments.add(p._id, req.user._id, text);
+    if (!isOwner(req, p)) push(p.ownerId, 'comment', { name: req.user.name || req.user.username, url: P.urlOf(p), preview: text.slice(0, 80) });
+    res.json({ comment: (await commentsOut(req, p, [c.toObject()]))[0], total: (p.comments || 0) + 1 });
+  }));
+  // its writer, the post's owner, or a moderator
+  app.delete('/api/comments/:id', requireUser, asyncH(async (req, res) => {
+    const c = validId(req.params.id) ? await Comment.findById(req.params.id) : null, p = c && await Page.findById(c.postId);
+    if (!p) return res.status(404).json({ error: 'That comment was already removed' });
+    const mine = String(c.userId) === String(req.user._id), host = isOwner(req, p), staff = mod.isStaff(req.user);
+    if (!mine && !host && !staff) return res.status(403).json({ error: 'You can only delete your own comments' });
+    await Comments.remove(c);
+    if (staff && !mine && !host) mod.audit(req.user, 'delete-comment', P.urlOf(p), c.text);
+    res.json({ ok: true, total: ((await Page.findById(p._id, 'comments').lean()) || {}).comments || 0 });
+  }));
+
   const createLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'pg:' + req.user._id, message: 'You’ve created a lot of pages — try again later.' });
   app.post('/api/pages', requireUser, createLimit, asyncH(async (req, res) => {
     const kind = req.body.kind === 'business' ? 'business' : 'page';
@@ -536,6 +670,7 @@ module.exports = function mountPages(app, d) {
       await Fees.releaseFreePage(req.user, freeAt); // not created, so the free one isn't used up
       if (e.code === 11000) return res.status(409).json({ error: 'That name is taken' }); throw e;
     }
+    await Tags.sync(p._id);
     let pay = null;
     if (!free) {
       try { pay = await Fees.checkout(p, req.user); }
@@ -556,7 +691,7 @@ module.exports = function mountPages(app, d) {
   setTimeout(sweep, 60_000); setInterval(sweep, 60 * 60_000).unref();
   app.put('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
-    if (p.kind === 'article' || p.kind === 'game') return res.status(400).json({ error: p.kind === 'game' ? 'Games are changed on the game’s page' : 'Articles are changed in the article editor' });
+    if (['article', 'game', 'post'].includes(p.kind)) return res.status(400).json({ error: p.kind === 'post' ? 'Posts are changed in the post editor' : p.kind === 'game' ? 'Games are changed on the game’s page' : 'Articles are changed in the article editor' });
     const set = {};
     if (req.body.name !== undefined) { const n = String(req.body.name).trim().slice(0, 80); if (n.length < 2) return res.status(400).json({ error: 'Give it a name' }); set.name = n; }
     if (req.body.info !== undefined) { const keepLogo = p.info && p.info.logo; set.info = Object.assign(P.cleanInfo(p.kind, req.body.info), keepLogo ? { logo: keepLogo } : {}); }
@@ -580,11 +715,14 @@ module.exports = function mountPages(app, d) {
       } else set.content = { source: 'none' };
     }
     await Page.updateOne({ _id: p._id }, { $set: set });
+    await Tags.sync(p._id);
     res.json({ ok: true, url: P.urlOf(p) });
   }));
   app.delete('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     await Promise.all([Page.deleteOne({ _id: p._id }), PageFollow.deleteMany({ pageId: p._id }), require('../models/Like').deleteMany({ kind: 'page', targetId: p._id })]);
+    if (p.kind === 'post') await Comments.removeAll(p._id);
+    if (p.kind === 'post' && p.post) await Posts.removeFiles(p.ownerId, p.post.media).catch(e => console.error('[posts] files', e.message)); // (its Flash2 movie stays in their library)
     // an article's movies were made just for it
     if ((p.kind === 'article' || p.kind === 'game') && p.content) await FlashMovie.deleteMany({ _id: { $in: [p.content.movieId, p.content.phoneMovieId, p.game && p.game.prevMovie].filter(Boolean) }, userId: req.user._id });
     res.json({ ok: true });

@@ -6,7 +6,7 @@ const { mongoose } = require('../db/mongoose');
 const ObjectId = mongoose.Schema.Types.ObjectId;
 
 const pageSchema = new mongoose.Schema({
-  kind:    { type: String, enum: ['page', 'business', 'article', 'game'], required: true },
+  kind:    { type: String, enum: ['page', 'business', 'article', 'game', 'post'], required: true },
   slug:    { type: String, required: true, lowercase: true, trim: true },
   name:    { type: String, required: true, trim: true },
   ownerId: { type: ObjectId, ref: 'User', required: true, index: true },
@@ -40,8 +40,12 @@ const pageSchema = new mongoose.Schema({
   // games (kind 'game', our-stuff.ca/games/<slug>): made by the AI as Flash2 movies (lib/gameBuilder.js) —
   // { prompt, status: building|ready|failed, step, error, spec, prev, prevMovie, changes: [{ request, at }] }
   game:         mongoose.Schema.Types.Mixed,
+  // posts (kind 'post', our-stuff.ca/posts/<id>, lib/posts.js): { text, words, media: [{ type, url, w, h }], editedAt }
+  post:         mongoose.Schema.Types.Mixed,
+  tags:         { type: [String], default: undefined }, // hashtags found in its words (lib/tags.js)
   followers:    { type: Number, default: 0 },
   likes:        { type: Number, default: 0 }, // lib/likes.js
+  comments:     { type: Number, default: 0 }, // posts: lib/comments.js
   views:        { type: Number, default: 0 },
   hidden:       { type: Boolean, default: false }, // removed by moderators
   hiddenReason: String,
@@ -49,6 +53,7 @@ const pageSchema = new mongoose.Schema({
 }, { timestamps: true });
 pageSchema.index({ kind: 1, slug: 1 }, { unique: true });
 pageSchema.index({ kind: 1, 'info.category': 1 });
+pageSchema.index({ tags: 1, createdAt: -1 });
 
 const followSchema = new mongoose.Schema({
   pageId: { type: ObjectId, ref: 'Page', required: true },

@@ -385,14 +385,19 @@ app.post('/internal/contact', (req, res) => {
 
 // ── Reports and warnings (handled by staff at admin.our-stuff.ca) ─────────────
 const REPORT_REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'impersonation', 'other'];
+const { KINDS } = require('../lib/pages');
+const Comment = require('../models/Comment');
 const reportLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'rp:' + req.user._id, message: 'You’ve sent a lot of reports — please try again later.' });
 app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
   const type = req.body.type, reason = String(req.body.reason || ''), note = String(req.body.note || '').trim().slice(0, 1000);
   if (!REPORT_REASONS.includes(reason)) return res.status(400).json({ error: 'Pick a reason' });
-  let target = null, snapshot = '', messageId = null, pageId = null;
+  let target = null, snapshot = '', messageId = null, pageId = null, commentId = null;
   if (type === 'page') {
     const pg = validId(req.body.pageId) ? await Page.findById(req.body.pageId) : null;
-    if (pg) { target = await User.findById(pg.ownerId); pageId = pg._id; snapshot = `${pg.kind === 'business' ? 'Business' : 'Page'}: ${pg.name} (our-stuff.ca${pageUrl(pg)})`; }
+    if (pg) { target = await User.findById(pg.ownerId); pageId = pg._id; snapshot = `${KINDS[pg.kind].label}: ${pg.name} (our-stuff.ca${pageUrl(pg)})`; }
+  } else if (type === 'comment') {
+    const c = validId(req.body.commentId) ? await Comment.findById(req.body.commentId).lean() : null;
+    if (c) { target = await User.findById(c.userId); commentId = c._id; pageId = c.postId; snapshot = c.text.slice(0, 2000); }
   } else if (type === 'profile') {
     target = await byUsername(req.body.username);
     if (target) snapshot = `${target.name || ''} (@${target.username}) — profile`;
@@ -405,8 +410,8 @@ app.post('/api/reports', requireUser, reportLimit, asyncH(async (req, res) => {
   if (!target) return res.status(404).json({ error: 'That couldn’t be found' });
   if (String(target._id) === String(req.user._id)) return res.status(400).json({ error: 'You can’t report yourself' });
   // one open report per person per thing — reporting again just updates it
-  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, pageId, status: 'open' },
-    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId, pageId } }, { upsert: true });
+  await Flag.findOneAndUpdate({ reporter: req.user._id, type, targetUser: target._id, messageId, pageId, commentId, status: 'open' },
+    { $set: { reason, note, snapshot }, $setOnInsert: { reporter: req.user._id, type, targetUser: target._id, messageId, pageId, commentId } }, { upsert: true });
   res.json({ ok: true });
 }));
 app.get('/api/warnings', requireUser, asyncH(async (req, res) => {
@@ -546,7 +551,7 @@ app.get('/get-started', (req, res) => {
   if (req.user && !req.user.username) return res.redirect('/welcome');
   send(res, views.getStarted({ viewer: viewerOf(req), mce: MCE_URL, signinFailed: req.query.signin === 'failed' }));
 });
-app.get('/search', (req, res) => send(res, views.search({ viewer: viewerOf(req), q: String(req.query.q || '').slice(0, 60), mce: MCE_URL })));
+app.get('/search', (req, res) => /^\s*#/.test(String(req.query.q || '')) ? res.redirect('/hashtags?q=' + encodeURIComponent(String(req.query.q).trim().slice(0, 60))) : send(res, views.search({ viewer: viewerOf(req), q: String(req.query.q || '').slice(0, 60), mce: MCE_URL })));
 app.get('/welcome', (req, res) => {
   if (!req.user) return res.redirect('/login?return=/welcome');
   if (req.user.username) return res.redirect('/');
@@ -556,13 +561,17 @@ app.get('/rules', (req, res) => send(res, views.rules({ viewer: viewerOf(req) })
 // Like / unlike a profile or a page / business — { kind: 'profile' | 'page', id, on } -> { liked, likes }
 const likeLimit = rateLimit({ windowMs: 60 * 60_000, max: 300, keyFn: req => 'like:' + req.user._id, message: 'Slow down a little — please try again later.' });
 app.post('/api/likes', requireUser, likeLimit, asyncH(async (req, res) => {
-  const kind = ['profile', 'page'].includes(req.body.kind) ? req.body.kind : null, id = String(req.body.id || '');
+  const kind = ['profile', 'page', 'comment'].includes(req.body.kind) ? req.body.kind : null, id = String(req.body.id || '');
   if (!kind || !validId(id)) return res.status(400).json({ error: 'Bad request' });
   const me = String(req.user._id);
   if (kind === 'profile') {
     const u = await User.findById(id, '_id bannedUntil');
     if (!u || mod.isBanned(u)) return res.status(404).json({ error: 'Profile not found' });
     if (String(u._id) === me) return res.status(400).json({ error: 'You can’t like your own profile' });
+  } else if (kind === 'comment') {
+    const c = await Comment.findById(id, 'userId postId'), p = c && await Page.findById(c.postId, 'hidden');
+    if (!p || p.hidden) return res.status(404).json({ error: 'That comment was removed' });
+    if (String(c.userId) === me) return res.status(400).json({ error: 'You can’t like your own comment' });
   } else {
     const p = await Page.findById(id, 'ownerId hidden unpaid');
     if (!p || p.hidden || p.unpaid) return res.status(404).json({ error: 'Page not found' });

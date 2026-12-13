@@ -34,6 +34,7 @@ nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-f
 .nl .mob{display:none}
 .me{position:relative}.mebtn{border:0;background:none;font:inherit;cursor:pointer;gap:4px;padding:5px 8px 5px 5px}.mebtn .caret{color:var(--dim);transition:transform .15s}.me.open .caret{transform:rotate(180deg)}.me.open .mebtn{background:#f1f1f1}
 .medrop{position:absolute;right:0;top:calc(100% + 8px);width:250px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:6px;z-index:40}
+.crbtn{font-weight:800;background:var(--red);color:#fff;padding:8px 12px 8px 15px;margin:0 4px}.crbtn:hover,.me.open .crbtn{background:var(--red);color:#fff;filter:brightness(.92)}.crbtn .caret{color:#fff}.crdrop{width:190px}
 .mehead{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}.mehead b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .medrop a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15.5px}.medrop a:hover,.medrop a:focus{background:#f4f4f4;outline:none}
 .medrop a[aria-current]{color:var(--red)}.medrop svg{width:19px;height:19px;flex:none;color:var(--dim)}.medrop a[aria-current] svg{color:var(--red)}.medrop hr{border:0;border-top:1px solid var(--line);margin:6px 0}.medrop [data-signout]{color:var(--dim);font-weight:600}
@@ -193,12 +194,17 @@ h2{font-family:Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif;font-we
   .thead .back{display:inline-flex}
   .pframe iframe{height:calc(100vh - 100px)}
 }
-@media (max-width:1400px){nav.in .nl .lbl{display:none}nav.in .nl .mob{display:inline}}
+@media (max-width:1400px){nav.in .nl .lbl{display:none}nav.in .nl .mob{display:inline}nav.in .nl .badge{position:absolute;top:0;right:-1px;min-width:16px;height:16px;padding:0 4px;font-size:10px}}
+@media (min-width:1401px){nav.in .nav{max-width:1400px}}
+@media (max-width:960px){nav.in .logo .tag{display:none}nav.in .nsearch{min-width:120px}}
+@media (max-width:720px){nav.in .logo .word{display:none}}
+@media (max-width:540px){nav.in a.nl{padding:8px 7px}nav.in .nlinks{gap:0}}
 @media (max-width:640px){.logo .tag{display:none}.logo .wm{font-size:25px}}
 @media (max-width:820px){.hero h1{font-size:42px}h1{font-size:32px}}
-@media (max-width:480px){nav.in .logo .word{display:none}.logo .mark{width:42px;height:42px;border-radius:13px}.logo .mark svg{width:27px;height:27px}.nav{height:66px}.chat{height:calc(100vh - 66px - 30px)}.nav{gap:8px;padding:0 12px}.nl{padding:8px 7px}}
+@media (max-width:480px){nav.in .logo .word{display:none}.logo .mark{width:42px;height:42px;border-radius:13px}.logo .mark svg{width:27px;height:27px}.nav{height:66px}.chat{height:calc(100vh - 66px - 30px)}.nav{gap:8px;padding:0 12px}.nl{padding:8px 7px}.nlinks{gap:0}nav.in a.nl{padding:8px 5px}.crbtn{font-size:14px;padding:7px 8px 7px 10px;margin:0 2px;gap:2px}}
 @media (max-width:480px){.li{flex-wrap:wrap}.li .meta{flex:1 1 150px}.li .acts{margin-left:auto}}
-@media (max-width:360px){.hero .btn{white-space:normal;height:auto;min-height:44px;padding:10px 18px;text-align:center}.nav{gap:4px;padding:0 8px}.nl{padding:8px 4px}nav.out .logo .wm{font-size:20px}nav.out .btn{padding:0 14px}.logo{gap:8px}}
+@media (max-width:345px){nav.in a.nl[href="/get-started"]{display:none}}
+@media (max-width:360px){nav.in a.nl{padding:8px 4px}.hero .btn{white-space:normal;height:auto;min-height:44px;padding:10px 18px;text-align:center}.nav{gap:4px;padding:0 8px}.nl{padding:8px 4px}.crbtn{padding:7px 6px 7px 9px;margin:0}nav.out .logo .wm{font-size:20px}nav.out .btn{padding:0 14px}.logo{gap:8px}}
 .rules h1{margin:6px 0 8px}
 .rulesintro{font-size:18px;margin-bottom:22px}
 .rulesec{padding:22px 24px;margin-top:14px}
@@ -267,6 +273,43 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 /* pages & businesses */
 .dirhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+/* posts */
+.potext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17.5px;line-height:1.55;max-height:15.5em;overflow:hidden}.potext.full,.potext.open{max-height:none}.potext.cut:not(.open){-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.potext a{color:var(--accent);text-decoration:none}.potext a:hover{text-decoration:underline}.potext.full{font-size:19px;line-height:1.6}
+.pomore{align-self:flex-start;margin-top:-6px;background:none;border:0;padding:4px 0;font:inherit;font-weight:800;font-size:15px;color:var(--accent);cursor:pointer}.pomore[hidden]{display:none}
+.fwhen a{text-decoration:none}.fwhen a:hover{text-decoration:underline}
+.pomedia{display:grid;gap:4px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}.pomedia.n2,.pomedia.n3{grid-template-columns:1fr 1fr}
+.popic{display:block;border:0;padding:0;background:#f1f1f1;cursor:zoom-in;min-width:0}.popic img{display:block;width:100%;height:100%;object-fit:cover}.n2 .popic,.n3 .popic{aspect-ratio:1}.pomedia.odd .popic:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.n1 .popic img{height:auto;max-height:620px;object-fit:contain}
+.povid{display:block;width:100%;max-height:620px;border-radius:14px;background:#000}.pofull{align-self:flex-start;margin-top:-4px}
+.poview{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:16px}.poview img{max-width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border-radius:8px}
+.poview button{position:absolute;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}.poview button:hover{background:rgba(255,255,255,.3)}.pvx{top:14px;right:14px}.pvp{left:14px;top:50%;margin-top:-23px}.pvn{right:14px;top:50%;margin-top:-23px}
+.pocomp{padding:16px 18px 12px;margin-top:16px}.porow{display:flex;gap:12px;align-items:flex-start}.porow textarea{flex:1;min-width:0;border:0;outline:none;background:none;resize:none;font-size:18px;line-height:1.5;padding:7px 0;min-height:44px}
+.pocomp:focus-within{border-color:#bbb}
+.poatt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}.poatt[hidden]{display:none}.poitem{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eee}.poitem img,.poitem video{width:100%;height:100%;object-fit:cover;display:block}.poitem em{position:absolute;left:7px;bottom:5px;font-style:normal}
+.poitem .airm{top:6px;right:6px;width:26px;height:26px;line-height:26px}.popct{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;background:rgba(255,255,255,.78);font-size:13px}.popct .spin{margin:0}
+.poflash{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fafafa}.poflash[hidden]{display:none}.pofh{display:flex;justify-content:space-between;align-items:center}.poflash .sub{font-size:14.5px}
+.poflash select{width:100%;height:44px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;font:inherit;font-size:16px}.pofa{display:flex;gap:8px;flex-wrap:wrap}
+.pobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.poadd{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:999px;background:#f4f4f4;font:inherit;font-size:14.5px;font-weight:700;color:#333;cursor:pointer;white-space:nowrap}.poadd:hover{background:#eaeaea}.poadd.on{background:#fff1ef;color:var(--red)}.poadd input{position:absolute;width:1px;height:1px;opacity:0}.poadd:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pocount{margin-left:auto;font-size:13.5px;color:var(--dim);visibility:hidden;white-space:nowrap}.pocount.some{visibility:visible}.pocount.over{color:var(--danger);font-weight:800}.pogo:disabled{opacity:.45;cursor:default}.poerr{margin:6px 0 0;min-height:0}.poerr:empty{display:none}
+.poacts{display:flex;align-items:center;gap:10px;margin-top:14px}.feedacts{flex-wrap:wrap}
+@media (max-width:520px){.pocomp{padding:14px 14px 10px}.poadd{padding:0 10px;font-size:14px}.pobar{gap:5px}}
+/* comments */
+.combtn .sr,.com .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.coms{border-top:1px solid var(--line);padding-top:14px}.coms[hidden]{display:none}
+.comform{display:flex;gap:10px;align-items:flex-start}.comform textarea{flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:18px;background:#f6f6f6;padding:8px 14px;font-size:16px;line-height:1.4;resize:none;outline:none}.comform textarea:focus{background:#fff;border-color:#bbb}.comform .btn{flex:none;margin-top:2px}.comform .btn:disabled{opacity:.45;cursor:default}.comerr{min-height:0;margin:6px 0 0}.comerr:empty{display:none}
+.comlist{display:flex;flex-direction:column;gap:14px;margin-top:14px}.com{display:flex;gap:10px}.combody{flex:1;min-width:0}.comhead{font-size:14px;color:var(--dim);line-height:1.35}.comhead .pname{font-size:15px;color:var(--ink);text-decoration:none}.comhead .pname:hover{text-decoration:underline}
+.comtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5;margin-top:1px}.comtext a{color:var(--accent);text-decoration:none}.comtext a:hover{text-decoration:underline}
+.comacts{display:flex;align-items:center;gap:12px;margin-top:4px}.comacts .likebtn{position:relative;padding:3px 11px 3px 8px;font-size:13.5px;gap:5px}.comacts .likebtn svg{width:16px;height:16px}.comacts .linkbtn{font-size:13px;padding:3px 0}.commore{align-self:flex-start;margin-top:8px}
+@media (max-width:480px){.post .ffoot{gap:8px}.post .ffoot .likebtn{padding:7px 11px 7px 9px}.post .ffoot [data-like-word],.post .ffoot [data-com-word]{display:none}}
+/* hashtags */
+a.htag{color:var(--accent);text-decoration:none;font-weight:700}a.htag:hover{text-decoration:underline}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px 8px}.tagrow a.htag{background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14.5px}.pview>.tagrow{margin-top:14px}
+.tagpanel{padding:16px 18px;margin-top:16px}.tphead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tphead h2{font-size:21px;margin:0}.tphead .chips{margin:0}
+.tpsearch{position:relative;margin:12px 0 10px}.tpsearch span{position:absolute;left:15px;top:9px;font-weight:800;color:var(--faint)}.tpsearch input{width:100%;height:44px;font-size:16px;border:1px solid var(--line);background:#f4f4f4;border-radius:19px;padding:0 14px 0 34px;outline:none}.tpsearch input:focus{background:#fff;border-color:#c9d6ff}
+.tplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 16px}.tpitem{display:flex;align-items:baseline;gap:9px;min-width:0;padding:7px 8px;border-radius:10px;text-decoration:none}.tpitem:hover,.tpitem:focus-visible{background:#f4f4f4}
+.tpitem i{font-style:normal;font-size:13px;color:var(--faint);width:17px;text-align:right;flex:none}.tpitem b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpitem span{margin-left:auto;flex:none;font-size:13.5px;color:var(--dim)}.tpnone{grid-column:1/-1;padding:4px 2px}.tpall{display:inline-block;margin-top:8px;font-size:14.5px}
+.taghead h1{overflow-wrap:anywhere}
 /* front page feed */
 .feedpage{max-width:760px}
 .feedhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -479,23 +522,23 @@ const OS = {
 // a plain "Sign in" link brings you back to the page you were on
 if (location.pathname !== '/' && location.pathname !== '/welcome') document.querySelectorAll('a[href="/login"]').forEach(a => { a.href = '/login?return=' + encodeURIComponent(location.pathname + location.search); });
 document.querySelectorAll('[data-signout]').forEach(a => a.addEventListener('click', async e => { e.preventDefault(); await OS.api('POST', '/api/logout').catch(() => {}); location.href = '/'; }));
-// the account menu under the profile photo
-(function () {
-  const me = document.getElementById('me'); if (!me) return;
-  const btn = me.querySelector('.mebtn'), menu = document.getElementById('memenu'), items = () => [...menu.querySelectorAll('[role=menuitem]')];
+// the menus in the top bar: Create, and the account menu under the profile photo
+document.querySelectorAll('.nlinks .me').forEach(me => {
+  const btn = me.querySelector('.mebtn'), menu = me.querySelector('.medrop'), items = () => [...menu.querySelectorAll('[role=menuitem]')];
   const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); me.classList.toggle('open', open); };
-  btn.addEventListener('click', e => { e.stopPropagation(); const open = menu.hidden; set(open); if (open && e.detail === 0) items()[0].focus(); });
+  btn.addEventListener('click', e => { const open = menu.hidden; set(open); if (open && e.detail === 0) items()[0].focus(); });
   document.addEventListener('click', e => { if (!me.contains(e.target)) set(false); });
   me.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); }
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { e.preventDefault(); const l = items(), i = l.indexOf(document.activeElement), down = e.key === 'ArrowDown'; l[i < 0 ? (down ? 0 : l.length - 1) : (i + (down ? 1 : l.length - 1)) % l.length].focus(); }
   });
-})();
+});
 if (OS.me && OS.me.hasUsername && window.EventSource) {
   const es = new EventSource('/api/stream');
-  ['message', 'friends', 'read', 'presence', 'contact', 'game'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
+  ['message', 'friends', 'read', 'presence', 'contact', 'game', 'comment'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
   OS.on('contact', c => { OS.badges(); OS.toast('New message from ' + c.name + ' via your profile'); });
   OS.on('game', g => { if (location.pathname === g.url) return; OS.toast(g.failed ? '🎮 “' + g.name + '” couldn’t be made — open it to try again' : '🎮 “' + g.name + '” is ' + (g.changed ? 'updated' : 'ready to play') + '!'); });
+  OS.on('comment', c => OS.toast('💬 ' + c.name + ' commented on your post: “' + c.preview + '”'));
   // (the chat dock, when present, shows new messages itself)
   OS.on('message', m => { if (m.to === OS.me.id && !location.pathname.startsWith('/messages/' + m.user.username)) { OS.badges(); if (!OS.chatDock) OS.toast('New message from @' + m.user.username); } });
   OS.on('friends', f => { OS.badges(); if (f.type === 'request') OS.toast('@' + f.user.username + ' sent you a friend request'); if (f.type === 'accepted') OS.toast('@' + f.user.username + ' accepted your friend request'); });
@@ -557,7 +600,7 @@ OS.report = function (opts) {
     e.preventDefault(); const f = e.target, reason = (f.querySelector('input[name=reason]:checked') || {}).value;
     if (!reason) { d.el.querySelector('#rperr').textContent = 'Pick a reason.'; return; }
     f.querySelector('.primary').disabled = true;
-    try { await OS.api('POST', '/api/reports', { type: opts.type, username: opts.username, messageId: opts.messageId, reason, note: f.note.value }); d.close(); OS.toast('Thanks — your report was sent to our team.'); }
+    try { await OS.api('POST', '/api/reports', { type: opts.type, username: opts.username, messageId: opts.messageId, pageId: opts.pageId, commentId: opts.commentId, reason, note: f.note.value }); d.close(); OS.toast('Thanks — your report was sent to our team.'); }
     catch (err) { d.el.querySelector('#rperr').textContent = err.message; f.querySelector('.primary').disabled = false; }
   });
 };
@@ -582,7 +625,7 @@ if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/appeals/updates').then(funct
 }).catch(() => {});
 `;
 
-const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/articles">Articles</a><a href="/games">Games</a><a href="/rules">Rules</a></footer>`;
+const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/posts">Posts</a><a href="/hashtags">Hashtags</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/articles">Articles</a><a href="/games">Games</a><a href="/rules">Rules</a></footer>`;
 
 function avatarHTML(u, cls) {
   const initial = esc(((u.name || u.username || '?').trim()[0] || '?').toUpperCase());
@@ -592,7 +635,7 @@ function avatarHTML(u, cls) {
 // Link previews (Facebook, X, iMessage…): the logo with its statement, on every page
 const SHARE_IMG = (process.env.OURSTUFF_BASE_URL || 'https://our-stuff.ca') + '/og-image.png?v=1';
 const SHARE_DESC = 'our-stuff.ca — A Canadian Social Media Experience. Find people, add friends and chat — profiles built with Magic Cat Engine.';
-function layout({ title, viewer, active, body, script, bodyClass, noFooter }) {
+function layout({ title, viewer, active, body, script, bodyClass, noFooter, posts }) {
   const nav = `<nav class="${viewer && viewer.hasUsername ? 'in' : 'out'}"><div class="nav">
     <a class="logo" href="/" aria-label="our-stuff.ca — A Canadian Social Media Experience"><span class="mark"><svg viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg></span><span class="word"><span class="wm">our-stuff<span class="ca">.ca</span></span><span class="tag">A Canadian Social Media Experience</span></span></a>
     <form class="nsearch" action="/search" role="search">${ICON_SEARCH}<input name="q" type="search" placeholder="Search people" aria-label="Search people" autocomplete="off"></form>
@@ -602,6 +645,14 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter }) {
       <a class="nl${active === 'friends' ? ' on' : ''}" href="/friends" title="Friends"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.9"/></svg><span class="lbl">Friends</span><span class="badge" id="b-fr" hidden></span></a>
       <a class="nl${active === 'messages' ? ' on' : ''}" href="/messages" title="Messages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Messages</span><span class="badge" id="b-msg" hidden></span></a>
       <a class="nl${active === 'inbox' ? ' on' : ''}" href="/inbox" title="Inbox — messages from your profile's contact form"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg><span class="lbl">Inbox</span><span class="badge" id="b-in" hidden></span></a>
+      <div class="me" id="create"><button type="button" class="nl mebtn crbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="createmenu">Create<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="medrop crdrop" id="createmenu" role="menu" aria-label="Create" hidden>
+          <a role="menuitem" href="/posts/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M8 8.5h8M8 12h5"/></svg>Post</a>
+          <a role="menuitem" href="/articles/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13 20h7"/></svg>Article</a>
+          <a role="menuitem" href="/business/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg>Business</a>
+          <a role="menuitem" href="/pages/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Page</a>
+          <a role="menuitem" href="/games/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>Game</a>
+        </div></div>
       <div class="me" id="me"><button type="button" class="nl mebtn${active === 'analytics' ? ' on' : ''}" aria-haspopup="menu" aria-expanded="false" aria-controls="memenu" title="Your account">${avatarHTML(viewer, 'sm')}<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="medrop" id="memenu" role="menu" hidden>
           <div class="mehead">${avatarHTML(viewer, 'sm')}<div style="min-width:0"><b>${esc(viewer.name)}</b><div class="puser">@${esc(viewer.username)}</div></div></div>
@@ -618,7 +669,7 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter }) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${SHARE_DESC}"><meta name="twitter:image" content="${SHARE_IMG}"><meta name="twitter:image:alt" content="our-stuff.ca — A Canadian Social Media Experience">
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="alternate icon" href="/logo-96.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Roboto:wght@500&display=swap"><style>${CSS}</style>${viewer && viewer.hasUsername ? `<link rel="stylesheet" href="/chatdock.css?v=${ASSET_V}">` : ''}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}><div class="alphabar" role="note">SITE IS IN ALPHA PRODUCTION</div>${nav}${body}${noFooter ? '' : FOOTER}<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.VIEWER = ${json(viewer)};${CLIENT}</script>${script ? `<script>${script}</script>` : ''}${viewer && viewer.hasUsername ? `<script src="/chatdock.js?v=${ASSET_V}"></script>` : ''}</body></html>`;
+${posts ? `<script src="/posts.js?v=${ASSET_V}"></script>` : ''}<script>window.VIEWER = ${json(viewer)};${CLIENT}</script>${script ? `<script>${script}</script>` : ''}${viewer && viewer.hasUsername ? `<script src="/chatdock.js?v=${ASSET_V}"></script>` : ''}</body></html>`;
 }
 
 // Person cards (search, discover). Rendered client-side from /api/search results.
@@ -835,24 +886,30 @@ function getStarted({ viewer, mce, signinFailed }) {
 
 // The front page: an endless feed of the newest pages and businesses — who made each one and when,
 // with a live preview (only while it's on screen) and its likes. Loads 12 at a time from /api/feed.
-function home({ viewer, mce, signinFailed }) {
+function home({ viewer, mce, signinFailed, tab, tag }) {
   const signedIn = viewer && viewer.hasUsername;
   const body = `<main class="page feedpage">
-    <div class="feedhead">
+    ${tag ? `<p><a class="sub" href="/hashtags">← Hashtags</a></p>
+    <div class="feedhead taghead"><div><h1>#${esc(tag)}</h1><p class="sub">Everything on our-stuff.ca with this hashtag.</p></div>
+      <div class="feedacts"><a class="btn sm" href="/posts/new?tag=${encodeURIComponent(tag)}">+ Post with #${esc(tag.length > 20 ? tag.slice(0, 19) + '…' : tag)}</a></div></div>
+    <div class="chips" id="tsort" role="group" aria-label="Sort"><button class="chip on" data-o="new">Latest</button><button class="chip" data-o="top">Popular</button></div>` : `<div class="feedhead">
       <div><h1>${signedIn ? 'Hi, ' + esc(viewer.name.split(' ')[0]) + ' — here’s what’s new' : 'Fresh on our-stuff.ca'}</h1>
-        <p class="sub">The newest pages and businesses, made by people all around.</p></div>
-      <div class="feedacts">${signedIn ? '<a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
-    </div>
+        <p class="sub">Posts, pages, articles and games, made by people all around.</p></div>
+      <div class="feedacts">${signedIn ? '<a class="btn sm primary" href="/posts/new" id="newpost">+ Post</a><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
+    </div>`}
     ${signinFailed ? '<p class="hint bad">Sign-in didn\'t complete. Please try again.</p>' : ''}
-    <figure class="alphavid"><video src="/our-stuff-alpha-video.mp4#t=0.1" controls playsinline preload="metadata" aria-label="our-stuff.ca alpha video"></video></figure>
-    <div class="chips feedtabs" id="ftabs" role="tablist"><button class="chip on" data-k="">All</button><button class="chip" data-k="page">Pages</button><button class="chip" data-k="business">Businesses</button><button class="chip" data-k="article">Articles</button><button class="chip" data-k="game">Games</button></div>
+    ${signedIn && !tag ? '<div id="composer"></div>' : ''}
+    ${tag ? '' : '<section class="card tagpanel" id="tagpanel" aria-label="Hashtags"></section>'}
+    ${tab || tag ? '' : '<figure class="alphavid"><video src="/our-stuff-alpha-video.mp4#t=0.1" controls playsinline preload="metadata" aria-label="our-stuff.ca alpha video"></video></figure>'}
+    <div class="chips feedtabs" id="ftabs" role="tablist"><button class="chip${tab ? '' : ' on'}" data-k="">All</button><button class="chip${tab === 'post' ? ' on' : ''}" data-k="post">Posts</button><button class="chip" data-k="page">Pages</button><button class="chip" data-k="business">Businesses</button><button class="chip" data-k="article">Articles</button><button class="chip" data-k="game">Games</button></div>
     <div class="feed" id="feed"></div>
     <div class="feedmore" id="fmore"><span class="spin" aria-hidden="true"></span> Loading…</div>
   </main>`;
   const script = `
   const HEART = ${json(HEART)}, ME = OS.me ? OS.me.id : null;
   const feed = document.getElementById('feed'), more = document.getElementById('fmore');
-  let kind = '', next = null, loading = false, done = false, seq = 0;
+  const TAG = ${json(tag || '')}; let sort = 'new';
+  let kind = ${json(tab || '')}, next = null, loading = false, done = false, seq = 0;
   // this visit's mix (see lib/feedMix.js): fresh each time you come, steady while you scroll
   const newSeed = () => Math.random().toString(36).slice(2, 10).padEnd(6, '0');
   let SEED = newSeed();
@@ -870,6 +927,8 @@ function home({ viewer, mce, signinFailed }) {
     return '<button type="button" class="likebtn' + (p.liked ? ' on' : '') + '" data-like="page" data-id="' + p.id + '" aria-pressed="' + !!p.liked + '" title="' + (p.liked ? 'You like this — click to unlike' : 'Like this') + '">' + HEART + label + '</button>';
   }
   function post(p) {
+    const said = (p.description || '').toLowerCase(), chips = p.kind === 'post' ? '' : MCPosts.tagChips((p.tags || []).filter(t => !said.includes('#' + t)).slice(0, 6));
+    if (p.kind === 'post') return MCPosts.card(p, { why: WHY[p.why] ? '<div class="freason ' + p.why + '">' + WHY[p.why] + '</div>' : '' });
     const o = p.owner || { username: '?', name: '?' }, biz = p.kind === 'business';
     const logo = p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>';
     const when = new Date(p.createdAt), why = WHY[p.why];
@@ -878,7 +937,7 @@ function home({ viewer, mce, signinFailed }) {
         '<div class="meta"><a class="pname" href="/' + OS.esc(o.username) + '">' + OS.esc(o.name) + '</a> <span class="puser">@' + OS.esc(o.username) + '</span>' +
         '<div class="fwhen">' + (p.kind === 'article' ? 'wrote an article' : p.kind === 'game' ? 'made a game' : 'created a ' + (biz ? 'business' : 'page')) + ' · <time datetime="' + when.toISOString() + '" title="' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }) + '">' + ago(p.createdAt) + '</time></div></div></header>' +
       '<a class="ftitle" href="' + OS.esc(p.url) + '">' + logo + '<div style="min-width:0"><div class="fname">' + OS.esc(p.name) + '</div><div class="puser">' + (biz ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : p.kind === 'article' ? 'Article · ' + (p.minutes || 1) + ' min read' : p.kind === 'game' ? '🎮 Game' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + ' · our-stuff.ca' + OS.esc(p.url) + '</div></div></a>' +
-      (p.description ? '<p class="fdesc">' + OS.esc(p.description) + '</p>' : '') +
+      (p.description ? '<p class="fdesc">' + MCPosts.textHTML(p.description) + '</p>' : '') + chips +
       (p.src ? '<div class="fprev" data-src="' + OS.esc(p.src) + '"><a class="fposter" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (p.kind === 'game' ? '🎮 Play' : p.source === 'flash' ? '⚡ Flash2 movie' : 'Magic Cat Engine page') + '</span></a></div>'
         : '<a class="fprev empty" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (biz ? 'Visit the business →' : 'Coming soon') + '</span></a>') +
       '<footer class="ffoot">' + likeHTML(p) + '<span class="sub">' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><a class="btn sm" href="' + OS.esc(p.url) + '">Open →</a></footer>' +
@@ -893,14 +952,16 @@ function home({ viewer, mce, signinFailed }) {
   async function load() {
     if (loading || done) return; loading = true; const my = seq;
     try {
-      const j = await OS.api('GET', '/api/feed?kind=' + kind + '&seed=' + (next ? next.seed : SEED) + '&page=' + (next ? next.page : 0));
+      const j = await OS.api('GET', '/api/feed?kind=' + kind + '&seed=' + (next ? next.seed : SEED) + '&page=' + (next ? next.page : 0) + (TAG ? '&tag=' + encodeURIComponent(TAG) + '&sort=' + sort : ''));
       if (my !== seq) return;
       const wrap = document.createElement('div'); wrap.innerHTML = j.items.map(post).join('');
       wrap.querySelectorAll('.fprev[data-src]').forEach(b => playing.observe(b));
-      while (wrap.firstChild) feed.appendChild(wrap.firstChild);
+      const fresh = [...wrap.children].filter(c => !(c.dataset.post && feed.querySelector('[data-post="' + c.dataset.post + '"]'))); // (not the one they just posted, again)
+      fresh.forEach(c => feed.appendChild(c)); MCPosts.ready(feed);
       next = j.next; done = !j.next;
-      if (done) more.innerHTML = feed.children.length ? 'You’re all caught up — that’s everything on our-stuff.ca right now 🍁' + (ME ? ' · <a href="/pages/new">Make something</a>' : ' · <a href="/get-started">Get started</a>')
-        : 'Nothing here yet — ' + (ME ? '<a href="/pages/new">make the first page</a>' : '<a href="/get-started">get started</a>') + '!';
+      if (done && TAG) more.innerHTML = feed.children.length ? 'That’s everything with #' + OS.esc(TAG) + ' 🍁' : 'Nothing here with #' + OS.esc(TAG) + ' yet — <a href="/posts/new?tag=' + encodeURIComponent(TAG) + '">be the first to post</a>!';
+      else if (done) more.innerHTML = feed.children.length ? 'You’re all caught up — that’s everything on our-stuff.ca right now 🍁' + (ME ? ' · <a href="/posts/new">Post something</a>' : ' · <a href="/get-started">Get started</a>')
+        : 'Nothing here yet — ' + (ME ? '<a href="/posts/new">write the first post</a>' : '<a href="/get-started">get started</a>') + '!';
     } catch (x) { more.innerHTML = 'Couldn’t load more. <button class="linkbtn" id="fretry">Try again</button>'; document.getElementById('fretry').onclick = () => { more.innerHTML = '<span class="spin"></span> Loading…'; load(); }; }
     finally { if (my === seq) loading = false; }
     if (!done && more.getBoundingClientRect().top < innerHeight + 600) load(); // short pages: keep filling the screen
@@ -913,8 +974,23 @@ function home({ viewer, mce, signinFailed }) {
     feed.querySelectorAll('.fprev[data-src]').forEach(x => playing.unobserve(x)); feed.innerHTML = '';
     more.innerHTML = '<span class="spin" aria-hidden="true"></span> Loading…'; load();
   });
-  load();`;
-  return layout({ title: 'our-stuff.ca — A Canadian Social Media Experience', viewer, active: 'home', body, script });
+  load();
+  const tsort = document.getElementById('tsort');
+  if (tsort) tsort.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; sort = b.dataset.o; tsort.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); document.querySelector('#ftabs .chip.on').click(); });
+  const tpEl = document.getElementById('tagpanel'), tp = tpEl && MCPosts.tagPanel(tpEl, { limit: 8 });
+  // write a post right here; it shows at the top of the feed as soon as it's posted
+  const comp = document.getElementById('composer');
+  if (comp) {
+    const c = MCPosts.composer(comp, { mce: ${json(mce)}, onDone(j) {
+      if (kind && kind !== 'post') document.querySelector('#ftabs [data-k=""]').click();
+      const w = document.createElement('div'); w.innerHTML = post(j.item); const el = w.firstElementChild;
+      const box = el.querySelector('.fprev[data-src]'); if (box) playing.observe(box);
+      feed.prepend(el); MCPosts.ready(feed); OS.toast('Posted! It’s live on our-stuff.ca'); if (tp) tp.reload();
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } });
+    document.getElementById('newpost').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); c.focus(); };
+  }`;
+  return layout({ title: tag ? '#' + tag + ' — our-stuff.ca' : tab === 'post' ? 'Posts — our-stuff.ca' : 'our-stuff.ca — A Canadian Social Media Experience', viewer, active: 'home', body, script, posts: true });
 }
 
 function search({ viewer, q, mce }) {
@@ -1187,7 +1263,7 @@ function analytics({ viewer }) {
         '<div class="card anbox"><h2>Which site</h2>' + bars(site.map(r => [SITE[r[0]] || r[0], r[1]]), siteT) + '<p class="sub" style="font-size:13.5px;margin-top:12px">Your profile can be seen on both our-stuff.ca and magiccatengine.com.</p></div>' +
       '</div>' +
       '<h2 style="margin-top:26px">Your profile, pages & businesses</h2><div class="card antable"><table><thead><tr><th>Name</th><th>Visitors</th><th>Views</th><th>Likes</th><th>Follows</th><th>Messages</th><th class="grp">All-time visitors</th><th>Likes now</th><th>Followers now</th></tr></thead><tbody>' +
-        D.items.map(i => { const r = i.range || {}; return '<tr><td><a href="' + OS.esc(i.url) + '">' + OS.esc(i.name) + '</a> <span class="kindtag" style="margin-left:6px">' + (i.kind === 'profile' ? 'Profile' : i.kind === 'business' ? 'Business' : i.kind === 'article' ? 'Article' : i.kind === 'game' ? 'Game' : 'Page') + '</span>' + (i.note ? ' <span class="sub" style="font-size:12.5px">(' + OS.esc(i.note) + ')</span>' : '') + '</td>' +
+        D.items.map(i => { const r = i.range || {}; return '<tr><td><a href="' + OS.esc(i.url) + '">' + OS.esc(i.name) + '</a> <span class="kindtag" style="margin-left:6px">' + (i.kind === 'profile' ? 'Profile' : i.kind === 'business' ? 'Business' : i.kind === 'article' ? 'Article' : i.kind === 'game' ? 'Game' : i.kind === 'post' ? 'Post' : 'Page') + '</span>' + (i.note ? ' <span class="sub" style="font-size:12.5px">(' + OS.esc(i.note) + ')</span>' : '') + '</td>' +
           '<td>' + fmt(r.visitors) + '</td><td>' + fmt(r.views) + '</td><td>' + fmt(r.likes) + '</td><td>' + fmt(r.follows) + '</td><td>' + fmt(r.messages) + '</td><td class="grp">' + fmt(i.views) + '</td><td>' + fmt(i.likes) + '</td><td>' + fmt(i.followers) + '</td></tr>'; }).join('') +
       '</tbody></table></div>' +
       '<p class="annote">' + (fromLabel ? 'Daily analytics started on ' + fromLabel + '; the all-time totals go back further. ' : 'Daily analytics start with your next visitor; the all-time totals go back further. ') +
@@ -1203,7 +1279,7 @@ function analytics({ viewer }) {
     if (my !== seq) return; // a newer choice was made while this one loaded
     D = r; $('an-body').dataset.state = 'ready';
     const sel = $('an-item');
-    if (sel.options.length === 1) D.items.forEach(i => sel.add(new Option((i.kind === 'profile' ? 'Profile — ' : i.kind === 'business' ? 'Business — ' : i.kind === 'article' ? 'Article — ' : i.kind === 'game' ? 'Game — ' : 'Page — ') + i.name, i.id)));
+    if (sel.options.length === 1) D.items.forEach(i => sel.add(new Option((i.kind === 'profile' ? 'Profile — ' : i.kind === 'business' ? 'Business — ' : i.kind === 'article' ? 'Article — ' : i.kind === 'game' ? 'Game — ' : i.kind === 'post' ? 'Post — ' : 'Page — ') + i.name, i.id)));
     $('an-body').style.opacity = 1; render();
   }
   $('an-days').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#an-days .chip').forEach(c => c.classList.toggle('on', c === b)); load(); });
@@ -1292,6 +1368,7 @@ function profile({ viewer, user, mce }) {
       : `<div class="card cta" style="margin-top:18px">${self
         ? `<h2>Your profile page is empty</h2><p>Build it with Magic Cat Engine — drag-and-drop pages, apps and Flash2 movies. It shows up here for everyone who visits our-stuff.ca/${esc(user.username)}.</p><a class="btn primary" href="${esc(mce)}/develop/${esc(user.username)}" target="_blank" rel="noopener">Build my profile ↗</a>`
         : `<h2>${esc(user.name.split(' ')[0])} hasn't built a profile yet</h2><p>You can still add them as a friend and chat.</p>`}</div>`}
+    <section class="section" id="pposts" hidden><div class="secthead"><h2>${self ? 'Your posts' : 'Posts'}</h2>${self ? '<a class="btn sm" href="/posts/new">+ Post</a>' : ''}</div><div id="pplist"></div><button type="button" class="btn" id="ppmore" style="margin-top:14px" hidden>Show older posts</button></section>
     <section class="section" id="ppages" hidden><div class="secthead"><h2>${self ? 'Your pages, businesses, articles & games' : 'Pages, businesses, articles & games'}</h2>${self ? '<span class="row" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a></span>' : ''}</div><div class="grid" id="ppgrid"></div></section>
     ${self ? '' : `<div class="pflag" id="report">
       <span>See something on this profile that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
@@ -1326,6 +1403,16 @@ function profile({ viewer, user, mce }) {
       '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span></div></a>').join('')
       : '<div class="card empty" style="grid-column:1/-1">Make a page for a project, club or Flash2 movie — or a page for your business.</div>';
   }).catch(() => {});
+  // their posts, newest first
+  (function () {
+    const sec = document.getElementById('pposts'), list = document.getElementById('pplist'), more = document.getElementById('ppmore'); let before = '';
+    const load = () => OS.api('GET', '/api/posts?owner=' + encodeURIComponent(U.username) + '&before=' + encodeURIComponent(before)).then(j => {
+      if (!j.items.length) return; sec.hidden = false;
+      const w = document.createElement('div'); w.className = 'feed'; w.innerHTML = j.items.map(p => MCPosts.card(p)).join(''); list.appendChild(w); MCPosts.ready(w); MCPosts.live(w);
+      before = j.next || ''; more.hidden = !j.next;
+    }).catch(x => OS.toast(x.message));
+    more.onclick = load; load();
+  })();
   // the report bar beneath the profile
   const flag = document.getElementById('flagbtn');
   if (flag) flag.addEventListener('click', () => OS.report({ type: 'profile', username: U.username, what: '@' + U.username + '’s profile' }));
@@ -1341,7 +1428,7 @@ function profile({ viewer, user, mce }) {
     try { await OS.api('DELETE', '/api/avatar'); location.reload(); } catch (err) { OS.toast(err.message); }
   });
   OS.on('friends', f => { if (f.user.username !== U.username) return; rel = f.type === 'request' ? 'incoming' : f.type === 'accepted' ? 'friends' : 'none'; render(); });`;
-  return layout({ title: `${user.name} (@${user.username}) — our-stuff.ca`, viewer, body, script });
+  return layout({ title: `${user.name} (@${user.username}) — our-stuff.ca`, viewer, body, script, posts: true });
 }
 
 function inbox({ viewer, mce }) {
@@ -1625,7 +1712,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
         <label>Name<input name="name" maxlength="80" required value="${page ? esc(page.name) : ''}" placeholder="${biz ? 'Maple Street Bakery' : 'Harbour Paintings'}"></label>
         ${page ? `<p class="sub addr">Address: <a href="${esc(page.url)}">our-stuff.ca${esc(page.url)}</a></p>`
           : `<label>Address<div class="slugrow"><span>our-stuff.ca${K.path}/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>`}
-        <label>${biz ? 'About the business' : 'Short description'}<textarea name="description" rows="3" maxlength="600" placeholder="${biz ? 'Fresh sourdough and pastries every morning since 2015.' : 'What is this page about?'}">${esc(info.description || '')}</textarea></label>
+        <label>${biz ? 'About the business' : 'Short description'} <span class="sub" style="font-weight:400">· add #hashtags so people can find it</span><textarea name="description" rows="3" maxlength="600" placeholder="${biz ? 'Fresh sourdough and pastries every morning since 2015.' : 'What is this page about?'}">${esc(info.description || '')}</textarea></label>
       </section>
       ${page ? aiSec + contentSec + bizFields : bizFields + aiSec}
       <p class="hint bad" id="err"></p>
@@ -1902,7 +1989,7 @@ function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
       ${mine ? `<button class="btn primary" id="retry">${g.ready ? 'OK' : '↻ Try again'}</button>` : ''}</section>` : '';
   const player = g.ready && src ? `<div class="pframe isflash gframe"><div class="bar"><span>🎮 Click or tap the game to play</span><span><button type="button" class="linkbtn" id="fs">⛶ Full screen</button> · <a href="${esc(src)}" target="_blank" rel="noopener">Open on its own ↗</a></span></div>
       <iframe id="gplay" src="${esc(src)}" title="${esc(g.name)} — game" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-      ${g.howToPlay ? `<div class="card ghow"><b>How to play</b><span>${esc(g.howToPlay)}</span></div>` : ''}` : '';
+      ${g.howToPlay ? `<div class="card ghow"><b>How to play</b><span>${esc(g.howToPlay)}</span></div>` : ''}${tagRow(g.tags)}` : '';
   const tools = mine && g.ready ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — “make it harder”, “add a boss at level 5”, “make the frog purple”. Uses one of your AI designs.</p>
       <textarea id="chg" rows="3" maxlength="1500" placeholder="Make the cars faster after level 3, and add a timer"></textarea>
       <div class="eacts"><button class="btn primary" id="chgGo"${building ? ' disabled' : ''}>Change it</button>${g.canUndo ? '<button class="btn ghost" id="undo">↶ Undo the last change</button>' : ''}<button type="button" class="linkbtn danger" id="del">Delete game</button></div>
@@ -1975,7 +2062,7 @@ function articleEditor({ viewer, article }) {
           : `<label>Address<div class="slugrow"><span>our-stuff.ca/articles/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>`}
         <label>Summary <span class="sub" style="font-weight:400">· optional — one line under the title (the AI writes one if you don’t)</span><input name="dek" maxlength="200" value="${a ? esc(a.dek) : ''}" placeholder="Fog, ferries and far too many fish and chips."></label>
         <label>Your words<textarea name="text" rows="18" maxlength="40000" required placeholder="Start writing… Leave a blank line between paragraphs.">${a ? esc(a.text) : ''}</textarea></label>
-        <p class="hint" id="wc">Leave a blank line between paragraphs. Start a line with <b>#</b> for a heading of your own, like <b># The harbour</b>.</p>
+        <p class="hint" id="wc">Leave a blank line between paragraphs. Start a line with <b>#</b> for a heading of your own, like <b># The harbour</b>. Add <b>#hashtags</b> (no space after the #) so people can find it.</p>
         <p class="hint">📚 <b>Citations:</b> paste links where you use them, and/or end with a <b>Sources</b> (or <b>References</b>) list — one per line, like <b>[1] Statistics Canada, 2021 Census — https://…</b>. They’re numbered, each link is checked, and they appear as a Sources page at the end of your article. Sources you name in the text (“according to the CBC…”) are found too.</p>
       </section>
       <section class="card esec"><h2>Pictures <span class="sub" style="font-weight:400;font-size:15px">· up to 8, optional</span></h2>
@@ -2132,6 +2219,7 @@ function articleView({ viewer, mine, article, owner, src, phoneSrc, plain, sourc
     </header>
     ${src ? `<div class="pframe isflash artframe"><div class="bar"><span>⚡ Interactive article · use Next, the arrow keys or swipe</span>${phoneSrc ? full(src, 'pf-wide') + full(phoneSrc, 'pf-phone') : full(src, '')}</div>
       ${phoneSrc ? frame(src, 'pf-wide') + frame(phoneSrc, 'pf-phone') : frame(src, '')}</div>` : ''}
+    ${tagRow(a.tags)}
     ${sources ? `<section class="card artsources" id="sources"><h2>Sources <span class="sub">· ${a.citations.length}</span></h2>${sources}</section>` : ''}
     <details class="card arttext"><summary>📄 Read it as plain text</summary><article>${plain}</article></details>
     <p class="sub" style="margin-top:22px"><a href="/articles">More articles →</a>${viewer ? ' · <a href="/articles/new">Write your own</a>' : ''}</p>
@@ -2142,6 +2230,51 @@ function articleView({ viewer, mine, article, owner, src, phoneSrc, plain, sourc
   const flag = document.getElementById('flagbtn');
   if (flag) flag.onclick = () => OS.report({ type: 'page', pageId: ${json(a.id)}, what: 'the article “' + ${json(a.title)} + '”' });`;
   return layout({ title: a.title + ' — our-stuff.ca', viewer, body, script });
+}
+
+// ── posts ──
+// Write a post (or edit one) on a page of its own: the Create menu's Post
+// Search and browse hashtags
+function hashtags({ viewer, q }) {
+  const body = `<main class="page feedpage"><h1>Hashtags</h1>
+    <p class="sub">Add a # to a word in a post, an article or a description, like <b>#halifax</b>, and people can find it here.</p>
+    <section class="card tagpanel" id="tagpanel" aria-label="Hashtags"></section></main>`;
+  return layout({ title: 'Hashtags — our-stuff.ca', viewer, body, script: `MCPosts.tagPanel(document.getElementById('tagpanel'), { limit: 60, full: true, q: ${json(q || '')} });`, posts: true });
+}
+// hashtags under a page, business, article or game
+const tagRow = tags => (tags && tags.length ? `<div class="tagrow">${tags.map(t => `<a class="htag" href="/hashtag/${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>` : '');
+function postEditor({ viewer, mce, post, tag }) {
+  const body = `<main class="page feedpage">
+    <p><a class="sub" href="${post ? esc(post.url) : '/'}">← ${post ? 'Back to the post' : 'Front page'}</a></p>
+    <h1>${post ? 'Edit your post' : 'Write a post'}</h1>
+    <p class="sub">Up to 2,000 words, with photos, videos and a Flash2 movie if you like. Add #hashtags to help people find it. ${post ? '' : 'Free · posts are public on our-stuff.ca.'}</p>
+    <div id="composer"></div>
+  </main>`;
+  const script = `MCPosts.composer(document.getElementById('composer'), { post: ${json(post)}, mce: ${json(mce)}, tag: ${json(tag || '')}, focus: true, onDone: j => { location.href = j.url; } });`;
+  return layout({ title: (post ? 'Edit your post' : 'Write a post') + ' — our-stuff.ca', viewer, body, script, posts: true });
+}
+
+function postView({ viewer, mine, post }) {
+  const body = `<main class="page feedpage">
+    <p style="margin-bottom:12px"><a class="sub" href="/posts">← Posts</a></p>
+    ${post.hidden ? `<div class="card hiddenbox"><b>This post was removed by our moderators</b> and only you can see it.${post.hiddenReason ? ' Reason: ' + esc(post.hiddenReason) : ''} If you think this is a mistake, <a href="/rules#appeals">see how appeals work</a>.</div>` : ''}
+    <div id="post"></div>
+    ${mine ? `<div class="poacts"><a class="btn sm" href="${esc(post.url)}/edit">Edit post</a><button type="button" class="linkbtn danger" id="del">Delete post</button></div>`
+      : `<div class="pflag" id="report"><span>See something here that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
+      ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this post</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent(post.url + '#report')}">⚑ Sign in to report</a>`}</div>`}
+  </main>`;
+  const script = `
+  const POST = ${json(post)}, box = document.getElementById('post');
+  box.innerHTML = MCPosts.card(POST, { full: true }); MCPosts.live(box); MCPosts.comments(box.firstElementChild);
+  const flag = document.getElementById('flagbtn');
+  if (flag) flag.onclick = () => OS.report({ type: 'page', pageId: POST.id, what: 'this post by @' + (POST.owner ? POST.owner.username : '') });
+  const del = document.getElementById('del');
+  if (del) del.onclick = async () => {
+    if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Click again to delete for good'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete post'; }, 4000); return; }
+    try { await OS.api('DELETE', '/api/pages/' + POST.id); location.href = '/'; } catch (x) { OS.toast(x.message); }
+  };`;
+  const who = post.owner ? post.owner.name : 'A member';
+  return layout({ title: who + ': “' + post.name + '” — our-stuff.ca', viewer, body, script, posts: true });
 }
 
 function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, fee }) {
@@ -2182,7 +2315,7 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
         : viewer ? `<button class="btn ${following ? 'ghost' : 'primary'}" id="follow">${following ? 'Following ✓' : 'Follow'}</button>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`
         : `<a class="btn primary" href="/login?return=${encodeURIComponent(page.url)}">Sign in to follow</a>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`}</div>
     </div>
-    ${infoCard}${content}${contact}
+    ${infoCard}${tagRow(page.tags)}${content}${contact}
     ${mine ? '' : `<div class="pflag" id="report"><span>See something here that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
       ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this ' + K.one + '</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent(page.url + '#report')}">⚑ Sign in to report</a>`}</div>`}
   </main>`;
@@ -2208,4 +2341,4 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
   return layout({ title: page.name + ' — our-stuff.ca', viewer, body, script });
 }
 
-module.exports = { gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };
+module.exports = { hashtags, postEditor, postView, gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };

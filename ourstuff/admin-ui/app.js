@@ -73,7 +73,7 @@
       function () { toast('Account banned'); done(); });
   }
   function hidePage(p, done) {
-    var what = p.kind === 'business' ? 'business' : 'page';
+    var what = p.kind === 'business' ? 'business' : p.kind === 'post' ? 'post' : 'page';
     modal('<h2>Hide “' + esc(p.name) + '”</h2><p class="muted">The ' + what + ' disappears from our-stuff.ca, the directory and search. Its owner still sees it, with your reason, and can appeal. Open reports about it are closed.</p>' +
       '<label>Reason (the owner sees it)</label><input name="reason" maxlength="300" required placeholder="e.g. Sells counterfeit goods (rule 24)"><span data-submit="Hide ' + what + '" data-danger></span>',
       function (form) { return api('POST', '/pages/' + p.id + '/hide', { hidden: true, reason: form.reason.value }); },
@@ -128,14 +128,15 @@
 
   function repCard(f) {
     var t = f.target;
-    var typeLabel = f.type === 'message' ? 'Message' : f.type === 'page' ? (f.page && f.page.kind === 'business' ? 'Business' : 'Page') : 'Profile';
+    var typeLabel = f.type === 'message' ? 'Message' : f.type === 'comment' ? 'Comment' : f.type === 'page' ? (f.page && f.page.kind === 'business' ? 'Business' : f.page && f.page.kind === 'post' ? 'Post' : 'Page') : 'Profile';
     return '<div class="rep" data-id="' + f.id + '"><div><div class="top"><span class="pill ' + (f.status === 'open' ? 'warn' : 'dim') + '">' + typeLabel + '</span>' + (f.page && f.page.hidden ? '<span class="pill bad">hidden</span>' : '') + '<span class="reason">' + esc(REASONS[f.reason] || f.reason) + '</span><span class="muted small">reported ' + ago(f.createdAt) + (f.reporter ? ' by @' + esc(f.reporter.username || f.reporter.name) : '') + '</span></div>' +
       (t ? '<div style="margin-top:8px" class="row"><a href="#/users/' + t.id + '">' + who(t) + '</a>' + badges(Object.assign({}, t, { openReports: f.targetOpenReports })) + '</div>' : '<div class="muted">Account deleted</div>') + '</div><div></div>' +
       (f.snapshot ? '<div class="quote">' + esc(f.snapshot) + '</div>' : '') +
       (f.note ? '<div class="muted small" style="grid-column:1/-1">Reporter’s note: ' + esc(f.note) + '</div>' : '') +
       (f.status === 'open' ? '<div class="acts">' + (t ? '<a class="btn ghost sm" href="#/users/' + t.id + '">View user</a>' + (t.username ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + SITE + '/' + esc(t.username) + '">Open profile ↗</a>' : '') : '') +
         (f.type === 'message' && f.messageExists ? '<button class="btn ghost sm" data-a="delmsg">Delete message</button>' : '') +
-        (f.page ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.page.url) + '">Open ' + (f.page.kind === 'business' ? 'business' : 'page') + ' ↗</a>' + (f.page.hidden ? '' : '<button class="btn ghost sm" data-a="hidepage">Hide ' + (f.page.kind === 'business' ? 'business' : 'page') + '…</button>') : '') +
+        (f.type === 'comment' && f.commentExists ? '<button class="btn ghost sm" data-a="delcom">Delete comment</button>' : '') +
+        (f.page ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.page.url) + '">Open ' + (f.page.kind === 'business' ? 'business' : f.page.kind === 'post' ? 'post' : 'page') + ' ↗</a>' + (f.page.hidden || f.type === 'comment' ? '' : '<button class="btn ghost sm" data-a="hidepage">Hide ' + (f.page.kind === 'business' ? 'business' : f.page.kind === 'post' ? 'post' : 'page') + '…</button>') : '') +
         (t && t.role !== 'superadmin' ? '<button class="btn ghost sm" data-a="warn">Warn…</button>' + (t.banned ? '' : '<button class="btn danger sm" data-a="ban">Ban…</button>') : '') +
         '<button class="btn sm" data-a="dismiss">Dismiss</button><button class="btn ghost sm" data-a="done">Mark handled</button></div>'
         : '<div class="acts muted small">' + (f.status === 'dismissed' ? 'Dismissed' : 'Handled') + ' by ' + esc(f.resolvedBy) + ' ' + ago(f.resolvedAt) + (f.resolution ? ' — ' + esc(f.resolution) : '') + '</div>') + '</div>';
@@ -149,8 +150,8 @@
       if (a === 'hidepage') return hidePage(f.page, again);
       if (a === 'ban') return banUser(f.target, f.id, again);
       b.disabled = true;
-      var p = a === 'delmsg' ? api('POST', '/flags/' + f.id + '/delete-message') : api('POST', '/flags/' + f.id + '/resolve', { status: a === 'done' ? 'actioned' : 'dismissed' });
-      p.then(function () { toast(a === 'delmsg' ? 'Message deleted' : a === 'done' ? 'Marked handled' : 'Report dismissed'); refreshCount(); again(); }, function (err) { toast(err.message); b.disabled = false; });
+      var p = a === 'delmsg' ? api('POST', '/flags/' + f.id + '/delete-message') : a === 'delcom' ? api('POST', '/flags/' + f.id + '/delete-comment') : api('POST', '/flags/' + f.id + '/resolve', { status: a === 'done' ? 'actioned' : 'dismissed' });
+      p.then(function () { toast(a === 'delmsg' ? 'Message deleted' : a === 'delcom' ? 'Comment deleted' : a === 'done' ? 'Marked handled' : 'Report dismissed'); refreshCount(); again(); }, function (err) { toast(err.message); b.disabled = false; });
     });
   }
 
@@ -244,7 +245,7 @@
         '<div class="cols"><div><h2 style="margin-bottom:8px">Reports about them</h2><div class="card" id="u-reps">' + (d.reports.length ? d.reports.map(repCard).join('') : '<div class="empty">No reports.</div>') + '</div></div>' +
         '<div><h2 style="margin-bottom:8px">Warnings</h2><div class="card list">' + (d.warnings.length ? d.warnings.map(function (w) { return '<div><div class="small muted">' + when(w.at) + ' · by ' + esc(w.by) + ' · ' + (w.rescindedAt ? '<span class="pill ok">withdrawn after appeal</span>' : w.acknowledgedAt ? 'seen ' + ago(w.acknowledgedAt) : '<b>not seen yet</b>') + '</div><div' + (w.rescindedAt ? ' style="text-decoration:line-through;color:#999"' : '') + '>' + esc(w.message) + '</div></div>'; }).join('') : '<div class="empty">No warnings.</div>') + '</div></div></div>' +
         (d.pages.length ? '<div class="section"><h2>Pages & businesses</h2><div class="card tbl"><table><thead><tr><th>Name</th><th>Kind</th><th>Followers</th><th>Views</th><th></th></tr></thead><tbody id="u-pages">' +
-          d.pages.map(function (p) { return '<tr data-pid="' + p.id + '"><td><a target="_blank" rel="noopener" href="' + esc(p.url) + '">' + esc(p.name) + ' ↗</a>' + (p.hidden ? ' <span class="pill bad">hidden</span>' : '') + '</td><td>' + (p.kind === 'business' ? 'Business' : p.kind === 'article' ? 'Article' : p.kind === 'game' ? 'Game' : 'Page') + '</td><td>' + p.followers + '</td><td>' + p.views + '</td>' +
+          d.pages.map(function (p) { return '<tr data-pid="' + p.id + '"><td><a target="_blank" rel="noopener" href="' + esc(p.url) + '">' + esc(p.name) + ' ↗</a>' + (p.hidden ? ' <span class="pill bad">hidden</span>' : '') + '</td><td>' + (p.kind === 'business' ? 'Business' : p.kind === 'article' ? 'Article' : p.kind === 'game' ? 'Game' : p.kind === 'post' ? 'Post' : 'Page') + '</td><td>' + p.followers + '</td><td>' + p.views + '</td>' +
             '<td>' + (p.hidden ? '<button class="btn ghost sm" data-unhide>Unhide</button>' : '<button class="btn ghost sm" data-hide>Hide…</button>') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' : '') +
         (d.appeals.length ? '<div class="section"><h2>Appeals</h2><div class="card" id="u-apps">' + d.appeals.map(appCard).join('') + '</div></div>' : '') +
         (CAN.deleteAccounts && !self ? '<div class="section"><h2>Delete account</h2><div class="card pad dangerzone"><p>Permanently deletes this account on our-stuff.ca and magiccatengine.com — their profile, projects, Flash2 movies, pages and businesses, uploads, friends, messages, likes, follows, reports and appeals. Any subscription is cancelled. A backup is saved on the server; IP bans stay.</p><button class="btn danger" id="a-delete">Delete this account…</button></div></div>' : '') +

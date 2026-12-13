@@ -16,6 +16,8 @@ const Message    = require('../models/Message');
 const Friendship = require('../models/Friendship');
 const { Flag, Warning, IpBan, AuditLog, Appeal } = require('../models/Moderation');
 const { Page } = require('../models/Page');
+const Comment = require('../models/Comment');
+const Comments = require('../lib/comments');
 const { urlOf: urlOfPage } = require('../lib/pages');
 const mod = require('../lib/moderation');
 const { deleteAccount } = require('../lib/deleteAccount');
@@ -132,6 +134,7 @@ async function flagsOut(rows) {
   const users = new Map((await User.find({ _id: { $in: ids } }).lean()).map(u => [String(u._id), u]));
   const msgIds = rows.filter(f => f.messageId).map(f => f.messageId);
   const live = new Set((await Message.find({ _id: { $in: msgIds } }, '_id').lean()).map(m => String(m._id)));
+  const liveC = new Set((await Comment.find({ _id: { $in: rows.filter(f => f.commentId).map(f => f.commentId) } }, '_id').lean()).map(c => String(c._id)));
   const reports = await Flag.aggregate([{ $match: { targetUser: { $in: rows.map(f => f.targetUser) }, status: 'open' } }, { $group: { _id: '$targetUser', n: { $sum: 1 } } }]);
   const openBy = new Map(reports.map(r => [String(r._id), r.n]));
   const pages = new Map((await Page.find({ _id: { $in: rows.filter(f => f.pageId).map(f => f.pageId) } }, 'kind slug name hidden').lean()).map(p => [String(p._id), p]));
@@ -141,6 +144,7 @@ async function flagsOut(rows) {
       id: String(f._id), type: f.type, reason: f.reason, note: f.note || '', snapshot: f.snapshot || '', status: f.status,
       createdAt: f.createdAt, resolvedBy: f.resolvedBy || '', resolvedAt: f.resolvedAt || null, resolution: f.resolution || '',
       messageId: f.messageId ? String(f.messageId) : null, messageExists: f.messageId ? live.has(String(f.messageId)) : null,
+      commentExists: f.commentId ? liveC.has(String(f.commentId)) : null,
       page: f.pageId && pages.get(String(f.pageId)) ? (p => ({ id: String(p._id), kind: p.kind, name: p.name, hidden: !!p.hidden, url: SITE_URL + urlOfPage(p) }))(pages.get(String(f.pageId))) : null,
       target: t ? userOut(t) : null, targetOpenReports: openBy.get(String(f.targetUser)) || 0,
       reporter: r ? { id: String(r._id), username: r.username, name: r.name } : null,
@@ -170,13 +174,22 @@ api.post('/flags/:id/delete-message', need('moderate'), asyncH(async (req, res) 
   res.json({ ok: true });
 }));
 
+api.post('/flags/:id/delete-comment', need('moderate'), asyncH(async (req, res) => {
+  const f = validId(req.params.id) && await Flag.findById(req.params.id);
+  if (!f || !f.commentId) return res.status(404).json({ error: 'Report not found' });
+  const c = await Comment.findById(f.commentId); if (c) await Comments.remove(c);
+  await Flag.updateMany({ commentId: f.commentId, status: 'open' }, { status: 'actioned', resolution: 'Comment deleted', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  mod.audit(req.staff, 'delete-comment', f.commentId, f.snapshot);
+  res.json({ ok: true });
+}));
+
 // Hide (or bring back) a member's page or business
 api.post('/pages/:id/hide', need('moderate'), asyncH(async (req, res) => {
   const p = validId(req.params.id) && await Page.findById(req.params.id);
   if (!p) return res.status(404).json({ error: 'Page not found' });
   const hidden = req.body.hidden !== false, reason = String(req.body.reason || '').trim().slice(0, 300);
   await Page.updateOne({ _id: p._id }, hidden ? { hidden: true, hiddenReason: reason || 'Breaks our rules', hiddenBy: req.staff.email } : { hidden: false, $unset: { hiddenReason: 1, hiddenBy: 1 } });
-  if (hidden) await Flag.updateMany({ pageId: p._id, status: 'open' }, { status: 'actioned', resolution: (p.kind === 'business' ? 'Business' : 'Page') + ' hidden', resolvedBy: req.staff.email, resolvedAt: new Date() });
+  if (hidden) await Flag.updateMany({ pageId: p._id, status: 'open' }, { status: 'actioned', resolution: (p.kind === 'business' ? 'Business' : p.kind === 'post' ? 'Post' : 'Page') + ' hidden', resolvedBy: req.staff.email, resolvedAt: new Date() });
   mod.audit(req.staff, hidden ? 'page-hide' : 'page-unhide', urlOfPage(p), reason);
   res.json({ ok: true });
 }));

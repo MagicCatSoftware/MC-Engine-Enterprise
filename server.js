@@ -2212,6 +2212,19 @@ app.get('/flash', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.send(injectBeforeBodyEnd(titled, flashCloudBarHTML()));
 });
+// "Build a Flash2 movie" from an our-stuff.ca post: opens the studio signed in as the member who
+// clicked (a one-time signed pass, as for /ai-profile below), so the movie is saved to their account.
+app.get('/flash/start', async (req, res, next) => {
+  try {
+    const asId = req.query.as ? require('./lib/handoff').verify(req.query.as) : null;
+    if (asId && (!req.user || String(req.user._id) !== asId)) {
+      const member = await User.findById(asId);
+      if (member && !moderation.isBanned(member))
+        await new Promise((ok, no) => req.login(member, { keepSessionInfo: true }, e => (e ? no(e) : ok())));
+    }
+    res.redirect('/flash');
+  } catch (e) { next(e); }
+});
 app.get('/studio', (req, res) => res.redirect(301, '/flash'));
 
 app.get('/flash/play/:id', async (req, res) => {
