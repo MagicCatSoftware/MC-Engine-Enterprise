@@ -299,7 +299,7 @@ button.likebtn:hover,a.likebtn:hover{border-color:#f3b4ae;color:var(--red)}
 .mstill{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;color:#ddd;text-decoration:none;font-size:14px;font-weight:700}.mstill iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}.mstill>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px}.mstill i{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
 .mgrid{margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.mcard{padding:12px 12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.mcard .mstill{width:100%;margin-bottom:8px}.mcard .pname{text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcard .btn{margin-top:8px}
 .mvhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.mvhead h1{overflow-wrap:anywhere}.mvname{font:inherit;font-size:24px;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:12px;width:min(480px,100%)}.mvacts{margin-top:14px}.gframe.tall iframe{aspect-ratio:9/16;max-width:420px;margin:0 auto;display:block}
-.mlen{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mlen legend{font-weight:700;margin-bottom:8px;padding:0}.mlen label{position:relative;display:block;margin:0;cursor:pointer}.mlen input{position:absolute;opacity:0;width:1px;height:1px}.mlen label span{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:400;color:var(--dim)}.mlen b{display:block;color:var(--ink);font-size:16px}.mlen input:checked+span{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff7f6}.mlen input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}@media (max-width:520px){.mlen{grid-template-columns:1fr}}.pofa{display:flex;gap:8px;flex-wrap:wrap}
+.mlen{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mlen.mshape{grid-template-columns:repeat(2,1fr)}.mlen legend{font-weight:700;margin-bottom:8px;padding:0}.mlen label{position:relative;display:block;margin:0;cursor:pointer}.mlen input{position:absolute;opacity:0;width:1px;height:1px}.mlen label span{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:400;color:var(--dim)}.mlen b{display:block;color:var(--ink);font-size:16px}.mlen input:checked+span{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff7f6}.mlen input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}@media (max-width:520px){.mlen{grid-template-columns:1fr}}.pofa{display:flex;gap:8px;flex-wrap:wrap}
 .pobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .poadd{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:999px;background:#f4f4f4;font:inherit;font-size:14.5px;font-weight:700;color:#333;cursor:pointer;white-space:nowrap}.poadd:hover{background:#eaeaea}.poadd.on{background:#fff1ef;color:var(--red)}.poadd input{position:absolute;width:1px;height:1px;opacity:0}.poadd:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .pocount{margin-left:auto;font-size:13.5px;color:var(--dim);visibility:hidden;white-space:nowrap}.pocount.some{visibility:visible}.pocount.over{color:var(--danger);font-weight:800}.pogo:disabled{opacity:.45;cursor:default}.poerr{margin:6px 0 0;min-height:0}.poerr:empty{display:none}
@@ -342,6 +342,12 @@ a.htag{color:var(--accent);text-decoration:none;font-weight:700}a.htag:hover{tex
 .fprev.empty .plogo{width:52px!important;height:52px!important;font-size:22px!important}
 .fposter .plogo,.fprev.empty .plogo{width:64px;height:64px;font-size:28px}
 .fprev.live .fposter{display:none}
+.fprev.app-tall{aspect-ratio:2/3;width:min(100%,480px,calc((100vh - 150px) * 2 / 3));margin:0 auto}
+.appbox{position:relative;display:flex;align-items:center;gap:16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fafafa;color:var(--ink);text-decoration:none}.appbox:hover{border-color:#bbb}
+.appshot{position:relative;flex:none;overflow:hidden;border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14)}.appshot.tall{width:130px;aspect-ratio:2/3}.appshot.wide{width:min(260px,46%);aspect-ratio:16/9}.appshot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.appsay{min-width:0;display:grid;gap:8px;justify-items:start}.appsay b{font:600 20px/1.2 Fredoka,system-ui,sans-serif;overflow-wrap:anywhere}.appsay .sub{font-size:14px}
+.agrid{margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.acard{padding:0;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);min-width:0}.acard:hover{border-color:#bbb}.acard .shot{height:270px;background:#eceef1;display:grid;place-items:center;overflow:hidden}.acard .appshot.tall{width:160px}.acard .appshot.wide{width:calc(100% - 28px)}.acard .ainfo{padding:12px 16px 16px;display:grid;gap:3px}.acard b{font:600 18px/1.25 Fredoka,system-ui,sans-serif;overflow-wrap:anywhere}.acard p{font-size:14.5px;color:var(--dim);overflow-wrap:anywhere}
+.mstill.app{aspect-ratio:1;background:#eceef1}.mstill.app iframe{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}.gframe.app-tall{background:#eceef1}.gframe.app-tall iframe{aspect-ratio:2/3;width:min(100%,480px,calc((100vh - 170px) * 2 / 3));margin:0 auto}
 .ffoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ffoot .btn{margin-left:auto}
 .feedmore{text-align:center;color:var(--dim);padding:26px 0 10px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid #ddd;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:6px}
@@ -364,6 +370,11 @@ a.htag{color:var(--accent);text-decoration:none;font-weight:700}a.htag:hover{tex
 .feebox{display:flex;flex-direction:column;gap:4px;padding:16px 18px;margin:14px 0;background:#fff8e6;border-color:#f1dca6}
 .feebox b{font-size:16.5px}.feebox span{color:var(--dim)}.feebox .eacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.feebox .eacts .hint{margin:0;min-height:0}
 .feebox.due{background:#fff4f2;border-color:#f3cdc7}.feebox.good{background:#eefaf1;border-color:#bfe5c9}
+.costline{font-size:14px}.payopts{display:flex;flex-direction:column;gap:10px;margin:16px 0 12px}.payopts .btn{justify-content:center;text-align:center}
+.plancard{padding:26px;margin-top:18px}.plancard .btn.ghost,.payopts .btn.ghost{background:#fff;color:var(--ink);border:1px solid #cfcfcf}.planprice{font-size:44px;font-weight:800;line-height:1;margin:6px 0 2px}.planprice small{font-size:16px;font-weight:400;color:var(--dim)}
+.planlist{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}.planlist li{position:relative;padding-left:24px}.planlist li::before{content:'✓';color:var(--ok);font-weight:800;position:absolute;left:0}
+.planrow{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.planrow:first-of-type{border-top:0}.planrow b{display:block}.planrow .sub{margin:0;font-size:14px}
+.planbar{height:6px;border-radius:9px;background:#ececec;overflow:hidden;margin-top:8px;max-width:340px}.planbar i{display:block;height:100%;background:var(--ok)}
 .bizinfo{margin-top:16px;padding:20px 22px}
 .bdesc{font-size:17px;margin-bottom:14px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px}
@@ -491,7 +502,8 @@ const OS = {
     if (!r.ok) {
       if (j.code === 'LOGIN') location.href = '/login?return=' + encodeURIComponent(location.pathname);
       if (j.code === 'BANNED' || j.code === 'IP_BANNED') location.reload(); // shows the suspension page, with its appeal link
-      throw new Error(j.error || 'Request failed');
+      if (j.offer) OS.paywall(j);
+      throw Object.assign(new Error(j.error || 'Request failed'), { pay: j.pay });
     }
     return j;
   },
@@ -558,7 +570,7 @@ if (OS.me && OS.me.hasUsername && window.EventSource) {
   ['message', 'friends', 'read', 'presence', 'contact', 'game', 'movie', 'comment', 'room', 'radio', 'streamlive'].forEach(t => es.addEventListener(t, e => OS.emit(t, JSON.parse(e.data))));
   OS.on('contact', c => { OS.badges(); OS.toast('New message from ' + c.name + ' via your profile'); });
   OS.on('game', g => { if (location.pathname === g.url) return; OS.toast(g.failed ? '🎮 “' + g.name + '” couldn’t be made — open it to try again' : '🎮 “' + g.name + '” is ' + (g.changed ? 'updated' : 'ready to play') + '!'); });
-  OS.on('movie', m => { if (location.pathname === m.url) return; OS.toast(m.failed ? '🎬 “' + m.name + '” couldn’t be made — open it in your movies to try again' : '🎬 “' + m.name + '” is ' + (m.changed ? 'updated' : 'ready') + ' — it’s in your movies!'); });
+  OS.on('movie', m => { if (location.pathname === m.url) return; OS.toast(m.failed ? '⚡ “' + m.name + '” couldn’t be made — open it in your apps to try again' : '⚡ “' + m.name + '” is ' + (m.changed ? 'updated' : 'ready') + ' — it’s in your apps!'); });
   OS.on('comment', c => OS.toast('💬 ' + c.name + ' commented on ' + (c.on || 'your post') + ': “' + c.preview + '”'));
   OS.on('streamlive', s => { if (!location.pathname.startsWith(s.url)) OS.notice(s.name + ' is live', s.title, 'Watch', () => { location.href = s.url; }); });
   // (the chat dock, when present, shows new messages itself)
@@ -612,6 +624,20 @@ OS.modal = function (html) {
   document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
   return { el: m, close };
 };
+// Something that has to be paid for: the plan, or just one. It's paid in a new tab, so nothing written here is lost.
+OS.paywall = function (j) {
+  const o = j.offer, d = OS.modal('<h2>' + (o.plan ? 'Get the plan' + (o.one ? ', or just this one' : '') : 'Buy one more') + '</h2><p class="sub">' + OS.esc(j.error || j.text) + '</p>' +
+    '<div class="payopts">' + (o.plan ? '<a class="btn primary" target="_blank" href="/plan/pay/plan">Get the plan · ' + o.plan + ' a month</a>' : '') + (o.one ? '<a class="btn ' + (o.plan ? 'ghost' : 'primary') + '" target="_blank" href="/plan/pay/' + j.pay + '">Buy one ' + OS.esc(o.name) + ' · ' + o.one + '</a>' : '') + '</div>' +
+    '<p class="hint" id="pwsay" role="status">Prices are in Canadian dollars. You pay with Stripe in a new tab. <a href="/plan" target="_blank">What’s in the plan?</a></p><div class="rpacts"><button type="button" class="linkbtn" data-close>Not now</button></div>');
+  const say = d.el.querySelector('#pwsay'), kind = j.pay === 'plan' ? '' : j.pay; let t;
+  const look = async () => {
+    if (!d.el.isConnected) { if (OS.paywallClosed) { const f = OS.paywallClosed; OS.paywallClosed = null; f(); } return; }
+    if (d.paying && !document.hidden) try { const s = await (await fetch('/api/plan?check=1', { credentials: 'same-origin' })).json(); if (kind ? s.items && s.items[kind].left > 0 : s.active) { say.className = 'hint good'; say.textContent = '✓ All set. Close this and press the button again.'; d.el.querySelector('.payopts').remove(); d.el.querySelector('[data-close]').textContent = 'Close'; d.paying = false; } } catch (x) {}
+    setTimeout(look, d.paying ? 3000 : 400);
+  };
+  d.el.querySelector('.payopts').addEventListener('click', e => { if (!e.target.closest('a')) return; d.paying = true; say.textContent = 'Pay in the new tab, then come back here. What you’ve written is safe.'; });
+  look();
+};
 // opts: { type: 'profile' | 'message', username, messageId, what }
 OS.report = function (opts) {
   const d = OS.modal('<h2>Report ' + OS.esc(opts.what) + '</h2><p class="sub">Reports are private — the person won’t know who sent it. Our team reviews every report against our <a href="/rules" target="_blank">rules</a>.</p>' +
@@ -647,7 +673,7 @@ if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/appeals/updates').then(funct
 }).catch(() => {});
 `;
 
-const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/posts">Posts</a><a href="/hashtags">Hashtags</a><a href="/chatrooms">Chatrooms</a><a href="/streams">Streams</a><a href="/radio">Radio</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/articles">Articles</a><a href="/games">Games</a><a href="/rules">Rules</a></footer>`;
+const FOOTER = `<footer class="foot"><b>our-stuff<span>.ca</span></b><span><svg class="leaf" viewBox="-2015 -2000 4030 4030" aria-hidden="true"><path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/></svg> A Canadian Social Media Experience</span><span>Profiles built with <a href="https://magiccatengine.com" target="_blank" rel="noopener">Magic Cat Engine</a></span><a href="/our-story">Our story</a><a href="/posts">Posts</a><a href="/hashtags">Hashtags</a><a href="/chatrooms">Chatrooms</a><a href="/streams">Streams</a><a href="/radio">Radio</a><a href="/apps">Apps</a><a href="/pages">Pages</a><a href="/business">Businesses</a><a href="/articles">Articles</a><a href="/games">Games</a><a href="/plan">Plan &amp; prices</a><a href="/rules">Rules</a></footer>`;
 
 function avatarHTML(u, cls) {
   const initial = esc(((u.name || u.username || '?').trim()[0] || '?').toUpperCase());
@@ -678,7 +704,7 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter, post
           <a role="menuitem" href="/business/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg>Business</a>
           <a role="menuitem" href="/pages/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Page</a>
           <a role="menuitem" href="/games/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>Game</a>
-          <a role="menuitem" href="/movies/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Flash2 movie</a>
+          <a role="menuitem" href="/apps/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>Flash2 app</a>
           <a role="menuitem" href="/chatrooms/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h13v9H8l-5 4z"/><path d="M19 9h2v11l-4-3h-6v-1"/></svg>Chatroom</a>
           <a role="menuitem" href="/streams/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></svg>Live stream</a>
           <a role="menuitem" href="/radio/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4z"/><path d="M7 10l10-6"/><circle cx="15.5" cy="15" r="2.2"/><path d="M7.5 13.5h3M7.5 16.5h3"/></svg>Radio station</a>
@@ -690,8 +716,9 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter, post
           <a role="menuitem" href="/chatrooms"${active === 'rooms' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h13v9H8l-5 4z"/><path d="M19 9h2v11l-4-3h-6v-1"/></svg>Chatrooms</a>
           <a role="menuitem" href="/streams"${active === 'streams' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></svg>Streams</a>
           <a role="menuitem" href="/radio"${active === 'radio' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4z"/><path d="M7 10l10-6"/><circle cx="15.5" cy="15" r="2.2"/><path d="M7.5 13.5h3M7.5 16.5h3"/></svg>Radio</a>
-          <a role="menuitem" href="/movies"${active === 'movies' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Movies</a>
+          <a role="menuitem" href="/apps/mine"${active === 'movies' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>Your apps</a>
           <a role="menuitem" href="/analytics"${active === 'analytics' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+          <a role="menuitem" href="/plan"${active === 'plan' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 10h18M7 15h4"/></svg>Your plan</a>
           <hr><a role="menuitem" href="#" data-signout><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>Sign out</a>
         </div></div>`
       : viewer ? `<a class="nl" href="/get-started">Get started</a><a class="nl" href="#" data-signout>Sign out</a>` : `<a class="nl nlrooms${active === 'rooms' ? ' on' : ''}" href="/chatrooms">Chatrooms</a><a class="nl nlrooms${active === 'streams' ? ' on' : ''}" href="/streams">Streams</a><a class="nl nlrooms${active === 'radio' ? ' on' : ''}" href="/radio">Radio</a><a class="nl getstarted${active === 'start' ? ' on' : ''}" href="/get-started">Get started</a>` + googleButton(active === 'start' ? '/login?return=%2Fget-started' : '/login', 'Sign in')}
@@ -748,13 +775,14 @@ function aiBuildSection(signedIn) {
       </div><p class="hint" id="aiUp"></p>`
       : `<div class="aisignin">📸 🎵 🎬 <a href="/login?return=%2Fget-started%23ai-build">Sign in</a> to add your photos, music and videos to your profile.</div>`}
       <div class="aiacts"><button class="btn primary" id="ai-go">✨ Build my profile with AI</button>
-        <span class="hint" id="ai-hint">Free · 5 AI designs a day${signedIn ? ' · Magic Cat Engine builds it for you, start to finish' : ' · you’ll sign in with Google first'}</span></div>
+        <span class="hint" id="ai-hint">${signedIn ? 'Magic Cat Engine builds it for you, start to finish' : 'Your first one is free · you’ll sign in with Google first'}</span></div>
     </section>`;
 }
 function aiBuildScript(mce) {
   return `
   (function () {
     const ta = document.getElementById('ai-prompt'), go = document.getElementById('ai-go'), hint = document.getElementById('ai-hint'), START = ta.value;
+    if (OS.me && OS.me.hasUsername) OS.api('GET', '/api/pages/ai-quota').then(q => { if (!hint.classList.contains('bad')) hint.textContent = q.text; }, () => {});
     // click a [placeholder] to select it, ready to type over
     ta.addEventListener('click', () => {
       const v = ta.value, p = ta.selectionStart, a = v.lastIndexOf('[', p), b = v.indexOf(']', a);
@@ -771,6 +799,7 @@ function aiBuildScript(mce) {
         return;
       }
       if (uploading) { hint.textContent = 'Just a moment — your files are still uploading.'; hint.className = 'hint bad'; return; }
+      if (OS.me && OS.me.hasUsername) { const q = await OS.api('GET', '/api/pages/ai-quota').catch(() => null); if (q && q.offer) { hint.textContent = q.text; hint.className = 'hint bad'; OS.paywall(q); return; } }
       go.disabled = true; go.textContent = 'Opening Magic Cat Engine…';
       // signed in here: send a pass saying who you are, so it's built in your account — not whoever
       // this browser happens to be signed in as on magiccatengine.com
@@ -929,7 +958,7 @@ function home({ viewer, mce, signinFailed, tab, tag }) {
     <div class="chips" id="tsort" role="group" aria-label="Sort"><button class="chip on" data-o="new">Latest</button><button class="chip" data-o="top">Popular</button></div>` : `<div class="feedhead">
       <div><h1>${signedIn ? 'Hi, ' + esc(viewer.name.split(' ')[0]) + ' — here’s what’s new' : 'Fresh on our-stuff.ca'}</h1>
         <p class="sub">Posts, pages, articles and games, made by people all around.</p></div>
-      <div class="feedacts">${signedIn ? '<a class="btn sm primary" href="/posts/new" id="newpost">+ Post</a><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a><a class="btn sm" href="/movies/new">+ Flash2 movie</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
+      <div class="feedacts">${signedIn ? '<a class="btn sm primary" href="/posts/new" id="newpost">+ Post</a><a class="btn sm" href="/pages/new">+ Page</a><a class="btn sm" href="/business/new">+ Business</a><a class="btn sm" href="/articles/new">+ Article</a><a class="btn sm" href="/games/new">+ Game</a><a class="btn sm" href="/apps/new">+ Flash2 app</a>' : '<a class="btn primary" href="/get-started">Get started</a>'}</div>
     </div>`}
     ${signinFailed ? '<p class="hint bad">Sign-in didn\'t complete. Please try again.</p>' : ''}
     ${signedIn && !tag ? '<div id="composer"></div>' : ''}
@@ -972,7 +1001,7 @@ function home({ viewer, mce, signinFailed, tab, tag }) {
         '<div class="fwhen">' + (p.kind === 'article' ? 'wrote an article' : p.kind === 'game' ? 'made a game' : 'created a ' + (biz ? 'business' : 'page')) + ' · <time datetime="' + when.toISOString() + '" title="' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }) + '">' + ago(p.createdAt) + '</time></div></div></header>' +
       '<a class="ftitle" href="' + OS.esc(p.url) + '">' + logo + '<div style="min-width:0"><div class="fname">' + OS.esc(p.name) + '</div><div class="puser">' + (biz ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : p.kind === 'article' ? 'Article · ' + (p.minutes || 1) + ' min read' : p.kind === 'game' ? '🎮 Game' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + ' · our-stuff.ca' + OS.esc(p.url) + '</div></div></a>' +
       (p.description ? '<p class="fdesc">' + MCPosts.textHTML(p.description) + '</p>' : '') + chips +
-      (p.src ? '<div class="fprev" data-src="' + OS.esc(p.src) + '"><a class="fposter" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (p.kind === 'game' ? '🎮 Play' : p.source === 'flash' ? '⚡ Flash2 movie' : 'Magic Cat Engine page') + '</span></a></div>'
+      (p.app ? MCPosts.appBox(p) : p.src ? '<div class="fprev" data-src="' + OS.esc(p.src) + '"><a class="fposter" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (p.kind === 'game' ? '🎮 Play' : p.source === 'flash' ? '⚡ Flash2' : 'Magic Cat Engine page') + '</span></a></div>'
         : '<a class="fprev empty" href="' + OS.esc(p.url) + '">' + logo + '<span>' + (biz ? 'Visit the business →' : 'Coming soon') + '</span></a>') +
       '<footer class="ffoot">' + likeHTML(p) + '<span class="sub">' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span><a class="btn sm" href="' + OS.esc(p.url) + '">Open →</a></footer>' +
     '</article>';
@@ -1436,7 +1465,7 @@ function profile({ viewer, user, mce }) {
       (p.logo ? '<img class="plogo" src="' + OS.esc(p.logo) + '" alt="">' : '<span class="plogo">' + OS.esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>') +
       '<div style="min-width:0"><div class="pname">' + OS.esc(p.name) + '</div><div class="puser">' + (p.kind === 'business' ? 'Business' + (p.category ? ' · ' + OS.esc(p.category) : '') : p.kind === 'article' ? 'Article · ' + (p.minutes || 1) + ' min read' : p.kind === 'game' ? '🎮 Game' + (p.category ? ' · ' + OS.esc(p.category) : '') : 'Page') + '</div></div></div>' +
       '<div class="pmeta"><span class="plikes">♥ ' + (p.likes || 0) + '</span><span>' + p.followers + ' follower' + (p.followers === 1 ? '' : 's') + '</span></div></a>').join('')
-      : '<div class="card empty" style="grid-column:1/-1">Make a page for a project, club or Flash2 movie — or a page for your business.</div>';
+      : '<div class="card empty" style="grid-column:1/-1">Make a page for a project, club or Flash2 app — or a page for your business.</div>';
   }).catch(() => {});
   // their posts, newest first
   (function () {
@@ -1623,7 +1652,7 @@ function appeal({ viewer, state }) {
 
 // ── Pages and businesses ──────────────────────────────────────────────────────
 const KIND_TXT = {
-  page: { one: 'page', many: 'pages', Title: 'Pages', path: '/pages', blurb: 'Pages people made for their projects, clubs, art and Flash2 movies.' },
+  page: { one: 'page', many: 'pages', Title: 'Pages', path: '/pages', blurb: 'Pages people made for their projects, clubs, art and Flash2 apps.' },
   business: { one: 'business', many: 'businesses', Title: 'Businesses', path: '/business', blurb: 'Local shops, makers and services — find them, follow them and get in touch.' },
   game: { one: 'game', many: 'games', Title: 'Games', path: '/games', blurb: 'Games made by people all around — each one designed by AI from a member’s idea, and playable right here.', a: 'a game', create: 'Make a game' },
   article: { one: 'article', many: 'articles', Title: 'Articles', path: '/articles', blurb: 'Stories, guides and thoughts from people all around — each one an interactive Flash2 read.', a: 'an article', create: 'Write an article' },
@@ -1675,16 +1704,7 @@ const SITE_JS = `
   const siteVal = () => (siteIn ? siteIn.value.trim() : '');
   const siteOk = () => !siteVal() || /^(https?:\\/\\/)?[^\\s\\/.]+(\\.[^\\s\\/.]+)+(\\/\\S*)?$/i.test(siteVal());`;
 
-function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
-  fee = fee || { text: '$5 CAD', free: false, days: 2 };
-  const KT = KIND_TXT[kind];
-  // the publishing fee: where an unpaid page stands (see lib/pageFees.js)
-  const ps = page && page.payState;
-  const payCard = !ps ? '' : ps === 'paid'
-    ? `<div class="card feebox good" id="payCard"><b>🎉 Payment received — your ${KT.one} is live!</b><span>${page.aiPending ? 'Building it with AI now — this takes about half a minute…' : 'Thanks! A receipt is on its way to your email.'}</span></div>`
-    : `<div class="card feebox due" id="payCard"><b>${ps === 'cancelled' ? 'Payment cancelled — nothing was charged.' : ps === 'pending' ? 'Waiting for Stripe to confirm your payment…' : '💳 Not published yet — only you can see it.'}</b>
-        <span>${ps === 'pending' ? 'This usually takes a few seconds.' : `Pay ${esc(fee.text)} once to publish it.`} Unpaid ${KT.many} are removed after ${fee.days} days.</span>
-        <div class="eacts" style="margin-top:6px">${ps === 'pending' ? '<button type="button" class="btn primary" onclick="location.href=location.pathname">Check again</button>' : `<button type="button" class="btn primary" id="payBtn">Pay ${esc(fee.text)} with Stripe</button>`}<span class="hint" id="payErr"></span></div></div>`;
+function pageEditor({ viewer, kind, page, categories, days, mce, cost }) {
   const K = KIND_TXT[kind], biz = kind === 'business', info = page ? page.info : { hours: [] };
   const hoursRows = days.map((d, i) => { const h = (info.hours || []).find(x => x.day === i) || {};
     return `<div class="hrow" data-day="${i}"><span>${esc(d)}</span><input type="time" name="open" value="${esc(h.open || '')}" aria-label="${esc(d)} opens"><span>–</span><input type="time" name="close" value="${esc(h.close || '')}" aria-label="${esc(d)} closes"><label><input type="checkbox" name="closed"${h.closed ? ' checked' : ''}> Closed</label></div>`; }).join('');
@@ -1700,16 +1720,16 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
         <label>Opening hours <span class="muted">(leave a day empty to not show it)</span></label><div class="hours">${hoursRows}</div>
       </section>` : '';
   const contentSec = page ? `
-      <section class="card esec"><h2>What your ${K.one} shows</h2><p class="sub">Pick one of your Flash2 movies or a page you built in Magic Cat Engine — you can switch any time.</p>
+      <section class="card esec"><h2>What your ${K.one} shows</h2><p class="sub">Pick one of your Flash2 apps or a page you built in Magic Cat Engine — you can switch any time.</p>
         <div class="srcopts">
-          <label class="srcopt"><input type="radio" name="source" value="flash"${page.content.source === 'flash' ? ' checked' : ''}><b>⚡ A Flash2 movie</b><span>Plays full-width on your ${K.one}.</span></label>
+          <label class="srcopt"><input type="radio" name="source" value="flash"${page.content.source === 'flash' ? ' checked' : ''}><b>⚡ A Flash2 app</b><span>Plays full-width on your ${K.one}.</span></label>
           <label class="srcopt"><input type="radio" name="source" value="project"${page.content.source === 'project' ? ' checked' : ''}><b>🐈 A Magic Cat Engine page</b><span>Any page you built or made with AI in the editor.</span></label>
           <label class="srcopt"><input type="radio" name="source" value="none"${page.content.source === 'none' ? ' checked' : ''}><b>Nothing yet</b><span>${biz ? 'Just the info card for now.' : 'Shows “coming soon”.'}</span></label>
         </div>
-        <div id="pickFlash" class="picker" hidden><label>Movie<select name="movieId"></select></label>
-          <label>On phones <span style="color:var(--dim);font-weight:400">(optional — a portrait movie, e.g. 400×720)</span><select name="phoneMovieId"></select></label><a href="${esc(mce)}/flash" target="_blank" rel="noopener">Make a new Flash2 movie ↗</a></div>
+        <div id="pickFlash" class="picker" hidden><label>App<select name="movieId"></select></label>
+          <label>On phones <span style="color:var(--dim);font-weight:400">(optional — a phone-shaped one to show there instead)</span><select name="phoneMovieId"></select></label><a href="/apps/new" target="_blank">Make a new Flash2 app ↗</a></div>
         <div id="pickProject" class="picker" hidden><label>Magic Cat Engine page<select name="projectId"></select></label><a href="${esc(mce)}/develop/${esc(viewer.username)}" target="_blank" rel="noopener">Build one in Magic Cat Engine ↗</a></div>
-        <button type="button" class="linkbtn" id="refresh">↻ Refresh my movies and pages</button>
+        <button type="button" class="linkbtn" id="refresh">↻ Refresh my apps and pages</button>
       </section>` : '';
   const aiTpl = biz
     ? 'What we do: [e.g. family bakery — sourdough, pastries and custom cakes]\nOur story: [a few sentences in your own words]\nShow off: [your menu, services, products or specials]\nLinks: [Instagram, Facebook…]\nStyle: [e.g. warm and rustic · bold and modern · bright and playful]'
@@ -1732,16 +1752,12 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
         </div>
         <p class="hint" id="aiUp"></p>
         <div class="aiprog" id="aiProg" hidden><i></i></div><p class="hint" id="aiStep"></p>
-        <div class="aiacts">${page ? `<button type="button" class="btn primary" id="aiGo"${page.unpaid ? ' disabled' : ''}>✨ Build with AI</button>` : ''}<span class="hint" id="aiHint">${page && page.unpaid ? 'Available once it’s published' : 'Free · shares your 5 AI designs a day' + (page ? '' : fee.free || fee.firstFree ? ' · leave it as is to skip' : ' · it’s built right after you pay · leave it as is to skip')}</span></div>
+        <div class="aiacts">${page ? `<button type="button" class="btn primary" id="aiGo">✨ Build with AI</button>` : ''}<span class="hint" id="aiHint">${page ? '' : 'Leave it as is to skip'}</span></div>
       </section>`;
   const body = `<main class="page narrow peditor">
     <p><a class="sub" href="${page ? esc(page.url) : K.path}">← ${page ? 'Back to ' + esc(page.name) : K.Title}</a></p>
     <h1>${page ? 'Edit ' + esc(page.name) : 'Create a ' + K.one}</h1>
-    ${page ? '' : `<p class="sub">${biz ? 'Give your business its own page on our-stuff.ca, with an info card, a contact form, followers and a spot in the business directory.' : 'Make a page for a project, a club, your art or a Flash2 movie.'} ${fee.free ? 'As an admin you can create as many as you like, free.' : `You can have up to ${limit} ${K.many}.`}</p>
-    ${fee.free ? '' : fee.firstFree
-      ? `<div class="card feebox good"><b>🎁 Your first ${K.one} is free</b><span>Every member gets one free page or business. After that, each one is ${esc(fee.text)} to publish, one time.</span></div>`
-      : `<div class="card feebox"><b>💳 ${esc(fee.text)} to publish, one time</b><span>You’ve used your free page. After you press Create you’ll pay securely with Stripe, and your ${K.one} goes live as soon as the payment goes through.</span></div>`}`}
-    ${payCard}
+    ${page ? '' : `<p class="sub">${biz ? 'Give your business its own page on our-stuff.ca, with an info card, a contact form, followers and a spot in the business directory.' : 'Make a page for a project, a club, your art or a Flash2 app.'}</p>`}
     <form id="pf" novalidate>
       <section class="card esec"><h2>Basics</h2>
         <label>Name<input name="name" maxlength="80" required value="${page ? esc(page.name) : ''}" placeholder="${biz ? 'Maple Street Bakery' : 'Harbour Paintings'}"></label>
@@ -1751,7 +1767,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
       </section>
       ${page ? aiSec + contentSec + bizFields : bizFields + aiSec}
       <p class="hint bad" id="err"></p>
-      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : fee.free ? 'Create ' + K.one : fee.firstFree ? 'Create ' + K.one + ' — free' : 'Create & pay ' + esc(fee.text)}</button>${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
+      <div class="eacts"><button class="btn primary" id="save">${page ? 'Save' : 'Create ' + K.one}</button>${page ? '' : `<span class="sub costline">${esc(cost || '')}${cost && cost !== 'Free for admins' ? ' · <a href="/plan" target="_blank">Your plan</a>' : ''}</span>`}${page ? `<a class="btn ghost" href="${esc(page.url)}">View ${K.one}</a><button type="button" class="linkbtn danger" id="del">Delete ${K.one}</button>` : ''}</div>
     </form>
   </main>`;
   const script = `
@@ -1780,8 +1796,8 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
     f.addEventListener('change', e => { if (e.target.name === 'source') showPick(); });
     async function sources() {
       const j = await OS.api('GET', '/api/pages/sources');
-      f.movieId.innerHTML = j.movies.length ? j.movies.map(m => '<option value="' + m.id + '"' + (m.id === PAGE.content.movieId ? ' selected' : '') + '>' + OS.esc(m.name) + (m.published ? '' : ' (will be published)') + '</option>').join('') : '<option value="">You have no Flash2 movies yet</option>';
-      f.phoneMovieId.innerHTML = '<option value="">Same movie as above</option>' + j.movies.map(m => '<option value="' + m.id + '"' + (m.id === PAGE.content.phoneMovieId ? ' selected' : '') + '>' + OS.esc(m.name) + (m.published ? '' : ' (will be published)') + '</option>').join('');
+      f.movieId.innerHTML = j.movies.length ? j.movies.map(m => '<option value="' + m.id + '"' + (m.id === PAGE.content.movieId ? ' selected' : '') + '>' + OS.esc(m.name) + (m.published ? '' : ' (will be published)') + '</option>').join('') : '<option value="">You have no Flash2 apps yet</option>';
+      f.phoneMovieId.innerHTML = '<option value="">Same as above</option>' + j.movies.map(m => '<option value="' + m.id + '"' + (m.id === PAGE.content.phoneMovieId ? ' selected' : '') + '>' + OS.esc(m.name) + (m.published ? '' : ' (will be published)') + '</option>').join('');
       f.projectId.innerHTML = j.projects.length ? j.projects.map(p => '<option value="' + p.id + '"' + (p.id === PAGE.content.projectId ? ' selected' : '') + '>' + OS.esc(p.name) + (p.isProfile ? ' (your profile)' : '') + (p.ai ? ' ✨' : '') + '</option>').join('') : '<option value="">You have no Magic Cat Engine pages yet</option>';
     }
     document.getElementById('refresh').onclick = () => sources().then(() => OS.toast('Lists updated'));
@@ -1894,9 +1910,8 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
   // only the lines they actually filled in count (or attachments on their own)
   const aiWanted = () => hasAtt() || !!siteVal() || (aiTa.value.trim() !== AI_START.trim() && aiTa.value.split('\\n').some(l => l.indexOf('[') === -1 && l.split(':').slice(1).join(':').trim().length > 2));
   OS.api('GET', '/api/pages/ai-quota').then(q => {
-    if (q.unlimited || (PAGE && PAGE.unpaid)) return;
-    aiHint.textContent = q.remaining ? 'Free · ' + q.remaining + ' of ' + q.limit + ' AI designs left today' + (PAGE ? '' : ' · leave it as is to skip') : (q.blocked ? q.notice : 'Daily AI limit reached — next design in ' + q.nextIn);
-    if (!q.remaining) { aiTa.dataset.out = '1'; const g = document.getElementById('aiGo'); if (g) g.disabled = true; }
+    if (q.unlimited) return;
+    aiHint.textContent = q.text + (PAGE ? '' : ' · leave it as is to skip');
   }, () => {});
   async function runAI(id) {
     const prog = document.getElementById('aiProg'), bar = prog.firstElementChild, step = document.getElementById('aiStep');
@@ -1923,33 +1938,18 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
       const j = await runAI(PAGE.id); location.href = j.url;
     } catch (x) { aiFailed(x); aiGo.disabled = false; document.getElementById('save').disabled = false; }
   };
-  // ── the publishing fee ──
-  const payBtn = document.getElementById('payBtn');
-  if (payBtn) payBtn.onclick = async () => {
-    payBtn.disabled = true; payBtn.textContent = 'Taking you to payment…';
-    try { const j = await OS.api('POST', '/api/pages/' + PAGE.id + '/checkout'); location.href = j.paid ? location.pathname : j.url; }
-    catch (x) { document.getElementById('payErr').textContent = x.message; document.getElementById('payErr').className = 'hint bad'; payBtn.disabled = false; payBtn.textContent = 'Try again'; }
-  };
-  if (PAGE && PAGE.payState) history.replaceState(null, '', location.pathname); // drop ?paid= / ?pay= from the address
-  // just paid, and they asked for an AI build when creating it: build it now
-  if (PAGE && PAGE.payState === 'paid' && PAGE.aiPending && PAGE.aiPrompt) {
-    document.getElementById('aisec').scrollIntoView({ block: 'center' });
-    if (aiGo) aiGo.disabled = true;
-    runAI(PAGE.id).then(j => { location.href = j.url; }, x => { aiFailed(x); if (aiGo) aiGo.disabled = false; });
-  }
   f.addEventListener('submit', async e => {
     e.preventDefault(); err.textContent = '';
     if (uploading) { err.textContent = 'Just a moment — your files are still uploading.'; return; }
     const b = document.getElementById('save'); b.disabled = true;
     try {
       if (!PAGE) {
-        const wantAI = aiWanted() && !aiTa.dataset.out;
+        const wantAI = aiWanted();
         const j = await OS.api('POST', '/api/pages', { kind: KIND, name: f.name.value, slug: f.slug.value, info: infoFromForm(), ai: wantAI ? { prompt: aiTa.value === AI_START ? '' : aiTa.value, media: Object.assign({}, att, { website: siteVal() }) } : null });
-        if (j.pay) { b.textContent = 'Taking you to payment…'; location.href = j.pay; return; } // the AI build (if any) runs once it's paid for
         if (wantAI) {
           b.textContent = 'Building with AI…';
           try { const a = await runAI(j.page.id); location.href = a.url; }
-          catch (x) { aiFailed(x); setTimeout(() => { location.href = j.edit; }, 3500); } // it's created — retry from its settings
+          catch (x) { aiFailed(x); const on = () => { location.href = j.edit; }; if (x.pay) OS.paywallClosed = on; else setTimeout(on, 3500); } // it's created — retry from its settings
           return;
         }
         location.href = j.edit; return;
@@ -1966,8 +1966,7 @@ function pageEditor({ viewer, kind, page, categories, days, mce, limit, fee }) {
 const GAME_IDEAS = ['A frog hops across a busy highway and a river of logs to get home',
   'Defend the moon from falling asteroids that split into smaller pieces', 'A cat on a skateboard jumps over garbage cans and collects fish',
   'Match three maple leaves in a row before the timer runs out', 'A lighthouse keeper guides boats past rocks in a storm', 'Pop the balloons but never the bees'];
-function gameEditor({ viewer, fee }) {
-  fee = fee || { text: '$10 CAD', free: false };
+function gameEditor({ viewer, cost }) {
   const body = `<main class="page narrow peditor gameeditor">
     <p><a class="sub" href="/games">← Games</a></p>
     <h1>Make a game</h1>
@@ -1982,9 +1981,9 @@ function gameEditor({ viewer, fee }) {
         <label>Name<input name="name" maxlength="60" required placeholder="Penguin Slide"></label>
         <label>Address<div class="slugrow"><span>our-stuff.ca/games/</span><input name="slug" maxlength="40" required autocapitalize="none" spellcheck="false"></div></label><p class="hint" id="slugHint"></p>
       </section>
-      ${fee.free ? '' : `<div class="card feebox"><b>💳 ${esc(fee.text)} per game, one time</b><span>You’ll pay securely with Stripe, then Claude starts making your game right away (it takes a few minutes). Changes afterwards are free. If the AI can’t make it, trying again is free too.</span></div>`}
       <p class="hint bad" id="err"></p>
-      <div class="eacts"><button class="btn primary" id="go">🎮 ${fee.free ? 'Make my game' : 'Pay ' + esc(fee.text) + ' & make my game'}</button><span class="sub" id="quota" style="font-size:14px">${fee.free ? 'Free for admins · takes a few minutes' : 'Takes a few minutes after you pay'}</span></div>
+      <div class="eacts"><button class="btn primary" id="go">🎮 Make my game</button><span class="sub costline">${esc(cost || '')}${cost && cost !== 'Free for admins' ? ' · <a href="/plan" target="_blank">Your plan</a>' : ''}</span></div>
+      <p class="hint">It takes a few minutes, and up to 10 AI changes afterwards are included.</p>
     </form>
   </main>`;
   const script = `
@@ -1997,24 +1996,20 @@ function gameEditor({ viewer, fee }) {
   function check() { clearTimeout(t); t = setTimeout(async () => { const s = f.slug.value; if (!s) { hint.textContent = ''; return; }
     const j = await OS.api('GET', '/api/pages/check?kind=game&slug=' + encodeURIComponent(s)).catch(() => ({}));
     hint.textContent = j.ok ? '✓ our-stuff.ca/games/' + s + ' is available' : (j.problem || ''); hint.className = 'hint ' + (j.ok ? 'good' : 'bad'); }, 300); }
-  const PAID = ${json(!fee.free)}, GO = document.getElementById('go').textContent;
+  const GO = document.getElementById('go').textContent;
   f.addEventListener('submit', async e => {
     e.preventDefault(); err.textContent = '';
     if (f.prompt.value.trim().length < 15) { err.textContent = 'Describe your game a little more — what do you do, and how do you win?'; f.prompt.focus(); return; }
     if (f.name.value.trim().length < 2) { err.textContent = 'Give your game a name.'; f.name.focus(); return; }
-    const go = document.getElementById('go'); go.disabled = true; go.textContent = PAID ? 'Taking you to payment…' : 'Starting…';
-    try { const j = await OS.api('POST', '/api/games', { name: f.name.value, slug: f.slug.value, prompt: f.prompt.value }); location.href = j.pay || j.url; }
+    const go = document.getElementById('go'); go.disabled = true; go.textContent = 'Starting…';
+    try { const j = await OS.api('POST', '/api/games', { name: f.name.value, slug: f.slug.value, prompt: f.prompt.value }); location.href = j.url; }
     catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = GO; }
   });`;
   return layout({ title: 'Make a game — our-stuff.ca', viewer, body, script });
 }
 
-function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
+function gameView({ viewer, mine, game, owner, src }) {
   const g = game, fmt = n => Number(n || 0).toLocaleString('en-CA');
-  fee = fee || { text: '$10 CAD', days: 2 };
-  const payBox = mine && g.unpaid ? `<section class="card feebox due"><b>${cancelled ? 'Payment cancelled — nothing was charged.' : '💳 Pay to make your game'}</b>
-      <span>${esc(fee.text)}, one time. As soon as it’s paid, Claude starts making “${esc(g.name)}” — it takes a few minutes. Unpaid games are removed after ${fee.days} days.</span>
-      <div class="eacts" style="margin-top:6px"><button type="button" class="btn primary" id="payGame">Pay ${esc(fee.text)} with Stripe</button><button type="button" class="linkbtn danger" id="del">Delete</button><span class="hint" id="payErr"></span></div></section>` : '';
   const when = new Date(g.createdAt).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Halifax' });
   const building = g.status === 'building', failed = g.status === 'failed';
   const progress = `<section class="card gbuild" id="gbuild"${building ? '' : ' hidden'}><div class="gspin" aria-hidden="true">🎮</div><div><h2>${g.ready ? 'Making your change…' : 'Making your game…'}</h2>
@@ -2025,7 +2020,7 @@ function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
   const player = g.ready && src ? `<div class="pframe isflash gframe"><div class="bar"><span>🎮 Click or tap the game to play</span><span><button type="button" class="linkbtn" id="fs">⛶ Full screen</button> · <a href="${esc(src)}" target="_blank" rel="noopener">Open on its own ↗</a></span></div>
       <iframe id="gplay" src="${esc(src)}" title="${esc(g.name)} — game" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
       ${g.howToPlay ? `<div class="card ghow"><b>How to play</b><span>${esc(g.howToPlay)}</span></div>` : ''}${tagRow(g.tags)}` : '';
-  const tools = mine && g.ready ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — “make it harder”, “add a boss at level 5”, “make the frog purple”. Uses one of your AI designs.</p>
+  const tools = mine && g.ready ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — “make it harder”, “add a boss at level 5”, “make the frog purple”. Each game comes with 10 AI changes.</p>
       <textarea id="chg" rows="3" maxlength="1500" placeholder="Make the cars faster after level 3, and add a timer"></textarea>
       <div class="eacts"><button class="btn primary" id="chgGo"${building ? ' disabled' : ''}>Change it</button>${g.canUndo ? '<button class="btn ghost" id="undo">↶ Undo the last change</button>' : ''}<button type="button" class="linkbtn danger" id="del">Delete game</button></div>
       ${g.changes.length ? `<p class="hint">Recent changes: ${g.changes.slice().reverse().map(c => '“' + esc(c.request.slice(0, 80)) + '”').join(' · ')}</p>` : ''}
@@ -2040,7 +2035,7 @@ function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
         <div class="fwhen"><time datetime="${new Date(g.createdAt).toISOString()}">${esc(when)}</time>${g.ready ? ' · ' + fmt(g.views) + ' play' + (g.views === 1 ? '' : 's') : ''}</div></div>
         <div class="artacts">${g.ready ? likeButton({ kind: 'page', id: g.id, likes: g.likes, liked: g.liked, own: mine, viewer, returnTo: g.url }) : ''}</div></div>
     </header>
-    ${payBox}${mine ? progress : ''}${mine ? failBox : ''}${player}${g.unpaid ? '' : tools}
+    ${mine ? progress : ''}${mine ? failBox : ''}${player}${tools}
     <p class="sub" style="margin-top:22px"><a href="/games">More games →</a>${viewer ? ' · <a href="/games/new">Make your own</a>' : ''}</p>
     ${mine || !g.ready ? '' : `<div class="pflag" id="report"><span>See something here that breaks our <a href="/rules">rules</a>? Let our moderators know — reports are private.</span>
       ${viewer ? '<button class="flagbtn" id="flagbtn" type="button">⚑ Report this game</button>' : `<a class="flagbtn" href="/login?return=${encodeURIComponent(g.url + '#report')}">⚑ Sign in to report</a>`}</div>`}
@@ -2063,10 +2058,6 @@ function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
     };
     setTimeout(poll, 2500);
   }
-  const payGame = document.getElementById('payGame');
-  if (payGame) payGame.onclick = async () => { payGame.disabled = true; payGame.textContent = 'Taking you to payment…';
-    try { const j = await OS.api('POST', '/api/games/' + GM.id + '/checkout'); location.href = j.paid ? j.url : j.url; }
-    catch (x) { document.getElementById('payErr').textContent = x.message; document.getElementById('payErr').className = 'hint bad'; payGame.disabled = false; payGame.textContent = 'Try again'; } };
   const retry = document.getElementById('retry');
   if (retry) retry.onclick = async () => { if (GM.ready) { location.reload(); return; } retry.disabled = true;
     try { await OS.api('POST', '/api/games/' + GM.id + '/change', {}); location.reload(); } catch (x) { OS.toast(x.message); retry.disabled = false; } };
@@ -2084,7 +2075,7 @@ function gameView({ viewer, mine, game, owner, src, fee, cancelled }) {
 }
 
 // ── Articles: write it (words + pictures); the AI lays it out as a Flash2 movie in our-stuff.ca's look ──
-function articleEditor({ viewer, article }) {
+function articleEditor({ viewer, article, cost }) {
   const a = article;
   const body = `<main class="page narrow peditor arteditor">
     <p><a class="sub" href="${a ? esc(a.url) : '/articles'}">← ${a ? 'Back to the article' : 'Articles'}</a></p>
@@ -2127,7 +2118,8 @@ function articleEditor({ viewer, article }) {
       </section>
       <div class="aiprog" id="prog" hidden><i></i></div><p class="hint" id="step"></p>
       <p class="hint bad" id="err"></p>
-      <div class="eacts"><button class="btn primary" id="go">${a ? 'Update article' : 'Publish article'}</button>${a ? `<a class="btn ghost" href="${esc(a.url)}">View article</a><button type="button" class="linkbtn danger" id="del">Delete article</button>` : ''}<span class="sub" style="font-size:14px">Free · articles are public on our-stuff.ca</span></div>
+      <div class="eacts"><button class="btn primary" id="go">${a ? 'Update article' : 'Publish article'}</button>${a ? `<a class="btn ghost" href="${esc(a.url)}">View article</a><button type="button" class="linkbtn danger" id="del">Delete article</button>` : ''}${a ? '' : `<span class="sub costline">${esc(cost || '')}${cost && cost !== 'Free for admins' ? ' · <a href="/plan" target="_blank">Your plan</a>' : ''}</span>`}</div>
+      <p class="hint">Articles are public on our-stuff.ca.</p>
     </form>
   </main>`;
   const script = `
@@ -2178,7 +2170,7 @@ function articleEditor({ viewer, article }) {
   }
   if (ART && ART.filter && ART.filter.changes) { showChanges(ART.filter.before, ART.filter.changes, ' when you last published'); cleanText = f.text.value; }
   async function cleanUp(onStep) {
-    const before = f.text.value, j = await OS.api('POST', '/api/articles/clean', { title: f.title.value, text: before }), r = await waitJob(j.job, onStep);
+    const before = f.text.value, j = await OS.api('POST', '/api/articles/clean', { title: f.title.value, text: before, id: ART ? ART.id : undefined }), r = await waitJob(j.job, onStep);
     f.text.value = r.text; cleanText = r.text; count(); if (r.changes.length) { showChanges(before, r.changes); cleanList.open = true; } return r;
   }
   cleanBtn.onclick = async () => {
@@ -2342,41 +2334,52 @@ function articleView({ viewer, mine, article, owner, src, phoneSrc, plain, sourc
 }
 
 // ── posts ──
-// ── Movies: the member's own Flash2 movies (only they see this), and making one from a prompt ──
-const MOVIE_IDEAS = ['A sleepy fox follows fireflies through a snowy forest to see the northern lights', 'A birthday card for Maggie: a cat rides a cake rocket through space and confetti bursts',
-  'A tiny fishing boat gets home through a storm with help from a lighthouse', 'Two robots become friends over a cup of tea', 'A loon sings on a misty lake at sunrise', 'An ad for my bakery: bread dances out of the oven'];
-function movieEditor({ viewer, mce, quota }) {
-  const q = quota || {}, left = q.unlimited ? 'Free · unlimited for admins' : q.blocked ? q.notice : q.remaining > 0 ? `Free · uses 1 of your ${q.remaining} AI design${q.remaining === 1 ? '' : 's'} left today` : `You’ve used today’s AI designs. You can make another in ${q.nextIn}.`;
+// ── Flash2 apps: everyone's shared ones, the member's own (only they see that list), and making one from a prompt ──
+const APP_IDEAS = ['A tip splitter for eating out: type the bill, pick a tip, and see what each person owes', 'A chore chart for my two kids with stars they earn and a weekly reset', 'A packing list for camping that I can tick off and add to',
+  'A quiz about Canada with ten questions and a score at the end', 'A water tracker: tap a glass for each one I drink, with a goal for the day', 'A drawing pad with colours, brush sizes and a clear button'];
+function appGallery({ viewer, items }) {
+  const make = viewer ? '/apps/new' : '/login?return=%2Fapps%2Fnew';
+  const body = `<main class="page">
+    <div class="feedhead"><div><h1>Flash2 apps</h1><p class="sub">Little apps people made by describing them. Open one and use it: nothing to install, and what you enter stays on your device.</p></div>
+      <div class="feedacts"><a class="btn primary" href="${make}">⚡ Make an app</a>${viewer ? '<a class="btn" href="/apps/mine">Your apps</a>' : ''}</div></div>
+    ${items.length ? `<div class="grid agrid">${items.map(p => `<a class="card acard" href="${esc(p.url)}"><span class="shot"><span class="appshot ${p.app.shape}"><iframe src="${esc(p.app.still)}" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></span></span>
+        <span class="ainfo"><b>${esc(p.app.name)}</b><span class="puser">by ${esc(p.owner.name)}</span>${p.description ? `<p>${esc(p.description.slice(0, 110))}${p.description.length > 110 ? '…' : ''}</p>` : ''}</span></a>`).join('')}</div>`
+      : `<div class="card cta" style="margin-top:18px"><h2>No apps here yet</h2><p>Describe one, and it’s built for you in a few minutes. Put it in a post to share it here.</p><a class="btn primary" href="${make}">⚡ Make the first one</a></div>`}
+  </main>`;
+  return layout({ title: 'Flash2 apps — our-stuff.ca', viewer, body, script: '' });
+}
+function movieEditor({ viewer, mce, cost }) {
   const body = `<main class="page narrow peditor gameeditor">
-    <p><a class="sub" href="/movies">← Your movies</a></p>
-    <h1>Make a Flash2 movie</h1>
-    <p class="sub">Describe it and the AI storyboards, draws and animates it for you — characters, scenes, music and sounds. It goes into <b>your movies</b>, where only you can see it until you put it in a post.</p>
+    <p><a class="sub" href="/apps/mine">← Your apps</a></p>
+    <h1>Make a Flash2 app</h1>
+    <p class="sub">Describe what you need, and the AI builds a working app: buttons, text boxes, sums, lists, sounds. It’s tested, then goes into <b>your apps</b>, where only you can see it until you share it on our-stuff.ca.</p>
     <form id="mf" novalidate>
-      <section class="card esec"><h2>Your movie</h2>
-        <label>What happens in it?<textarea name="prompt" rows="6" maxlength="2000" required placeholder="A penguin finds a lost red mitten and travels across the ice to give it back…"></textarea></label>
-        <div class="gideas"><span class="sub">Need an idea?</span>${MOVIE_IDEAS.map(i => `<button type="button" class="chip" data-idea="${esc(i)}">${esc(i.split(' ').slice(0, 5).join(' '))}…</button>`).join('')}</div>
-        <p class="hint">Say who’s in it, what happens and how it ends — and the mood, colours or words you want on screen.</p>
+      <section class="card esec"><h2>Your app</h2>
+        <label>What should it do?<textarea name="prompt" rows="6" maxlength="2000" required placeholder="A shopping list where I type an item, tap to tick it off, and it remembers everything next time…"></textarea></label>
+        <div class="gideas"><span class="sub">Need an idea?</span>${APP_IDEAS.map(i => `<button type="button" class="chip" data-idea="${esc(i)}">${esc(i.split(' ').slice(0, 5).join(' '))}…</button>`).join('')}</div>
+        <p class="hint">Say what people type or tap, what it works out or keeps, and any colours or wording you want. Each person’s entries are saved on their own device. Apps can’t go online, take payments or share entries between people.</p>
       </section>
       <section class="card esec"><h2>Details</h2>
-        <fieldset class="mlen"><legend>How long?</legend>${[['short', 'Short', 'about 10 seconds'], ['medium', 'Medium', 'about 20 seconds'], ['long', 'Long', 'about 35 seconds']].map(([v, l, d]) => `<label><input type="radio" name="length" value="${v}"${v === 'medium' ? ' checked' : ''}><span><b>${l}</b>${d}</span></label>`).join('')}</fieldset>
-        <label>Name <span style="color:var(--dim);font-weight:400">(optional — the AI can name it)</span><input name="name" maxlength="60" placeholder="The Lost Mitten"></label>
+        <fieldset class="mlen mshape"><legend>What shape?</legend>${[['tall', 'Phone shape', 'best for most apps'], ['wide', 'Wide', 'for big screens, boards and charts']].map(([v, l, d]) => `<label><input type="radio" name="shape" value="${v}"${v === 'tall' ? ' checked' : ''}><span><b>${l}</b>${d}</span></label>`).join('')}</fieldset>
+        <label>Name <span style="color:var(--dim);font-weight:400">(optional — the AI can name it)</span><input name="name" maxlength="60" placeholder="Split It"></label>
       </section>
       <p class="hint bad" id="err" role="alert"></p>
-      <div class="eacts"><button class="btn primary" id="go">🎬 Make my movie</button><span class="sub" style="font-size:14px">${esc(left)}</span></div>
+      <div class="eacts"><button class="btn primary" id="go">⚡ Build my app</button><span class="sub costline">${esc(cost || '')}${cost && cost !== 'Free for admins' ? ' · <a href="/plan" target="_blank">Your plan</a>' : ''}</span></div>
+      <p class="hint">It takes a few minutes, and up to 10 AI changes afterwards are included.</p>
     </form>
-    <p class="sub" style="margin-top:26px">Like to draw it yourself? <a href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build one by hand in Flash2 ↗</a> — it lands in your movies too.</p>
+    <p class="sub" style="margin-top:26px">Like to build it yourself? <a href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build one by hand in Flash2 ↗</a> — it lands in your apps too.</p>
   </main>`;
   const script = `${STUDIO_JS}
   const f = document.getElementById('mf'), err = document.getElementById('err'), go = document.getElementById('go');
   document.querySelector('.gideas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; f.prompt.value = b.dataset.idea + '.'; f.prompt.focus(); });
   f.addEventListener('submit', async e => {
     e.preventDefault(); err.textContent = '';
-    if (f.prompt.value.trim().length < 15) { err.textContent = 'Describe your movie a little more — who’s in it, and what happens?'; f.prompt.focus(); return; }
+    if (f.prompt.value.trim().length < 15) { err.textContent = 'Describe your app a little more. What does it do, and what do people tap or type in?'; f.prompt.focus(); return; }
     go.disabled = true; go.textContent = 'Starting…';
-    try { const j = await OS.api('POST', '/api/movies', { prompt: f.prompt.value, name: f.name.value, length: f.querySelector("[name=length]:checked").value }); location.href = j.url; }
-    catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = '🎬 Make my movie'; }
+    try { const j = await OS.api('POST', '/api/apps', { prompt: f.prompt.value, name: f.name.value, shape: f.querySelector("[name=shape]:checked").value }); location.href = j.url; }
+    catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = '⚡ Build my app'; }
   });`;
-  return layout({ title: 'Make a Flash2 movie — our-stuff.ca', viewer, body, script });
+  return layout({ title: 'Make a Flash2 app — our-stuff.ca', viewer, body, script });
 }
 // links to the Flash2 studio sign the member in there as themselves (a one-time pass), so it's their account it saves to
 const STUDIO_JS = `
@@ -2387,44 +2390,45 @@ const STUDIO_JS = `
 
 function movieLibrary({ viewer, mce, movies }) {
   const body = `<main class="page">
-    <div class="feedhead"><div><h1>Your movies</h1><p class="sub">Your Flash2 movies. Only you see this list — put one in a post to share it.</p></div>
-      <div class="feedacts"><a class="btn primary" href="/movies/new">🎬 Make a movie</a><a class="btn" href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build by hand ↗</a></div></div>
+    <div class="feedhead"><div><h1>Your apps</h1><p class="sub">Your Flash2 apps and animations. Only you see this list. Put one in a post to share it on our-stuff.ca.</p></div>
+      <div class="feedacts"><a class="btn primary" href="/apps/new">⚡ Make an app</a><a class="btn" href="/apps">See everyone’s</a><a class="btn" href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build by hand ↗</a></div></div>
     ${movies.length ? `<div class="grid mgrid">${movies.map(m => `<article class="card mcard">
-        <a class="mstill" href="/movies/${m.id}" aria-label="${esc(m.name)}">${m.ready ? `<iframe src="${esc(m.still)}" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe><i aria-hidden="true">▶</i>` : `<span>${m.status === 'failed' ? '⚠️ Couldn’t be made' : '<span class="spin" aria-hidden="true"></span> Being made…'}</span>`}</a>
-        <a class="pname" href="/movies/${m.id}">${esc(m.name)}</a>
+        <a class="mstill${m.app ? ' app' : ''}" href="/apps/${m.id}" aria-label="${esc(m.name)}">${m.ready ? `<iframe src="${esc(m.still)}" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>${m.app ? '' : '<i aria-hidden="true">▶</i>'}` : `<span>${m.status === 'failed' ? '⚠️ Couldn’t be made' : '<span class="spin" aria-hidden="true"></span> Being made…'}</span>`}</a>
+        <a class="pname" href="/apps/${m.id}">${esc(m.name)}</a>
         <div class="puser">${m.ready ? (m.seconds ? m.seconds + ' sec · ' : '') + (m.published ? 'Shared' : 'Only you') : m.status === 'failed' ? 'Open it to try again' : 'A few minutes'}</div>
-        ${m.ready ? `<a class="btn sm" href="/posts/new?movie=${m.id}">Post it</a>` : ''}</article>`).join('')}</div>`
-      : `<div class="card cta"><h2>No movies yet</h2><p>Describe one and the AI animates it for you, or draw your own in Flash2. They all end up here, ready to post.</p><a class="btn primary" href="/movies/new">🎬 Make your first movie</a></div>`}
+        ${m.ready ? `<a class="btn sm" href="/posts/new?movie=${m.id}">Share it</a>` : ''}</article>`).join('')}</div>`
+      : `<div class="card cta"><h2>No apps yet</h2><p>Describe one and the AI builds it for you, or make your own in Flash2. They all end up here, ready to share.</p><a class="btn primary" href="/apps/new">⚡ Make your first app</a></div>`}
   </main>`;
   const waiting = movies.some(m => m.status === 'building');
   const script = `${STUDIO_JS}${waiting ? `\n  OS.on('movie', () => setTimeout(() => location.reload(), 900));` : ''}`;
-  return layout({ title: 'Your movies — our-stuff.ca', viewer, active: 'movies', body, script });
+  return layout({ title: 'Your apps — our-stuff.ca', viewer, active: 'movies', body, script });
 }
 
 function movieView({ viewer, mce, movie, used }) {
-  const m = movie, building = m.status === 'building', failed = m.status === 'failed';
+  const m = movie, building = m.status === 'building', failed = m.status === 'failed', it = m.app ? 'app' : 'movie'; // (movies: the animations people made here before apps)
   const body = `<main class="page pview gameview">
-    <p><a class="sub" href="/movies">← Your movies</a></p>
+    <p><a class="sub" href="/apps/mine">← Your apps</a></p>
     <header class="mvhead"><h1 id="mname">${esc(m.name)}</h1><button type="button" class="linkbtn" id="rename">Rename</button></header>
-    <p class="sub">${m.description ? esc(m.description) + ' ' : ''}${m.ready ? (m.published ? 'Shared — anyone with the link can watch it.' : 'Only you can see it.') : ''}</p>
-    ${building ? `<section class="card gbuild"><div class="gspin" aria-hidden="true">🎬</div><div style="flex:1;min-width:0"><h2>${m.ready ? 'Making your change…' : 'Making your movie…'}</h2>
-      <p class="sub" id="gstep" aria-live="polite">${esc(m.step || 'Drawing the storyboard…')}</p><div class="aiprog"><i id="gbar"></i></div>
+    <p class="sub">${m.description ? esc(m.description) + ' ' : ''}${m.ready ? (m.published ? m.app ? 'Shared: anyone can use it.' : 'Shared: anyone with the link can watch it.' : 'Only you can see it.') : ''}</p>
+    ${building ? `<section class="card gbuild"><div class="gspin" aria-hidden="true">⚡</div><div style="flex:1;min-width:0"><h2>${m.ready ? 'Making your change…' : 'Building your app…'}</h2>
+      <p class="sub" id="gstep" aria-live="polite">${esc(m.step || 'Designing it…')}</p><div class="aiprog"><i id="gbar"></i></div>
       <p class="hint">This takes a few minutes. You can leave this page — we’ll let you know when it’s ready.</p></div></section>` : ''}
-    ${failed ? `<section class="card gfail"><b>${m.ready ? 'That change didn’t work out' : 'Your movie couldn’t be made'}</b><p>${esc(m.error)}</p>${m.ready ? '<p class="hint">Your movie is just as it was. This didn’t use up an AI design.</p>' : '<button type="button" class="btn primary" id="retry">↻ Try again</button>'}</section>` : ''}
-    ${m.ready ? `<div class="pframe isflash gframe${m.tall ? ' tall' : ''}"><div class="bar"><span>🎬 Movie</span><span><button type="button" class="linkbtn" id="replay">↻ Replay</button> · <button type="button" class="linkbtn" id="fs">⛶ Full screen</button></span></div>
-      <iframe id="gplay" src="${esc(m.src)}" title="${esc(m.name)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-    <div class="eacts mvacts"><a class="btn primary" href="/posts/new?movie=${m.id}">Put it in a post</a><a class="btn" href="${esc(mce)}/flash?movie=${m.id}" data-studio="${m.id}" target="_blank" rel="noopener">Edit in Flash2 ↗</a></div>` : ''}
-    ${m.ready && m.canChange ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — “make it night time”, “add a dog”, “end with the words Happy Birthday”. Uses one of your AI designs.</p>
-      <textarea id="chg" rows="3" maxlength="1500" aria-label="What to change" placeholder="Make the boat bigger, and add seagulls at the end"></textarea>
+    ${failed ? `<section class="card gfail"><b>${m.ready ? 'That change didn’t work out' : `Your ${it} couldn’t be made`}</b><p>${esc(m.error)}</p>${m.ready ? '<p class="hint">It’s just as it was, and this change wasn’t counted.</p>' : '<button type="button" class="btn primary" id="retry">↻ Try again</button>'}</section>` : ''}
+    ${m.ready ? `<div class="pframe isflash gframe${m.app ? ' app-' + m.app : m.tall ? ' tall' : ''}"><div class="bar"><span>${m.app ? '⚡ Try it: it’s a working app' : '🎬 Movie'}</span><span><button type="button" class="linkbtn" id="replay">↻ ${m.app ? 'Restart' : 'Replay'}</button> · <button type="button" class="linkbtn" id="fs">⛶ Full screen</button></span></div>
+      <iframe id="gplay" src="${esc(m.src)}" title="${esc(m.name)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>${m.howTo ? `
+    <p class="hint">${esc(m.howTo)}</p>` : ''}
+    <div class="eacts mvacts"><a class="btn primary" href="/posts/new?movie=${m.id}">Share it on our-stuff.ca</a><a class="btn" href="${esc(mce)}/flash?movie=${m.id}" data-studio="${m.id}" target="_blank" rel="noopener">Edit in Flash2 ↗</a></div>` : ''}
+    ${m.ready && m.canChange ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — ${m.app ? '“add a dark colour scheme”, “let me add a note to each item”, “make the buttons bigger”' : '“make it night time”, “add a dog”, “end with the words Happy Birthday”'}. Each one comes with 10 AI changes.</p>
+      <textarea id="chg" rows="3" maxlength="1500" aria-label="What to change" placeholder="${m.app ? 'Add a button that clears everything, and show the total at the top' : 'Make the boat bigger, and add seagulls at the end'}"></textarea>
       <div class="eacts"><button type="button" class="btn primary" id="chgGo"${building ? ' disabled' : ''}>Change it</button>${m.canUndo && !building ? '<button type="button" class="btn ghost" id="undo">↶ Undo the last change</button>' : ''}</div>
       ${m.changes.length ? `<p class="hint">Recent changes: ${m.changes.slice().reverse().map(c => '“' + esc(c.request.slice(0, 80)) + '”').join(' · ')}</p>` : ''}</section>`
-      : m.edited ? '<p class="sub" style="margin-top:18px">You’ve edited this movie by hand in Flash2, so the AI leaves it alone now.</p>' : ''}
+      : m.edited ? `<p class="sub" style="margin-top:18px">You’ve edited this ${it} by hand in Flash2, so the AI leaves it alone now.</p>` : ''}
     ${used.length ? `<p class="sub" style="margin-top:18px">Showing in ${used.slice(0, 5).map(u => u.url ? `<a href="${esc(u.url)}">${esc(u.name)}</a>` : esc(u.name)).join(', ')}${used.length > 5 ? ' and more' : ''}. Changes you make here show there too.</p>` : ''}
     ${m.prompt ? `<p class="hint" style="margin-top:14px">Your idea: “${esc(m.prompt.slice(0, 400))}”</p>` : ''}
-    ${building ? '' : '<p style="margin-top:18px"><button type="button" class="linkbtn danger" id="del">Delete movie</button></p>'}
+    ${building ? '' : '<p style="margin-top:18px"><button type="button" class="linkbtn danger" id="del">Delete</button></p>'}
   </main>`;
   const script = `${STUDIO_JS}
-  const MV = ${json({ id: m.id, name: m.name, building })}, API = '/api/movies/' + MV.id, $ = id => document.getElementById(id), on = (id, fn) => { const b = $(id); if (b) b.onclick = () => fn(b); };
+  const MV = ${json({ id: m.id, name: m.name, building })}, API = '/api/apps/' + MV.id, $ = id => document.getElementById(id), on = (id, fn) => { const b = $(id); if (b) b.onclick = () => fn(b); };
   if (MV.building) {
     const t0 = Date.now(); setInterval(() => { $('gbar').style.width = Math.min(94, 4 + 90 * (1 - Math.exp(-(Date.now() - t0) / 1000 / 90))) + '%'; }, 500);
     const poll = async () => { try { const j = await OS.api('GET', API + '/status'); if (j.step) $('gstep').textContent = j.step; if (j.status !== 'building') { $('gbar').style.width = '100%'; location.reload(); return; } } catch (x) {} setTimeout(poll, 3000); };
@@ -2436,14 +2440,14 @@ function movieView({ viewer, mce, movie, used }) {
   on('retry', b => act(b, '/change'));
   on('undo', b => act(b, '/undo'));
   on('chgGo', b => { const v = $('chg').value.trim(); if (v.length < 5) { OS.toast('Say what you’d like to change.'); $('chg').focus(); return; } act(b, '/change', { request: v }); });
-  on('rename', b => { const h = $('mname'), i = document.createElement('input'); i.value = MV.name; i.maxLength = 60; i.setAttribute('aria-label', 'Movie name'); i.className = 'mvname'; h.hidden = true; b.hidden = true; h.after(i); i.focus(); i.select(); let done = false;
+  on('rename', b => { const h = $('mname'), i = document.createElement('input'); i.value = MV.name; i.maxLength = 60; i.setAttribute('aria-label', 'Name'); i.className = 'mvname'; h.hidden = true; b.hidden = true; h.after(i); i.focus(); i.select(); let done = false;
     const end = async save => { if (done) return; done = true; const v = i.value.trim(); if (save && v && v !== MV.name) try { MV.name = (await OS.api('PUT', API, { name: v })).name; h.textContent = MV.name; } catch (x) { OS.toast(x.message); } i.remove(); h.hidden = false; b.hidden = false; };
     i.onblur = () => end(true); i.onkeydown = e => { if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; });
   on('del', async b => {
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to delete for good'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Delete movie'; }, 4000); return; }
-    try { await OS.api('DELETE', API); location.href = '/movies'; } catch (x) { OS.toast(x.message); }
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to delete for good'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Delete'; }, 4000); return; }
+    try { await OS.api('DELETE', API); location.href = '/apps/mine'; } catch (x) { OS.toast(x.message); }
   });`;
-  return layout({ title: m.name + ' — your movies', viewer, active: 'movies', body, script });
+  return layout({ title: m.name + ' — your apps', viewer, active: 'movies', body, script });
 }
 
 // Write a post (or edit one) on a page of its own: the Create menu's Post
@@ -2460,7 +2464,7 @@ function postEditor({ viewer, mce, post, tag, movie }) {
   const body = `<main class="page feedpage">
     <p><a class="sub" href="${post ? esc(post.url) : '/'}">← ${post ? 'Back to the post' : 'Front page'}</a></p>
     <h1>${post ? 'Edit your post' : 'Write a post'}</h1>
-    <p class="sub">Up to 2,000 words, with photos, videos, MP3s and a Flash2 movie if you like. Add #hashtags to help people find it. ${post ? '' : 'Free · posts are public on our-stuff.ca.'}</p>
+    <p class="sub">Up to 2,000 words, with photos, videos, MP3s and a Flash2 app if you like. Add #hashtags to help people find it. ${post ? '' : 'Free · posts are public on our-stuff.ca.'}</p>
     <div id="composer"></div>
   </main>`;
   const script = `MCPosts.composer(document.getElementById('composer'), { post: ${json(post)}, mce: ${json(mce)}, tag: ${json(tag || '')}, movie: ${json(movie || '')}, focus: true, onDone: j => { location.href = j.url; } });`;
@@ -2490,7 +2494,7 @@ function postView({ viewer, mine, post }) {
   return layout({ title: who + ': “' + post.name + '” — our-stuff.ca', viewer, body, script, posts: true });
 }
 
-function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, fee }) {
+function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days }) {
   const biz = page.kind === 'business', K = KIND_TXT[page.kind], i = page.info;
   const fmt = n => Number(n || 0).toLocaleString('en-CA');
   const t12 = s => { if (!s) return ''; const [h, m] = s.split(':').map(Number); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
@@ -2508,22 +2512,20 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
   // with a phone movie, wide screens get one frame and phones the other (only the shown one loads)
   const frame = (s, cls) => `<iframe class="${cls}" src="${esc(s)}" title="${esc(page.name)}" allow="autoplay; fullscreen"${phoneSrc ? ' loading="lazy"' : ''}></iframe>`;
   const full = (s, cls) => `<a class="${cls}" href="${esc(s)}" target="_blank" rel="noopener">Open full screen ↗</a>`;
-  const content = src ? `<div class="pframe${page.content.source === 'flash' ? ' isflash' : ''}"><div class="bar"><span>${page.content.source === 'flash' ? '⚡ Flash2 movie' : 'Built with Magic Cat Engine'}</span>${phoneSrc ? full(src, 'pf-wide') + full(phoneSrc, 'pf-phone') : full(src, '')}</div>
+  const content = src ? `<div class="pframe${page.content.source === 'flash' ? ' isflash' : ''}"><div class="bar"><span>${page.content.source === 'flash' ? (page.content.app ? '⚡ Flash2 app' : '⚡ Flash2') : 'Built with Magic Cat Engine'}</span>${phoneSrc ? full(src, 'pf-wide') + full(phoneSrc, 'pf-phone') : full(src, '')}</div>
       ${phoneSrc ? frame(src, 'pf-wide') + frame(phoneSrc, 'pf-phone') : frame(src, '')}</div>`
-    : `<div class="card cta" style="margin-top:18px">${mine ? `<h2>Your ${K.one} is empty</h2><p>Choose a Flash2 movie or a page you built in Magic Cat Engine to show here.</p><a class="btn primary" href="${esc(page.url)}/edit">Choose what it shows</a>` : `<h2>Coming soon</h2><p>${esc(page.name)} hasn’t added anything here yet.</p>`}</div>`;
+    : `<div class="card cta" style="margin-top:18px">${mine ? `<h2>Your ${K.one} is empty</h2><p>Choose a Flash2 app or a page you built in Magic Cat Engine to show here.</p><a class="btn primary" href="${esc(page.url)}/edit">Choose what it shows</a>` : `<h2>Coming soon</h2><p>${esc(page.name)} hasn’t added anything here yet.</p>`}</div>`;
   const contact = biz && !mine ? `<section class="card bizcontact" id="contact"><h2>Contact ${esc(page.name)}</h2><p class="sub">Your message goes straight to the business.</p>
       <form id="cf"><div class="two"><label>Your name<input name="name" maxlength="100" required value="${viewer ? esc(viewer.name) : ''}"></label><label>Your email<input name="email" type="email" maxlength="200" required></label></div>
       <label>Message<textarea name="message" rows="4" maxlength="4000" required></textarea></label><p class="hint" id="cferr"></p><button class="btn primary">Send message</button></form></section>` : '';
   const body = `<main class="page pview">
-    ${page.unpaid ? `<div class="card feebox due"><b>💳 Not published yet — only you can see this ${K.one}.</b><span>Pay ${esc((fee && fee.text) || '$5 CAD')} once to publish it. Unpaid ${K.many} are removed after ${(fee && fee.days) || 2} days.</span>
-      ${mine ? `<div class="eacts" style="margin-top:6px"><a class="btn primary" href="${esc(page.url)}/edit">Pay &amp; publish</a></div>` : ''}</div>` : ''}
     ${page.hidden ? `<div class="card hiddenbox"><b>This ${K.one} was removed by our moderators</b> and only you can see it.${page.hiddenReason ? ' Reason: ' + esc(page.hiddenReason) : ''} If you think this is a mistake, <a href="/rules#appeals">see how appeals work</a>.</div>` : ''}
     <div class="card phead">
       ${logo}
       <div class="who"><div class="kindtag">${biz ? 'Business' + (i.category ? ' · ' + esc(i.category) : '') : 'Page'}</div><h1>${esc(page.name)}</h1>
         <div class="sub">by <a href="/${esc(owner.username)}">@${esc(owner.username)}</a></div>
         <div class="pviews"><span><b id="fcount">${fmt(page.followers)}</b> follower${page.followers === 1 ? '' : 's'}</span><span>·</span><span><b>${fmt(page.views)}</b> view${page.views === 1 ? '' : 's'}</span></div>
-        ${page.unpaid ? '' : `<div class="likerow">${likeButton({ kind: 'page', id: page.id, likes: page.likes, liked: page.liked, own: mine, viewer, returnTo: page.url })}</div>`}</div>
+        <div class="likerow">${likeButton({ kind: 'page', id: page.id, likes: page.likes, liked: page.liked, own: mine, viewer, returnTo: page.url })}</div></div>
       <div class="pacts">${mine ? `<a class="btn primary" href="${esc(page.url)}/edit">Edit ${K.one}</a>`
         : viewer ? `<button class="btn ${following ? 'ghost' : 'primary'}" id="follow">${following ? 'Following ✓' : 'Follow'}</button>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`
         : `<a class="btn primary" href="/login?return=${encodeURIComponent(page.url)}">Sign in to follow</a>${biz ? '<a class="btn ghost" href="#contact">Contact</a>' : ''}`}</div>
@@ -2554,4 +2556,4 @@ function pageView({ viewer, mine, following, page, owner, src, phoneSrc, days, f
   return layout({ title: page.name + ' — our-stuff.ca', viewer, body, script });
 }
 
-module.exports = { ASSET_V, esc, json, layout, avatarHTML, ICON_SEARCH, movieEditor, movieLibrary, movieView, hashtags, postEditor, postView, gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };
+module.exports = { ASSET_V, esc, json, layout, avatarHTML, ICON_SEARCH, appGallery, movieEditor, movieLibrary, movieView, hashtags, postEditor, postView, gameEditor, gameView, articleEditor, articleView, home, getStarted, following, analytics, story, search, welcome, friends, messages, profile, inbox, rules, appeal, pageDirectory, pageEditor, pageView, notFound };

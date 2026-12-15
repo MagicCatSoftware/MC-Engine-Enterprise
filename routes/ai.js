@@ -48,7 +48,7 @@ const flash2Profile = require('../lib/flash2Profile');
 const FlashMovie = require('../models/FlashMovie');
 const PUBLIC_URL = (process.env.MCENGINE_URL || process.env.BASE_URL || 'https://magiccatengine.com').replace(/\/$/, '');
 
-// Profile mode makes a Flash2 movie; the prompt, the AI call and the daily allowance live in lib/aiDesign.js
+// Profile mode makes a Flash2 movie; the prompt, the AI call and the allowance live in lib/aiDesign.js
 const aiDesign = require('../lib/aiDesign');
 const aiNetworks = require('../lib/aiNetworks');
 
@@ -72,11 +72,11 @@ async function buildFlashProfile(req, prompt, attached, netKey) {
   return {
     machines: host.machines, rootId: host.rootId, rootOrder: host.rootOrder, css: host.css, events: {}, pipes: {},
     flash: { wide: String(wide._id), phone: String(phone._id), name: ctx.title },
-    media: attached.used, quota: await aiDesign.quotaFor(u, netKey),
+    media: attached.used, quota: await aiDesign.quotaFor(u),
   };
 }
 
-router.get('/quota', async (req, res) => res.json(await aiDesign.quotaFor(req.user, aiNetworks.networkKey(req.ip))));
+router.get('/quota', async (req, res) => res.json(await aiDesign.quotaFor(req.user)));
 
 router.post('/generate', aiLimit, async (req, res) => {
   const { existingEvents = [], existingPipes = [], existingVars = [], mode, media } = req.body || {};
@@ -97,8 +97,8 @@ router.post('/generate', aiLimit, async (req, res) => {
   let claimed = null;
   const netKey = aiNetworks.networkKey(req.ip);
   if (profile) {
-    claimed = await aiDesign.claim(req.user, netKey);
-    if (!claimed.ok) return res.status(claimed.status).json({ error: claimed.error, quota: claimed.quota });
+    claimed = await aiDesign.claim(req.user, netKey, 'build');
+    if (!claimed.ok) return res.status(claimed.status).json({ error: claimed.error, quota: await aiDesign.quotaFor(req.user) });
   }
 
   try {

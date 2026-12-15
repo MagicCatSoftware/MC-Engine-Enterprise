@@ -639,6 +639,8 @@ app.get('/api/analytics', requireUser, asyncH(async (req, res) => {
 }));
 // our-stuff.ca/pages/<name> and /business/<name> (before the /:username catch-all)
 require('./pages')(app, { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod });
+// our-stuff.ca/plan
+require('./plans')(app, { views, pageLogin, requireUser, asyncH, send, viewerOf, rateLimit });
 // our-stuff.ca/chatrooms
 joinRoom = require('./rooms')(app, { views, requireUser, pageLogin, asyncH, send, viewerOf, publicUser, validId, rateLimit, mod });
 // our-stuff.ca/streams

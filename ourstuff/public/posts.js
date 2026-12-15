@@ -48,6 +48,12 @@
     return '<button type="button" class="likebtn' + (p.liked ? ' on' : '') + '" data-like="page" data-id="' + p.id + '" aria-pressed="' + !!p.liked + '" title="' + (p.liked ? 'You like this — click to unlike' : 'Like this') + '">' + HEART + label + '</button>';
   }
   // o: { full: the post's own page, why: label html }
+  // a Flash2 app in a list: its picture and a button. (It's used on the post's or page's own page: in a list it would catch
+  // the taps and swipes of someone scrolling past.)
+  function appBox(p) {
+    return '<a class="appbox" href="' + esc(p.url) + '"><span class="appshot ' + p.app.shape + '"><iframe src="' + esc(p.app.still) + '" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></span>' +
+      '<span class="appsay"><span class="sub">⚡ Flash2 app</span><b>' + esc(p.app.name) + '</b><span class="btn sm primary">Open the app</span></span></a>';
+  }
   function card(p, o) {
     o = o || {}; const by = p.owner || { username: '?', name: '?' }, when = new Date(p.createdAt), media = p.media || [];
     return '<article class="card fpost post" data-post="' + p.id + '">' + (o.why || '') +
@@ -56,8 +62,8 @@
         '<div class="fwhen"><a href="' + esc(p.url) + '"><time datetime="' + when.toISOString() + '" title="' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }) + '">' + ago(p.createdAt) + '</time></a>' + (p.editedAt ? ' · edited' : '') + '</div></div></header>' +
       (p.text ? '<div class="potext' + (o.full ? ' full' : '') + '">' + textHTML(p.text) + '</div>' + (o.full ? '' : '<button type="button" class="pomore" hidden>Show more</button>') : '') +
       mediaHTML(media) +
-      (p.src ? '<div class="fprev" data-src="' + esc(p.src) + '"><a class="fposter" href="' + esc(p.url) + '"><span>⚡ Flash2 movie</span></a></div>' +
-        (o.full ? '<a class="sub pofull" href="' + esc(p.src) + '" target="_blank" rel="noopener">Open the movie full screen ↗</a>' : '') : '') +
+      (p.app && !o.full ? appBox(p) : p.src ? '<div class="fprev' + (p.app ? ' app-' + p.app.shape : '') + '" data-src="' + esc(p.src) + '"><a class="fposter" href="' + esc(p.url) + '"><span>⚡ ' + (p.app ? esc(p.app.name) : 'Flash2') + '</span></a></div>' +
+        (o.full ? '<a class="sub pofull" href="' + esc(p.src) + '" target="_blank" rel="noopener">Open ' + (p.app ? 'the app' : 'it') + ' full screen ↗</a>' : '') : '') +
       '<footer class="ffoot">' + likeHTML(p) + '<button type="button" class="likebtn combtn" data-comments="' + p.id + '" aria-expanded="' + !!o.full + '" title="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z" stroke-linejoin="round"/></svg><b data-com-count>' + num(p.comments) + '</b> <span data-com-word>' + (p.comments === 1 ? 'comment' : 'comments') + '</span></button>' + '<span class="sub">' + num(p.views) + ' view' + (p.views === 1 ? '' : 's') + '</span>' +
         (o.full ? '' : '<a class="btn sm" href="' + esc(p.url) + '">Open →</a>') + '</footer><section class="coms" data-url="' + esc(p.url) + '" aria-label="Comments"' + (o.full ? '' : ' hidden') + '></section></article>';
   }
@@ -128,7 +134,7 @@
   function live(root) {
     const io = new IntersectionObserver(es => es.forEach(e => {
       const box = e.target, fr = box.querySelector('iframe');
-      if (e.isIntersecting && !fr) { const f = document.createElement('iframe'); f.src = box.dataset.src; f.title = 'Flash2 movie'; f.setAttribute('allow', 'autoplay; fullscreen'); box.appendChild(f); box.classList.add('live'); }
+      if (e.isIntersecting && !fr) { const f = document.createElement('iframe'); f.src = box.dataset.src; f.title = 'Flash2 app'; f.setAttribute('allow', 'autoplay; fullscreen'); box.appendChild(f); box.classList.add('live'); }
       else if (!e.isIntersecting && fr) { fr.remove(); box.classList.remove('live'); }
     }), { rootMargin: '150px 0px' });
     root.querySelectorAll('.fprev[data-src]').forEach(b => io.observe(b));
@@ -221,13 +227,13 @@
     el.innerHTML = '<form class="card pocomp' + (P ? ' editing' : '') + '" novalidate><div class="porow">' + OS.av({ id: '', name: me.name, username: me.username, picture: me.picture }) +
         '<textarea name="text" rows="' + (P || o.focus ? 5 : 2) + '" aria-label="Your post" placeholder="What’s on your mind, ' + esc(first) + '?"></textarea></div>' +
       '<div class="poatt" hidden></div><div class="poaud" hidden><div class="poaulist"></div><label class="porights"><input type="checkbox"><span>I made this music or have permission to share it. Posting other people’s music is against <a href="/rules" target="_blank">our rules</a>.</span></label></div>' +
-      '<div class="poflash" hidden><div class="pofh"><b>⚡ Add one of your Flash2 movies</b><button type="button" class="linkbtn" data-x>Remove</button></div>' +
-        '<div class="pomovies" role="group" aria-label="Your movies"><p class="sub">Loading your movies…</p></div>' +
-        '<div class="pofa"><a class="btn sm primary" href="/movies/new" target="_blank" data-ai>🎬 Make a new one with AI</a><button type="button" class="btn sm" data-build>Build one on magiccatengine.com ↗</button><button type="button" class="btn sm ghost" data-refresh>↻ Refresh list</button></div></div>' +
+      '<div class="poflash" hidden><div class="pofh"><b>⚡ Add one of your Flash2 apps</b><button type="button" class="linkbtn" data-x>Remove</button></div>' +
+        '<div class="pomovies" role="group" aria-label="Your apps"><p class="sub">Loading your apps…</p></div>' +
+        '<div class="pofa"><a class="btn sm primary" href="/apps/new" target="_blank" data-ai>⚡ Make a new one with AI</a><button type="button" class="btn sm" data-build>Build one on magiccatengine.com ↗</button><button type="button" class="btn sm ghost" data-refresh>↻ Refresh list</button></div></div>' +
       '<div class="pobar"><label class="poadd" title="Add photos (up to ' + MAX_IMAGES + ')"><input type="file" accept="image/*" multiple><span aria-hidden="true">🖼</span> Photos</label>' +
         '<label class="poadd" title="Add videos (up to ' + MAX_VIDEOS + ', 100 MB each)"><input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" multiple><span aria-hidden="true">🎬</span> Video</label>' +
         '<label class="poadd" title="Add MP3s (up to ' + MAX_AUDIO + ', 20 MB each)"><input type="file" accept=".mp3,audio/mpeg" multiple><span aria-hidden="true">🎵</span> MP3</label>' +
-        '<button type="button" class="poadd" data-flash aria-expanded="false" title="Add one of your Flash2 movies"><span aria-hidden="true">⚡</span> Flash2 movie</button>' +
+        '<button type="button" class="poadd" data-flash aria-expanded="false" title="Add one of your Flash2 apps"><span aria-hidden="true">⚡</span> Flash2 app</button>' +
         '<span class="pocount" aria-live="polite"></span><button class="btn primary sm pogo">' + (P ? 'Save changes' : 'Post') + '</button></div><p class="hint bad poerr" role="alert"></p></form>';
     const f = el.firstChild, t = f.querySelector('textarea'), att = f.querySelector('.poatt'), fl = f.querySelector('.poflash'), sel = fl.querySelector('.pomovies'), flBtn = f.querySelector('[data-flash]'),
       count = f.querySelector('.pocount'), go = f.querySelector('.pogo'), err = f.querySelector('.poerr');
@@ -280,13 +286,13 @@
     let built = false;
     async function loadMovies() {
       try {
-        const before = movies && new Set(movies.map(m => m.id)), j = await OS.api('GET', '/api/movies?ready=1'); movies = j.movies;
+        const before = movies && new Set(movies.map(m => m.id)), j = await OS.api('GET', '/api/apps?ready=1'); movies = j.movies;
         const fresh = built && before && movies.find(m => !before.has(m.id));
         if (fresh) { movieId = fresh.id; built = false; OS.toast('“' + fresh.name + '” added to your post'); }
-        if (movieId && !movies.some(m => m.id === movieId)) { if (P && movieId === P.movieId) movies.unshift({ id: movieId, name: 'The movie in this post', src: o.mce + '/flash/play/' + movieId, still: o.mce + '/flash/play/' + movieId + '?still=1' }); else movieId = ''; }
-        sel.innerHTML = movies.map(m => '<button type="button" class="pomovie" data-m="' + m.id + '" title="' + esc(m.name) + '"><span class="mstill"><iframe src="' + esc(m.still) + '" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></span><span>' + esc(m.name) + '</span></button>').join('') || '<p class="sub">You have no movies yet — make one with AI, or build one by hand.</p>';
+        if (movieId && !movies.some(m => m.id === movieId)) { if (P && movieId === P.movieId) movies.unshift({ id: movieId, name: 'The app in this post', src: o.mce + '/flash/play/' + movieId, still: o.mce + '/flash/play/' + movieId + '?still=1' }); else movieId = ''; }
+        sel.innerHTML = movies.map(m => '<button type="button" class="pomovie" data-m="' + m.id + '" title="' + esc(m.name) + '"><span class="mstill"><iframe src="' + esc(m.still) + '" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></span><span>' + esc(m.name) + '</span></button>').join('') || '<p class="sub">You have no apps yet — make one with AI, or build one by hand.</p>';
         picked(); state(); const s = sel.querySelector('[aria-pressed=true]'); if (s && s.offsetTop > sel.clientHeight) sel.scrollTop = s.offsetTop - 10;
-      } catch (x) { sel.innerHTML = '<p class="sub">Couldn’t load your movies — press Refresh.</p>'; }
+      } catch (x) { sel.innerHTML = '<p class="sub">Couldn’t load your apps — press Refresh.</p>'; }
     }
     function flash(open) { fl.hidden = !open; flBtn.setAttribute('aria-expanded', open); flBtn.classList.toggle('on', open); if (open && !movies) loadMovies(); if (!open) { movieId = ''; picked(); state(); } }
     function picked() { sel.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === movieId)); }
@@ -323,5 +329,5 @@
     render(); if (t.value) grow(); if (o.focus) t.focus();
     return { focus() { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
   }
-  window.MCPosts = { card, comments, ready, live, composer, textHTML, words, tagChips, tagPanel };
+  window.MCPosts = { card, appBox, comments, ready, live, composer, textHTML, words, tagChips, tagPanel };
 })();

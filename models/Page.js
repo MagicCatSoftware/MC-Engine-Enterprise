@@ -14,6 +14,8 @@ const pageSchema = new mongoose.Schema({
     source:    { type: String, enum: ['none', 'flash', 'project'], default: 'none' },
     movieId:   ObjectId,   // a FlashMovie of the owner's
     phoneMovieId: ObjectId, // optional portrait FlashMovie shown instead on phones
+    app:       String,     // movieId is an app the AI wrote (lib/appBuilder.js): its shape, 'tall' or 'wide'; it plays in /apps/<id>/run
+    phoneApp:  String,     // and the same for phoneMovieId
     projectId: ObjectId,   // a Magic Cat Engine project of the owner's
   },
   info: {                  // description for every page; the rest is the business info card
@@ -26,12 +28,10 @@ const pageSchema = new mongoose.Schema({
     logo:        String,
     hours:       [{ _id: false, day: Number, open: String, close: String, closed: Boolean }], // day 0 = Monday
   },
-  // the publishing fee (lib/pageFees.js): unpaid pages are seen by their owner only
-  unpaid:       Boolean,
-  checkoutIds:  [String],            // Stripe Checkout sessions started for it (last 5)
+  spend:        mongoose.Schema.Types.Mixed, // what making it used up: { src: admin|plan|free|bought, kind, id } (lib/plans.js)
+  unpaid:       Boolean,             // (from when pages were paid for after they were made: seen by their owner only)
   paidAt:       Date,
-  payment:      mongoose.Schema.Types.Mixed, // { sessionId, amount, currency, paymentIntent }
-  aiPending:    Boolean,             // build it with AI as soon as it's paid for
+  payment:      mongoose.Schema.Types.Mixed,
   aiPrompt:     String, // the last description given to "Build it with AI", so a rebuild starts from it
   aiMedia:      mongoose.Schema.Types.Mixed, // and its attachments: { style, images: [], audio: [], video: [] }
   // articles (kind 'article', our-stuff.ca/articles/<slug>): the writer's own words and pictures, and

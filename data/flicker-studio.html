@@ -554,7 +554,7 @@ var Flicker = (function () {
   function renderFrame(ctx, P, f, opts) { renderLayers(ctx, P, P.layers, f, opts, 0); }
 
   // ---------------- Timelines (the root movie and every movie-clip instance) ----------------
-  var PROPS = ['x', 'y', 'w', 'h', 'rotation', 'alpha', 'fill', 'stroke', 'strokeWidth', 'text', 'fontSize', 'visible', 'letterSpacing'];
+  var PROPS = ['x', 'y', 'w', 'h', 'rotation', 'alpha', 'fill', 'stroke', 'strokeWidth', 'text', 'fontSize', 'visible', 'letterSpacing', 'points'];
   function noop() {}
   var NULLPX = { play: noop, stop: noop, gotoAndPlay: noop, gotoAndStop: noop, nextFrame: noop, prevFrame: noop, reset: noop, onEnterFrame: noop,
     exists: function () { return false; }, hitTestPoint: function () { return false; }, obj: function () { return NULLPX; } };
@@ -755,6 +755,9 @@ var Flicker = (function () {
         if (!pl.media[tl.path + '/' + o.id]) pl.syncMedia(); // frame scripts can run before the first media sync
         return pl.media[tl.path + '/' + o.id] || null;
       },
+      // remembered on the viewer's own device (Flash2 apps on our-stuff.ca, exports, the studio)
+      saveData: function (k, v) { return pl.saveData(String(k), v); },
+      loadData: function (k, d) { var s = pl.savedData(); k = String(k); return Object.prototype.hasOwnProperty.call(s, k) ? clone(s[k]) : d; },
       vars: pl.vars, locals: {}, keys: pl.keys, mouse: pl.mouse, width: pl.P.width, height: pl.P.height
     };
     function getter(name, fn) { Object.defineProperty(api, name, { get: fn }); }
@@ -795,11 +798,14 @@ var Flicker = (function () {
       self.unlockAudio(); self._pos(e); self.mouse.down = true;
       if (self.as) { try { canvas.setPointerCapture(e.pointerId); } catch (x) {} self.updateHover(); if (e.pointerType === 'touch') self.as.move(); self.as.down(); return; }
       var h = self.root.clickableAt(self.mouse.x, self.mouse.y);
+      if (self.P.clickOnUp) { self._press = h && h.o.onClick ? { id: h.o.id, tl: h.tl, x: e.clientX, y: e.clientY } : null; return; } // apps: a tap counts when the finger lifts, so scrolling past a button doesn't press it
       if (h && h.o.onClick) h.tl.run(h.o.onClick, 'onClick of ' + (h.o.name || h.o.type), h.o.name ? h.tl.obj(h.o.name) : h.tl.api);
     };
     this._move = function (e) { self._pos(e); self.updateHover(); if (self.as) self.as.move(); };
     this._leave = function () { var x = self.mouse.x, y = self.mouse.y; self.mouse.x = self.mouse.y = -1e6; self.updateHover(); if (self.as) { self.mouse.x = x; self.mouse.y = y; } };
-    this._up = function () { var was = self.mouse.down; self.mouse.down = false; if (self.as && was) self.as.up(self.mouse.x >= 0 && self.mouse.y >= 0 && self.mouse.x <= self.P.width && self.mouse.y <= self.P.height); };
+    this._up = function (e) { var was = self.mouse.down, pr = self._press; self.mouse.down = false; self._press = null;
+      if (pr && e && e.type === 'pointerup' && Math.abs(e.clientX - pr.x) + Math.abs(e.clientY - pr.y) < 24) { self._pos(e); var h = self.root.clickableAt(self.mouse.x, self.mouse.y); if (h && h.o.id === pr.id && h.tl === pr.tl) h.tl.run(h.o.onClick, 'onClick of ' + (h.o.name || h.o.type), h.o.name ? h.tl.obj(h.o.name) : h.tl.api); }
+      if (self.as && was) self.as.up(self.mouse.x >= 0 && self.mouse.y >= 0 && self.mouse.x <= self.P.width && self.mouse.y <= self.P.height); };
     this._wh = function (e) { self._pos(e); self.as.wheel(e); };
     this._kd = function (e) {
       self.unlockAudio();
@@ -815,7 +821,7 @@ var Flicker = (function () {
     canvas.addEventListener('pointermove', this._move);
     canvas.addEventListener('pointerleave', this._leave);
     if (this.as) canvas.addEventListener('wheel', this._wh, { passive: false });
-    window.addEventListener('pointerup', this._up);
+    window.addEventListener('pointerup', this._up); window.addEventListener('pointercancel', this._up);
     window.addEventListener('keydown', this._kd);
     window.addEventListener('keyup', this._ku);
     window.addEventListener('resize', this._rs);
@@ -861,7 +867,7 @@ var Flicker = (function () {
         'width:' + w + 'px;height:' + h + 'px;padding:8px 12px;font:' + fontStr(o) + ';color:' + (o.fill || '#fff') + ';letter-spacing:' + (o.letterSpacing || 0) + 'px;line-height:' + (o.fontSize * 1.4) + 'px;' +
         'transform-origin:0 0;transform:matrix(' + [m.a / dpr, m.b / dpr, m.c / dpr, m.d / dpr, m.e / dpr, m.f / dpr].join(',') + ') translate(' + (-w / 2) + 'px,' + (-h / 2) + 'px);' +
         'opacity:' + (it.alpha == null ? 1 : it.alpha);
-      if (o.name && it.tl.overrides[o.name] && 'text' in it.tl.overrides[o.name] && el.value !== it.tl.overrides[o.name].text && document.activeElement !== el) el.value = it.tl.overrides[o.name].text;
+      if (o.name && it.tl.overrides[o.name] && 'text' in it.tl.overrides[o.name] && el.value !== String(it.tl.overrides[o.name].text) && (self.P.clickOnUp || document.activeElement !== el)) el.value = it.tl.overrides[o.name].text; // (apps can clear a box while it's being typed in)
       el.hidden = false;
     });
     Object.keys(els).forEach(function (key) { if (!seen[key]) els[key].hidden = true; });
@@ -908,6 +914,22 @@ var Flicker = (function () {
     Object.keys(hs).forEach(function (k) {
       var it = hs[k]; try { it.fn.call(it.tl.api, payload); } catch (e) { self.error('Error in ' + it.tl.where() + 'on("' + name + '"): ' + e.message); }
     });
+  };
+  // saveData / loadData: up to 60,000 characters of JSON. options.saved is what the page around us kept from last time
+  // (it's told of each change); without one, it's this browser's own storage.
+  var SAVE_MAX = 60000;
+  Player.prototype.savedData = function () {
+    if (this.saved) return this.saved; var s = this.options.saved;
+    if (!s) try { s = JSON.parse(localStorage.getItem('flash2data:' + (this.P.name || 'movie'))); } catch (e) {}
+    return this.saved = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+  };
+  Player.prototype.saveData = function (k, v) {
+    var s = this.savedData(), had = Object.prototype.hasOwnProperty.call(s, k), old = s[k], self = this;
+    if (v === undefined) delete s[k]; else s[k] = plain(v);
+    if (JSON.stringify(s).length > SAVE_MAX) { if (had) s[k] = old; else delete s[k]; this.trace('saveData("' + k + '"): too much to save'); return false; }
+    function keep() { self._saveAt = Date.now(); self._saveT = 0; var t = JSON.stringify(s); if (!self.options.saved) try { localStorage.setItem('flash2data:' + (self.P.name || 'movie'), t); } catch (e) {} self.toHost({ type: 'save', data: t }); }
+    if (!this._saveT) { if (Date.now() - (this._saveAt || 0) > 250) keep(); else this._saveT = setTimeout(keep, 250); }
+    return true;
   };
   Player.prototype.trace = function (m) { if (this.options.trace) this.options.trace(m); else console.log(m); };
   Player.prototype.error = function (m) { if (this.options.onError) this.options.onError(m); else console.error(m); };
@@ -1053,7 +1075,7 @@ var Flicker = (function () {
   Player.prototype.destroy = function () {
     this.stopped = true; cancelAnimationFrame(this.raf); if (this.as) { this.as.destroy(); this.canvas.removeEventListener('wheel', this._wh); }
     this.canvas.removeEventListener('pointerdown', this._down); this.canvas.removeEventListener('pointermove', this._move); this.canvas.removeEventListener('pointerleave', this._leave);
-    window.removeEventListener('pointerup', this._up); window.removeEventListener('keydown', this._kd);
+    window.removeEventListener('pointerup', this._up); window.removeEventListener('pointercancel', this._up); window.removeEventListener('keydown', this._kd);
     window.removeEventListener('keyup', this._ku); window.removeEventListener('resize', this._rs);
     var i = assetListeners.indexOf(this._al); if (i >= 0) assetListeners.splice(i, 1);
     for (var k in this.media) { var m = this.media[k]; m.pause(); m.removeAttribute('src'); try { m.load(); } catch (e) {} }
@@ -2713,11 +2735,12 @@ function renderLayers() {
 let propSig = '';
 const API_HELP = `<details class="api"><summary>Script API</summary><ul>
 <li><code>stop()</code> <code>play()</code> <code>gotoAndPlay(n|'label')</code> <code>gotoAndStop(n|'label')</code> <code>nextFrame()</code> <code>prevFrame()</code></li>
-<li><code>obj('name')</code> → live object: <code>.x .y .w .h .rotation .alpha .fill .stroke .text .fontSize .visible</code>, <code>.reset()</code>, <code>.hitTestPoint(x,y)</code></li>
+<li><code>obj('name')</code> → live object: <code>.x .y .w .h .rotation .alpha .fill .stroke .text .fontSize .visible</code>, <code>.points</code> of a drawn path (<code>[[x,y],…]</code>), <code>.reset()</code>, <code>.hitTestPoint(x,y)</code></li>
 <li><code>onEnterFrame(fn)</code> runs every tick (pass <code>null</code> to clear)</li>
 <li><code>isKeyDown('ArrowLeft')</code> <code>mouseX</code> <code>mouseY</code> <code>mouse.down</code></li>
 <li><code>hitTest('a','b')</code> <code>random(a,b)</code> <code>trace(...)</code></li>
 <li><code>vars</code> shared storage · <code>currentFrame</code> <code>totalFrames</code> <code>width</code> <code>height</code></li>
+<li><code>saveData('score', 5)</code> remembers a value on the viewer's device; <code>loadData('score', 0)</code> gets it back next time</li>
 <li>Object <b>On click</b> scripts run with <code>this</code> = that object; <b>Roll over / out</b> scripts run when the mouse enters / leaves it.</li>
 <li><b>Input text</b> (Text → Kind): the viewer types into it; read it with <code>obj('email').text</code>.</li>
 <li><b>Magic Cat Engine apps</b> (when the movie is embedded in one): <code>emit('scored', { points: 5 })</code> fires an MCEngine event · <code>on('cartUpdated', function (p) { … })</code> reacts to the app's events · <code>pipe('getProjects').then(function (r) { r.data … })</code> runs the app's pipes · <code>mceVar('name')</code> / <code>setMceVar('name', v)</code> · <code>inMCEngine</code>. In MCEngine code: <code>Flash2.gotoAndPlay('machineId', 'label')</code>.</li>

@@ -27,6 +27,7 @@ const Streams = require('../lib/streams');
 const { urlOf: urlOfPage } = require('../lib/pages');
 const mod = require('../lib/moderation');
 const { deleteAccount } = require('../lib/deleteAccount');
+const Plans = require('../lib/plans');
 // deleting whole accounts: the super admin only — always adompatchett@gmail.com
 const canDelete = u => !!u && mod.roleOf(u) === 'superadmin' && String(u.email || '').toLowerCase() === mod.OWNER_EMAIL;
 
@@ -330,7 +331,9 @@ api.post('/users/:id/ban', need('ban'), loadUser, asyncH(async (req, res) => {
   if (!reason) return res.status(400).json({ error: 'Give a reason — the person sees it' });
   await User.updateOne({ _id: req.target._id }, { bannedUntil: until, banReason: reason, bannedBy: req.staff.email, bannedAt: new Date() });
   if (req.body.flagId && validId(req.body.flagId)) await Flag.updateOne({ _id: req.body.flagId, status: 'open' }, { status: 'actioned', resolution: 'Banned ' + mod.untilText(until), resolvedBy: req.staff.email, resolvedAt: new Date() });
-  mod.audit(req.staff, 'ban', who(req.target), mod.untilText(until) + ' — ' + reason);
+  // they can't sign in to cancel their plan, so it won't renew
+  const plan = await Plans.stopRenewing(req.target).catch(e => { console.error('[ban] plan', e.message); return null; });
+  mod.audit(req.staff, 'ban', who(req.target), mod.untilText(until) + ' — ' + reason + (plan ? ' (their plan won’t renew)' : plan === null ? ' (COULDN’T stop their plan renewing: cancel it in Stripe)' : ''));
   res.json({ ok: true, bannedUntil: banOut(until) });
 }));
 

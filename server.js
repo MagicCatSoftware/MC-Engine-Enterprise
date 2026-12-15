@@ -109,6 +109,11 @@ app.use('/api/components', require('./routes/components'));
 app.use('/api/ai',         require('./routes/ai'));
 app.use('/api/board',      require('./routes/board'));
 app.use('/api/flash',      require('./routes/flash'));
+// The Flash2 API (/api/v1, keyed) and the keys for it (/api/keys); the manual is /developers
+const flash2Api = require('./routes/flash2Api')({ baseUrl: BASE_URL, playerHTML: m => { const r = flickerRuntimeJS(m); return r ? flashPlayerHTML(m, r) : null; } });
+app.use('/api/v1',   flash2Api.v1);
+app.use('/api/v1',   flash2Api.onError); // (a body that isn't JSON fails before the API's routes)
+app.use('/api/keys', flash2Api.keys);
 
 app.get('/api/me', (req, res) => {
   if (!req.user) return res.json({ user: null });
@@ -1072,6 +1077,7 @@ function mceUploadPhoto(url, file, headers) {
     });
     renderAtt();
     showQuota();
+    window.addEventListener('focus', function () { if (ov.isConnected && q('.mai-go') && q('.mai-go').disabled && !ov.dataset.busy) showQuota(); }); // (back from buying one)
     if (autorun) run();
 
     // "3 of 5 AI designs left today" — and no Build button once they're used up
@@ -1080,10 +1086,8 @@ function mceUploadPhoto(url, file, headers) {
         var el = q('.mai-quota'), go = q('.mai-go');
         if (!qt || !el) return;
         if (qt.unlimited) { el.textContent = 'Unlimited AI designs (admin)'; return; }
-        if (qt.blocked) { el.textContent = 'AI designs are paused for your network'; q('.mai-err').textContent = qt.notice; }
-        else el.textContent = qt.remaining
-          ? qt.remaining + (qt.network ? ' AI designs left today on your network' : ' of ' + qt.limit + ' AI designs left today')
-          : (qt.network ? 'Your network’s daily limit is reached' : 'Daily limit reached') + ' — next design in ' + qt.nextIn;
+        el.textContent = qt.text;
+        if (!qt.remaining) el.innerHTML += ' · <a href="https://our-stuff.ca/plan" target="_blank" rel="noopener" style="color:#fbbf24">Plan and prices</a>';
         el.style.color = qt.remaining ? '#94a3b8' : '#fbbf24';
         go.disabled = !qt.remaining; go.style.opacity = qt.remaining ? '' : '.45'; go.style.cursor = qt.remaining ? 'pointer' : 'not-allowed';
       }, function () {});
@@ -1162,9 +1166,7 @@ function mceUploadPhoto(url, file, headers) {
       if (lastQuota && !lastQuota.unlimited) {
         var left = lastQuota.remaining;
         q('.mai-err').style.color = left ? '#94a3b8' : '#fbbf24';
-        q('.mai-err').textContent = lastQuota.blocked ? lastQuota.notice
-          : left ? left + (lastQuota.network ? ' AI designs left today on your network.' : ' of ' + lastQuota.limit + ' AI designs left today.')
-          : 'That was your last AI design for today — you can build another in ' + lastQuota.nextIn + '. You can still edit any version by hand.';
+        q('.mai-err').textContent = left ? lastQuota.text + '.' : 'That was your last AI design for now. You can get more at our-stuff.ca/plan, and edit any version by hand.';
         if (!left) { q('.mai-again').disabled = true; q('.mai-again').style.opacity = '.45'; q('.mai-again').style.cursor = 'not-allowed'; }
       }
       q('.mai-versions').onclick = function () { ov.remove(); openVersions(); };
@@ -1524,7 +1526,7 @@ footer{border-top:2px solid #000;padding:20px 48px;text-align:center;color:#888;
   </div>
 </div>
 
-<footer>&copy; 2026 Magic Cat Software</footer>
+<footer>&copy; 2026 Magic Cat Software · <a href="/flash" style="text-decoration:underline">Flash2 studio</a> · <a href="/developers" style="text-decoration:underline">Flash2 API for developers</a></footer>
 
 <script>
 (function() {
@@ -1895,6 +1897,14 @@ ${sections}
 </body></html>`;
 }
 
+// The Flash2 API manual and the member's API keys (lib/developersPage.js, routes/flash2Api.js)
+app.get(['/developers', '/developers/flash2-api', '/api'], (req, res) => {
+  if (req.path !== '/developers') return res.redirect(301, '/developers');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(require('./lib/developersPage').developersPageHTML(req.user || null));
+});
+
 app.get('/examples', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(examplesPageHTML());
@@ -2185,7 +2195,9 @@ ${wf.link}
 ${runtime}
 </script>
 <script>
-var player = Flicker.embed('#movie', ${scriptJSON(movie.data)}, { fit: 'parent' });
+${flashIsApp(movie) ? `// what this person saved last time comes with the address, from the page around us (our-stuff.ca/apps/:id/run)
+var saved = {}; try { saved = JSON.parse(decodeURIComponent((/[#&]save=([^&]*)/.exec(location.hash) || [])[1] || '%7B%7D')) || {}; } catch (e) {}
+` : ''}var player = Flicker.embed('#movie', ${scriptJSON(movie.data)}, { fit: 'parent'${flashIsApp(movie) ? ', saved: saved' : ''} });
 // re-fit whenever the frame changes size (or comes back into view)
 if (window.ResizeObserver) new ResizeObserver(function () { player.resize(); }).observe(document.getElementById('stage'));
 window.addEventListener('pageshow', function () { player.resize(); });
@@ -2205,6 +2217,11 @@ snd.addEventListener('click', function () { player.unlockAudio(); });
 </script>
 </body></html>`;
 }
+
+// Apps the AI wrote from a member's prompt (lib/appBuilder.js) play shut in: the page counts as a site of its own
+// (no account, no cookies, no storage) and can't send anything anywhere.
+const flashIsApp = movie => !!(movie.data && movie.data.design && movie.data.design.kind === 'app');
+const APP_CSP = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; form-action 'none'; base-uri 'none'";
 
 // One picture of a movie, for lists (?still=1): nothing plays and none of its scripts run
 function flashStillHTML(movie, runtime) {
@@ -2259,12 +2276,22 @@ app.get('/flash/play/:id', async (req, res) => {
   if (!runtime) return res.status(503).send('Flash runtime unavailable');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', movie.published ? 'public, max-age=60' : 'no-store');
+  if (flashIsApp(movie)) res.setHeader('Content-Security-Policy', APP_CSP);
   res.send(req.query.still ? flashStillHTML(movie, runtime) : flashPlayerHTML(movie, runtime));
 });
 
 // Script-tag embed, same shape as the studio's "Embeddable .js" export:
 //   <canvas id="movie"></canvas><script src=".../flash/embed/ID.js"></script>
 //   <script>FlickerMovie.embed('#movie', { fit: 'parent' })</script>
+// An app the AI wrote, in the little page that remembers what this visitor entered (in this browser) and plays the app
+// shut in its own sandbox: what the Flash2 API's play links point to for apps (our-stuff.ca has its own, /apps/:id/run)
+app.get('/flash/app/:id', async (req, res) => {
+  const movie = await findPlayableMovie(req);
+  if (!movie || !flashIsApp(movie)) return res.status(404).send('App not found or not published');
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('html').send(require('./lib/movies').runHTML(movie, BASE_URL, 'Magic Cat Engine'));
+});
+
 app.get('/flash/embed/:id.js', async (req, res) => {
   const movie = await findPlayableMovie(req);
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
@@ -2488,7 +2515,7 @@ tr:hover td{background:#0d0d1a}
 
 <div class="section">
   <h1 style="font-size:16px">AI design networks</h1>
-  <p class="muted" style="margin-bottom:10px">Each network (IP address) gets 10 AI profile designs a day, shared by everyone on it. A network where more than 3 accounts use AI designs within 24 hours is blocked automatically for 7 days. Blocks only stop AI designs — the rest of the site still works. Trusted networks (schools, offices) skip these limits; each account still has its own 5 a day. Records are forgotten 30 days after the last activity.</p>
+  <p class="muted" style="margin-bottom:10px">Each network (IP address) gets 10 AI profile designs a day, shared by everyone on it. A network where more than 3 accounts use AI designs within 24 hours is blocked automatically for 7 days. Blocks only stop AI designs — the rest of the site still works. Trusted networks (schools, offices) skip these limits; each account still has its own allowance, set by its our-stuff.ca plan. Records are forgotten 30 days after the last activity.</p>
   <div class="reserve-form">
     <input type="text" id="net-ip" placeholder="IP address to block">
     <input type="text" id="net-reason" placeholder="reason (optional)">

@@ -14,14 +14,16 @@ const fs   = require('fs');
 const path = require('path');
 const { imageType, MEDIA_ROOT, PUBLIC_URL } = require('../lib/avatar');
 const { countPageView } = require('../lib/profileViews');
-const Fees = require('../lib/pageFees');
+const Plans = require('../lib/plans');
 const likes = require('../lib/likes');
 const analytics = require('../lib/analytics');
 const Art = require('../lib/articleMovie');
 const feedMix = require('../lib/feedMix');
 const Game = require('../lib/gameBuilder');
 const Movie = require('../lib/movieBuilder');
+const Apps = require('../lib/appBuilder');
 const Movies = require('../lib/movies');
+const Jobs = require('../lib/movieJobs');
 const siteScan = require('../lib/siteScan');
 const ArtAI = require('../lib/articleArt');
 const Tidy = require('../lib/articleTidy');
@@ -51,24 +53,19 @@ module.exports = function mountPages(app, d) {
   // ── pages ──
   app.get('/pages', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'page', categories: P.CATEGORIES })));
   app.get('/business', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'business', categories: P.CATEGORIES, category: String(req.query.category || '') })));
-  const feeFor = user => ({ text: Fees.feeText(), free: Fees.isFree(user), firstFree: Fees.hasFreePage(user), days: Fees.UNPAID_DAYS });
-  app.get(['/pages/new', '/business/new'], (req, res) => {
+  // "Uses 1 of the 4 pages left in your plan": for beside a Create button
+  const planLine = async (user, kind) => Plans.line(await Plans.standing(user), kind);
+  app.get(['/pages/new', '/business/new'], asyncH(async (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
     if (!req.user.username) return res.redirect('/welcome');
-    send(res, views.pageEditor({ viewer: viewerOf(req), kind: req.path.startsWith('/pages') ? 'page' : 'business', page: null, categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, limit: P.LIMIT, fee: feeFor(req.user) }));
-  });
+    send(res, views.pageEditor({ viewer: viewerOf(req), kind: req.path.startsWith('/pages') ? 'page' : 'business', page: null, categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, cost: await planLine(req.user, 'page') }));
+  }));
   app.get('/:seg(pages|business)/:slug/edit', asyncH(async (req, res, next) => {
     const kind = kindOf(req.params.seg), p = await Page.findOne({ kind, slug: String(req.params.slug).toLowerCase() });
     if (!p) return next();
-    // back from Stripe Checkout (?paid=<session>), or the owner checking in on an unpaid page. The session
-    // is only trusted if it's one of this page's own, so this is safe whoever follows the link.
-    const wasUnpaid = !!p.unpaid;
-    if (wasUnpaid && (req.query.paid || isOwner(req, p))) await Fees.sync(p, String(req.query.paid || '')).catch(e => console.error('[pages fee] sync', e.message));
-    if (req.query.paid && !p.unpaid && !isOwner(req, p)) return res.redirect(P.urlOf(p)); // paid by someone not signed in as the owner: show the live page
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.originalUrl));
     if (!isOwner(req, p)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'Only the owner can edit this page.' }), 403);
-    const payState = wasUnpaid && !p.unpaid ? 'paid' : p.unpaid ? (req.query.pay === 'cancelled' ? 'cancelled' : req.query.paid ? 'pending' : 'due') : null;
-    send(res, views.pageEditor({ viewer: viewerOf(req), kind, page: Object.assign(editable(p), { payState }), categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL, limit: P.LIMIT, fee: feeFor(req.user) }));
+    send(res, views.pageEditor({ viewer: viewerOf(req), kind, page: editable(p), categories: P.CATEGORIES, days: P.DAYS, mce: MCE_URL }));
   }));
   app.get('/:seg(pages|business)/:slug', asyncH(async (req, res, next) => {
     const kind = kindOf(req.params.seg), p = await Page.findOne({ kind, slug: String(req.params.slug).toLowerCase() });
@@ -77,22 +74,20 @@ module.exports = function mountPages(app, d) {
     const staff = mod.isStaff(req.user), mine = isOwner(req, p);
     if (!owner || (mod.isBanned(owner) && !staff)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This page’s owner is suspended.' }), 404);
     if (p.hidden && !mine && !staff) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This page was removed by our moderators.' }), 404);
-    if (p.unpaid && mine) await Fees.sync(p).catch(() => false);
     if (p.unpaid && !mine && !staff) return next(); // not published yet: as if it didn't exist
     const counted = p.unpaid ? false : await countPageView(req, p).catch(() => false);
     const following = req.user ? !!(await PageFollow.exists({ pageId: p._id, userId: req.user._id })) : false;
     const liked = await likes.isLiked(req.user, 'page', p._id);
     send(res, views.pageView({
       viewer: viewerOf(req), mine, following,
-      page: Object.assign(editable(p), { views: (p.views || 0) + (counted ? 1 : 0), followers: p.followers || 0, likes: p.likes || 0, liked, hidden: p.hidden, hiddenReason: p.hiddenReason || '', unpaid: !!p.unpaid }),
-      fee: feeFor(req.user),
+      page: Object.assign(editable(p), { views: (p.views || 0) + (counted ? 1 : 0), followers: p.followers || 0, likes: p.likes || 0, liked, hidden: p.hidden, hiddenReason: p.hiddenReason || '' }),
       owner: { username: owner.username, name: owner.name || owner.username, picture: owner.picture || '' },
       src: P.contentSrc(p, MCE_URL), phoneSrc: P.phoneSrc(p, MCE_URL), days: P.DAYS,
     }));
   }));
   function editable(p) {
     const i = p.info || {};
-    return { id: String(p._id), tags: p.tags || [], kind: p.kind, slug: p.slug, name: p.name, url: P.urlOf(p), aiPrompt: p.aiPrompt || '', aiMedia: p.aiMedia || null, unpaid: !!p.unpaid, aiPending: !!p.aiPending,
+    return { id: String(p._id), tags: p.tags || [], kind: p.kind, slug: p.slug, name: p.name, url: P.urlOf(p), aiPrompt: p.aiPrompt || '', aiMedia: p.aiMedia || null,
       content: { source: (p.content && p.content.source) || 'none', movieId: p.content && p.content.movieId ? String(p.content.movieId) : '', phoneMovieId: p.content && p.content.phoneMovieId ? String(p.content.phoneMovieId) : '', projectId: p.content && p.content.projectId ? String(p.content.projectId) : '' },
       info: { description: i.description || '', category: i.category || '', address: i.address || '', phone: i.phone || '', website: i.website || '', email: i.email || '', logo: i.logo || '',
         hours: (i.hours || []).map(h => ({ day: h.day, open: h.open, close: h.close, closed: !!h.closed })) } };
@@ -143,14 +138,15 @@ module.exports = function mountPages(app, d) {
   });
   // pages, posts… as the feed shows them
   async function feedItems(req, items) {
-    const owners = await ownersOf(items);
+    const owners = await ownersOf(items), apps = items.filter(p => p.content && p.content.app), names = new Map(apps.length ? (await FlashMovie.find({ _id: { $in: apps.map(p => p.content.movieId) } }, 'name').lean()).map(m => [String(m._id), m.name]) : []);
     const likedSet = new Set(req.user ? (await Like.find({ kind: 'page', userId: req.user._id, targetId: { $in: items.map(p => p._id) } }, 'targetId').lean()).map(l => String(l.targetId)) : []);
     return items.map(p => P.pageOut(p, { owner: owners.get(String(p.ownerId)) || null, createdAt: p.createdAt, src: P.contentSrc(p, MCE_URL), why: p._why,
+      ...(p.content && p.content.app && names.has(String(p.content.movieId)) ? { app: { name: names.get(String(p.content.movieId)), shape: p.content.app, still: MCE_URL + '/flash/play/' + p.content.movieId + '?still=1' } } : {}),
       liked: likedSet.has(String(p._id)), mine: !!(req.user && String(req.user._id) === String(p.ownerId)) }));
   }
   app.get('/api/pages/mine', requireUser, asyncH(async (req, res) => {
     const rows = await Page.find({ ownerId: req.user._id }).sort('-updatedAt').lean();
-    res.json({ limit: P.LIMIT, unlimited: Fees.isFree(req.user), fee: feeFor(req.user), pages: rows.map(p => P.pageOut(p, { unpaid: !!p.unpaid })) });
+    res.json({ pages: rows.map(p => P.pageOut(p, { unpaid: !!p.unpaid })) });
   }));
   app.get('/api/pages/check', asyncH(async (req, res) => {
     const kind = ['business', 'article', 'game'].includes(req.query.kind) ? req.query.kind : 'page', slug = String(req.query.slug || '').toLowerCase();
@@ -169,7 +165,7 @@ module.exports = function mountPages(app, d) {
   }));
   // ── "Build it with AI": a prompt -> two Flash2 movies (wide + phone) shown on the page ──
   // Shares the 5-a-day AI allowance with AI profiles (lib/aiDesign.js).
-  app.get('/api/pages/ai-quota', requireUser, asyncH(async (req, res) => res.json(await aiDesign.quotaFor(req.user, aiNetworks.networkKey(req.ip)))));
+  app.get('/api/pages/ai-quota', requireUser, asyncH(async (req, res) => res.json(await aiDesign.quotaFor(req.user))));
   // Attachments for it (photos, music, a style picture): one file per request, raw body, saved in the
   // member's media folder (shared with Magic Cat Engine, which serves /media). Checked by its first bytes.
   const aiFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 120, keyFn: req => 'pgaf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
@@ -219,7 +215,7 @@ module.exports = function mountPages(app, d) {
   const aiLimit = rateLimit({ windowMs: 60 * 60_000, max: 10, keyFn: req => 'pgai:' + req.user._id, message: 'That’s a lot of AI designs in an hour — please try again later.' });
   app.post('/api/pages/:id/ai', requireUser, aiLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
-    if (p.unpaid && !(await Fees.sync(p).catch(() => false))) return res.status(402).json({ error: `Publish your ${p.kind === 'business' ? 'business' : 'page'} first (${Fees.feeText()}), then the AI can build it.` });
+    if (!['page', 'business'].includes(p.kind)) return res.status(400).json({ error: 'The AI builds pages and businesses here' });
     let prompt = String(req.body.prompt || '').trim().slice(0, 2000);
     const fromSite = !!(req.body.media && String(req.body.media.website || '').trim());
     if (prompt.length < 10 && fromSite) prompt = `Build our ${p.kind === 'business' ? 'business page' : 'page'} from our website.`;
@@ -230,9 +226,9 @@ module.exports = function mountPages(app, d) {
     catch (e) { return res.status(e.status || 400).json({ error: e.message || 'Those attachments could not be used' }); }
     const netKey = aiNetworks.networkKey(req.ip);
     // kept even if the build fails, for a retry
-    await Page.updateOne({ _id: p._id }, { $set: { aiPrompt: prompt, aiMedia: attached.used }, $unset: { aiPending: 1 } });
-    const claimed = await aiDesign.claim(req.user, netKey);
-    if (!claimed.ok) return res.status(claimed.status).json({ error: claimed.error, quota: claimed.quota });
+    await Page.updateOne({ _id: p._id }, { $set: { aiPrompt: prompt, aiMedia: attached.used } });
+    const claimed = await aiDesign.claim(req.user, netKey, 'build');
+    if (!claimed.ok) return Plans.refuse(res, claimed);
     try {
       if (attached.used.website) await aiDesign.addWebsite(req.user, attached, attached.used.website); // "build it from my website"
       const i = p.info || {}, biz = p.kind === 'business';
@@ -250,7 +246,7 @@ module.exports = function mountPages(app, d) {
       const [wide, phone] = await Promise.all(['wide', 'phone'].map(lay =>
         FlashMovie.create({ userId: req.user._id, name: ctx.title + (lay === 'wide' ? '' : ' (phone)'), data: flash2.buildMovie(spec, lay, ctx), published: true })));
       await Page.updateOne({ _id: p._id }, { $set: { content: { source: 'flash', movieId: wide._id, phoneMovieId: phone._id } } });
-      res.json({ ok: true, url: P.urlOf(p), movies: { wide: String(wide._id), phone: String(phone._id), name: ctx.title }, quota: await aiDesign.quotaFor(req.user, netKey) });
+      res.json({ ok: true, url: P.urlOf(p), movies: { wide: String(wide._id), phone: String(phone._id), name: ctx.title } });
     } catch (e) {
       console.error('[pages AI]', e.message);
       await aiDesign.release(req.user, claimed); // failed builds don't count
@@ -258,14 +254,14 @@ module.exports = function mountPages(app, d) {
     }
   }));
   // ── articles: our-stuff.ca/articles/<slug> — words and pictures, laid out by the AI as a Flash2 movie
-  // in our-stuff.ca's own look (lib/articleMovie.js). Free; the AI only arranges, never rewrites. Every article goes
+  // in our-stuff.ca's own look (lib/articleMovie.js). Counted by the plan (lib/plans.js); the AI only arranges, never rewrites. Every article goes
   // through the format filter first (lib/articleTidy.js), and can start from a Word document (lib/wordDoc.js). ──
   app.get('/articles', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'article', categories: [] })));
-  app.get('/articles/new', (req, res) => {
+  app.get('/articles/new', asyncH(async (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent('/articles/new'));
     if (!req.user.username) return res.redirect('/welcome');
-    send(res, views.articleEditor({ viewer: viewerOf(req), article: null }));
-  });
+    send(res, views.articleEditor({ viewer: viewerOf(req), article: null, cost: await planLine(req.user, 'article') }));
+  }));
   app.get('/articles/:slug/edit', asyncH(async (req, res, next) => {
     const p = await Page.findOne({ kind: 'article', slug: String(req.params.slug).toLowerCase() });
     if (!p) return next();
@@ -314,7 +310,7 @@ module.exports = function mountPages(app, d) {
   // AI layouts per member per day (formatting only, so separate from — and more generous than — the AI design allowance)
   const artAi = new Map();
   const artAiOk = user => { const now = Date.now(), k = String(user._id), list = (artAi.get(k) || []).filter(t => now - t < 864e5); artAi.set(k, list);
-    if (Fees.isFree(user) || list.length < 20) { list.push(now); return true; } return false; };
+    if (Plans.isFree(user) || list.length < 5) { list.push(now); return true; } return false; };
   // ── the format filter ── the editor asks for the full clean-up before it publishes (a background job, like the
   // drawings); what came out is remembered here, so publishing knows it's done. Anything that arrives unfiltered
   // still gets the quick rules. { before, changes } stays with the article, so the writer can put their version back.
@@ -331,11 +327,13 @@ module.exports = function mountPages(app, d) {
     const text = oneForm(req.body.text), title = String(req.body.title || '').trim().slice(0, 120);
     if (text.length < 80) return res.status(400).json({ error: 'Write a little more first — at least a paragraph.' });
     if (text.length > Art.MAX_TEXT) return res.status(413).json({ error: `That’s a long one! Articles can be up to ${Art.MAX_TEXT.toLocaleString('en-CA')} characters.` });
-    const u = String(req.user._id), now = Date.now(), used = (cleanUse.get(u) || []).filter(t => now - t < 864e5), full = !aiDesign.available() && (Fees.isFree(req.user) || used.length < 30);
+    const u = String(req.user._id), now = Date.now(), used = (cleanUse.get(u) || []).filter(t => now - t < 864e5),
+      made = validId(req.body.id) ? await Page.findOne({ _id: req.body.id, ownerId: req.user._id, kind: 'article' }, 'spend').lean() : null, // (an article they're editing)
+      on = await Plans.aiOn(req.user, made && made.spend) || !!(await Plans.standing(req.user)).items.article.left, full = !aiDesign.available() && on && (Plans.isFree(req.user) || used.length < 10);
     if (full) used.push(now); cleanUse.set(u, used);
     res.json({ job: artJob(req.user, async step => {
       step('Looking for repeats, leftovers and broken tables…');
-      let r, note = full ? '' : 'You’ve used today’s AI clean-ups, so only the quick checks were done.';
+      let r, note = full ? '' : on ? 'You’ve used today’s AI clean-ups, so only the quick checks were done.' : 'The quick checks were done. The full AI clean-up comes with the plan.';
       try { r = await Tidy.clean(title, text, !full); }
       catch (e) { console.error('[article filter]', e.message); r = Object.assign(Tidy.tidy(text), { ai: false }); note = 'The AI was busy, so only the quick checks were done.'; }
       const filter = r.changes.length ? { before: text, changes: r.changes, ai: r.ai, hash: hashOf(r.text), at: new Date() } : null;
@@ -354,10 +352,11 @@ module.exports = function mountPages(app, d) {
   }));
   async function buildArticle(req, p, a) {
     let layout = null, note = '';
-    if (a.useAI && !aiDesign.available() && artAiOk(req.user)) {
+    const on = a.useAI && await Plans.aiOn(req.user, p.spend);
+    if (on && !aiDesign.available() && artAiOk(req.user)) {
       try { layout = Art.cleanLayout(Object.assign(await Art.askLayout(a), a.coverIdx != null ? { cover: a.coverIdx } : {}), a.blocks, a.images.length, a.dek); }
       catch (e) { console.error('[articles AI]', e.message); note = 'The AI was busy, so it was laid out automatically — try “Update” later for the AI layout.'; }
-    } else if (a.useAI) note = 'You’ve used today’s AI layouts, so this one was laid out automatically.';
+    } else if (a.useAI) note = on ? 'You’ve used today’s AI layouts, so this one was laid out automatically.' : 'It was laid out automatically. AI layouts come with the plan.';
     if (!layout) layout = Art.autoLayout(a.blocks, a.images.length, a.dek, a.coverIdx);
     const citations = await checkCitations(a.cites, layout.mentions || []);
     const author = { name: req.user.name || req.user.username, username: req.user.username, picture: req.user.picture || '' };
@@ -390,16 +389,14 @@ module.exports = function mountPages(app, d) {
     return list.slice(0, 60).map(c => ({ n: c.n, kind: c.kind, url: c.url || '', title: c.title || c.label || c.source || '', label: c.label || '', site: c.site || '', type: c.type || '', broken: !!c.broken, quote: c.quote || '' }));
   }
   // ── "Let AI draw the pictures" (lib/articleArt.js): a matching set of vector illustrations, drawn in the
-  // background (about a minute) while the editor checks in. Per member per day: 6 sets and 30 redraws (admins: no limit).
-  const artJobs = new Map(), artUse = new Map();
-  const artAllowed = (user, kind) => { if (Fees.isFree(user)) return true; const k = String(user._id) + kind, now = Date.now(), list = (artUse.get(k) || []).filter(t => now - t < 864e5);
-    artUse.set(k, list); if (list.length >= (kind === 'set' ? 6 : 30)) return false; list.push(now); return true; };
-  function artJob(user, work) {
+  // background (about a minute) while the editor checks in. In the plan only, so many a month (lib/plans.js INSIDE).
+  const artJobs = new Map();
+  function artJob(user, work, spent) { // (spent: given back if it fails)
     const id = require('crypto').randomBytes(9).toString('hex'), job = { owner: String(user._id), status: 'working', step: 'Reading your article…', at: Date.now() };
     artJobs.set(id, job);
     for (const [k, j] of artJobs) if (Date.now() - j.at > 30 * 60_000) artJobs.delete(k);
     work(s => { job.step = s; }).then(r => Object.assign(job, { status: 'done', result: r }), e => Object.assign(job, { status: 'failed', error: e.status ? e.message : 'The AI couldn’t draw that — please try again.' }))
-      .then(() => { if (job.status === 'failed') console.error('[article art]', job.error); });
+      .then(() => { if (job.status === 'failed') { console.error('[article art]', job.error); return Plans.release(user, spent); } });
     return id;
   }
   app.post('/api/articles/illustrate', requireUser, asyncH(async (req, res) => {
@@ -410,15 +407,15 @@ module.exports = function mountPages(app, d) {
     if (!room) return res.status(400).json({ error: `You already have ${Art.MAX_IMAGES} pictures — remove some to make room.` });
     const parts = Art.blocksOf(body, 2).filter(b => b.p).length;
     const count = Math.min(room, req.body.count === 'auto' || !req.body.count ? Math.max(2, Math.min(6, 1 + Math.ceil(parts / 3))) : Math.max(1, Math.min(6, parseInt(req.body.count, 10) || 3)));
-    if (!artAllowed(req.user, 'set')) return res.status(429).json({ error: 'You’ve had AI draw 6 sets of pictures today — try again tomorrow.' });
-    res.json({ job: artJob(req.user, step => ArtAI.illustrate(req.user, { title, dek: String(req.body.dek || '').slice(0, 200), text: body, count }, step)), count });
+    const may = await Plans.inside(req.user, 'artset'); if (!may.ok) return Plans.refuse(res, may);
+    res.json({ job: artJob(req.user, step => ArtAI.illustrate(req.user, { title, dek: String(req.body.dek || '').slice(0, 200), text: body, count }, step), may), count });
   }));
   app.post('/api/articles/redraw', requireUser, asyncH(async (req, res) => {
     const off = aiDesign.available(); if (off) return res.status(503).json({ error: off });
     const brief = String(req.body.brief || req.body.caption || '').trim().slice(0, 700);
     if (brief.length < 5) return res.status(400).json({ error: 'Say what the picture should show.' });
-    if (!artAllowed(req.user, 'redraw')) return res.status(429).json({ error: 'That’s a lot of redraws today — try again tomorrow.' });
-    res.json({ job: artJob(req.user, step => { step('Drawing it again…'); return ArtAI.redraw(req.user, { style: String(req.body.style || 'warm flat editorial illustration with soft gradients').slice(0, 400), brief, note: String(req.body.note || '').slice(0, 300), caption: String(req.body.caption || '').slice(0, 90) }); }) });
+    const may = await Plans.inside(req.user, 'redraw'); if (!may.ok) return Plans.refuse(res, may);
+    res.json({ job: artJob(req.user, step => { step('Drawing it again…'); return ArtAI.redraw(req.user, { style: String(req.body.style || 'warm flat editorial illustration with soft gradients').slice(0, 400), brief, note: String(req.body.note || '').slice(0, 300), caption: String(req.body.caption || '').slice(0, 90) }); }, may) });
   }));
   app.get('/api/articles/illustrate/:job', requireUser, (req, res) => {
     const j = artJobs.get(String(req.params.job));
@@ -433,13 +430,15 @@ module.exports = function mountPages(app, d) {
     let a; try { a = Object.assign(cleanArticle(req.user, Object.assign({}, req.body, { text: f.text })), { filter: f.filter }); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
     const slug = String(req.body.slug || '').toLowerCase().trim(), problem = P.slugProblem(slug);
     if (problem) return res.status(400).json({ error: problem });
-    if (!Fees.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'article' }) >= P.ARTICLE_LIMIT)
+    if (!Plans.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'article' }) >= P.ARTICLE_LIMIT)
       return res.status(400).json({ error: `You can have up to ${P.ARTICLE_LIMIT} articles. Delete one to write another.` });
+    if (await Page.exists({ kind: 'article', slug })) return res.status(409).json({ error: 'That address is taken — try another' });
+    const spent = await Plans.spend(req.user, 'article'); if (!spent.ok) return Plans.refuse(res, spent);
     let p;
-    try { p = await Page.create({ kind: 'article', slug, name: a.title, ownerId: req.user._id, info: { description: a.dek }, content: { source: 'none' }, article: { text: a.text, dek: a.dek, images: a.images } }); }
-    catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
+    try { p = await Page.create({ kind: 'article', slug, name: a.title, ownerId: req.user._id, info: { description: a.dek }, content: { source: 'none' }, article: { text: a.text, dek: a.dek, images: a.images }, spend: Plans.note(spent) }); }
+    catch (e) { await Plans.release(req.user, spent); if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
     try { res.json(await buildArticle(req, p, a)); }
-    catch (e) { await Page.deleteOne({ _id: p._id }); throw e; } // nothing half-made is left behind
+    catch (e) { await Page.deleteOne({ _id: p._id }); await Plans.release(req.user, spent); throw e; } // nothing half-made is left behind
   }));
   app.put('/api/articles/:id', requireUser, artLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
@@ -451,13 +450,13 @@ module.exports = function mountPages(app, d) {
 
   // ── games: our-stuff.ca/games/<slug> — Claude designs a Flash2 game from the member's prompt
   // (lib/gameBuilder.js), test-plays it, and it's shown like any other movie. Builds take a while, so they
-  // run in the background and the game page shows progress. Uses the daily AI design allowance. ──
+  // run in the background and the game page shows progress. Counted by the plan (lib/plans.js). ──
   app.get('/games', (req, res) => send(res, views.pageDirectory({ viewer: viewerOf(req), kind: 'game', categories: Game.GENRES, category: String(req.query.category || '') })));
-  app.get('/games/new', (req, res) => {
+  app.get('/games/new', asyncH(async (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent('/games/new'));
     if (!req.user.username) return res.redirect('/welcome');
-    send(res, views.gameEditor({ viewer: viewerOf(req), fee: { text: Fees.feeText('game'), free: Fees.isFree(req.user) } }));
-  });
+    send(res, views.gameEditor({ viewer: viewerOf(req), cost: await planLine(req.user, 'game') }));
+  }));
   app.get('/games/:slug', asyncH(async (req, res, next) => {
     const p = await Page.findOne({ kind: 'game', slug: String(req.params.slug).toLowerCase() });
     if (!p) return next();
@@ -466,15 +465,8 @@ module.exports = function mountPages(app, d) {
     if (!owner || (mod.isBanned(owner) && !staff)) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This game’s maker is suspended.' }), 404);
     if (p.hidden && !mine && !staff) return send(res, views.notFound({ viewer: viewerOf(req), message: 'This game was removed by our moderators.' }), 404);
     if (!ready && !mine && !staff) return next(); // still being made: as if it didn't exist yet
-    // back from Stripe (or the owner checking in): once it's paid for, the AI starts making it
-    if (mine && p.unpaid && await Fees.sync(p, String(req.query.paid || '')).catch(() => false) && p.game && p.game.status === 'awaiting-payment') {
-      const go = await Page.updateOne({ _id: p._id, 'game.status': 'awaiting-payment' }, { $set: { 'game.status': 'building', 'game.step': 'Designing your game…', 'game.error': '', 'game.startedAt': new Date() } });
-      if (go.modifiedCount) runGame(p, req.user, null, { prompt: p.game.prompt, title: p.name }); // (once, however many times the page loads) — paid for, so no daily AI allowance used
-      p.game.status = 'building'; p.game.step = 'Designing your game…';
-    }
-    if (req.query.paid || req.query.pay) return res.redirect(P.urlOf(p) + (req.query.pay === 'cancelled' && p.unpaid ? '?cancelled=1' : '')); // tidy the address
     const counted = ready ? await countPageView(req, p).catch(() => false) : false;
-    send(res, views.gameView({ viewer: viewerOf(req), mine, fee: { text: Fees.feeText('game'), days: Fees.UNPAID_DAYS }, cancelled: !!req.query.cancelled,
+    send(res, views.gameView({ viewer: viewerOf(req), mine,
       game: Object.assign(gameOut(p), { views: (p.views || 0) + (counted ? 1 : 0), likes: p.likes || 0, liked: await likes.isLiked(req.user, 'page', p._id), hidden: p.hidden, hiddenReason: p.hiddenReason || '' }),
       owner: { username: owner.username, name: owner.name || owner.username, picture: owner.picture || '' }, src: P.contentSrc(p, MCE_URL) }));
   }));
@@ -482,7 +474,7 @@ module.exports = function mountPages(app, d) {
     const g = p.game || {};
     return { id: String(p._id), tags: p.tags || [], slug: p.slug, name: p.name, url: P.urlOf(p), genre: (p.info && p.info.category) || '', description: (p.info && p.info.description) || '',
       howToPlay: (g.spec && g.spec.howToPlay) || '', prompt: g.prompt || '', status: g.status || 'ready', step: g.step || '', error: g.error || '', canUndo: !!g.prev,
-      changes: (g.changes || []).slice(-5), createdAt: p.createdAt, ready: !!(p.content && p.content.source === 'flash'), unpaid: !!p.unpaid };
+      changes: (g.changes || []).slice(-5), createdAt: p.createdAt, ready: !!(p.content && p.content.source === 'flash') };
   }
   // the background build: design (or change) -> test-play -> movie -> live
   async function runGame(p, user, claimed, job) {
@@ -499,7 +491,7 @@ module.exports = function mountPages(app, d) {
       await Page.updateOne({ _id: p._id }, { $set: {
         'info.description': spec.description, 'info.category': spec.genre, content: { source: 'flash', movieId: movie._id },
         'game.status': 'ready', 'game.step': '', 'game.error': '', 'game.spec': keep,
-        'game.prev': g.spec || null, 'game.prevMovie': oldMovie || null, ...(job.change ? { 'game.changes': (g.changes || []).concat([{ request: job.change, at: new Date() }]).slice(-20) } : {}) } });
+        'game.prev': g.spec || null, 'game.prevMovie': oldMovie || null, ...(job.change ? { 'game.changes': (g.changes || []).concat([{ request: job.change, at: new Date() }]).slice(-20), 'game.changeCount': (g.changeCount || 0) + 1 } : {}) } });
       await Tags.sync(p._id);
       if (olderMovie) await FlashMovie.deleteOne({ _id: olderMovie, userId: user._id }).catch(() => {}); // keep just the current and the one before (for undo)
       push(user._id, 'game', { name, url: P.urlOf(fresh), changed: !!job.change });
@@ -511,22 +503,35 @@ module.exports = function mountPages(app, d) {
     }
   }
   // builds that were running when the server restarted won't finish
-  Page.updateMany({ kind: 'game', 'game.status': 'building' }, { $set: { 'game.status': 'failed', 'game.step': '', 'game.error': 'The build was interrupted by a server restart — please try again (it didn’t use up an AI design).' } })
-    .catch(() => {});
+  (async () => {
+    for (const p of await Page.find({ kind: 'game', 'game.status': 'building' }, 'ownerId spend game.spec')) {
+      const r = await Page.updateOne({ _id: p._id, 'game.status': 'building' }, { $set: { 'game.status': 'failed', 'game.step': '', 'game.error': 'The build was interrupted by a server restart. Please try again: it didn’t use anything up.' } });
+      if (r.modifiedCount && !(p.game && p.game.spec)) await Plans.release({ _id: p.ownerId }, p.spend && Object.assign({ ok: true }, p.spend));
+    }
+  })().catch(e => console.error('[games] restart', e.message));
   const gameLimit = rateLimit({ windowMs: 60 * 60_000, max: 12, keyFn: req => 'gm:' + req.user._id, message: 'That’s a lot of games in an hour — please try again later.' });
-  // one AI design from the member's daily allowance -> claimed, or answers the request and returns null
-  async function claimAI(req, res) {
+  // one new game or app from the member's allowance (lib/plans.js) -> claimed, or answers the request and returns null
+  async function claimAI(req, res, kind) {
     const off = aiDesign.available(); if (off) { res.status(503).json({ error: off }); return null; }
-    const claimed = await aiDesign.claim(req.user, aiNetworks.networkKey(req.ip));
-    if (!claimed.ok) { res.status(claimed.status).json({ error: claimed.error, quota: claimed.quota }); return null; }
+    const claimed = await aiDesign.claim(req.user, aiNetworks.networkKey(req.ip), kind);
+    if (!claimed.ok) { Plans.refuse(res, claimed); return null; }
     return claimed;
   }
-  async function launch(req, res, p, claimed, job) {
-    await Page.updateOne({ _id: p._id }, { $set: { 'game.status': 'building', 'game.step': job.change ? 'Making your change…' : 'Designing your game…', 'game.error': '', 'game.startedAt': new Date() } });
+  // one AI change to something they made: comes with the plan, or with a thing bought on its own -> the same
+  async function claimChange(req, res, made, count, after) {
+    const off = aiDesign.available(); if (off) { res.status(503).json({ error: off }); return null; }
+    if (!(await Plans.aiOn(req.user, made))) { Plans.refuse(res, { status: 402, pay: 'plan', error: 'AI changes to this come with the plan. It stays up just as it is.' }); return null; }
+    if (!Plans.isFree(req.user) && count >= Plans.AI_CHANGES) { res.status(400).json({ error: `This one has had all ${Plans.AI_CHANGES} of its AI changes. ${after}` }); return null; }
+    const claimed = await aiDesign.claimChange(req.user);
+    if (!claimed.ok) { Plans.refuse(res, claimed); return null; }
+    return claimed;
+  }
+  async function launch(req, res, p, claimed, job, again) { // again: a retry or a change (a new game is already marked as building)
+    const go = await Page.updateOne(Object.assign({ _id: p._id }, again ? { 'game.status': { $ne: 'building' } } : {}), { $set: Object.assign({ 'game.status': 'building', 'game.step': job.change ? 'Making your change…' : 'Designing your game…', 'game.error': '', 'game.startedAt': new Date() }, claimed.spent ? { spend: Plans.note(claimed.spent) } : {}) });
+    if (!go.modifiedCount && again) { await aiDesign.release(req.user, claimed); return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' }); }
     runGame(p, req.user, claimed, job); // in the background
     res.json({ ok: true, url: P.urlOf(p), id: String(p._id) });
   }
-  async function startGame(req, res, p, job) { const claimed = await claimAI(req, res); if (claimed) return launch(req, res, p, claimed, job); }
   app.post('/api/games', requireUser, gameLimit, asyncH(async (req, res) => {
     if (!req.user.username) return res.status(400).json({ error: 'Choose a username first' });
     const name = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), slug = String(req.body.slug || '').toLowerCase().trim();
@@ -534,41 +539,28 @@ module.exports = function mountPages(app, d) {
     if (name.length < 2) return res.status(400).json({ error: 'Give your game a name' });
     if (prompt.length < 15) return res.status(400).json({ error: 'Describe your game a little more — what do you do, and how do you win?' });
     const problem = P.slugProblem(slug); if (problem) return res.status(400).json({ error: problem });
-    if (!Fees.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'game' }) >= P.GAME_LIMIT)
+    if (!Plans.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind: 'game' }) >= P.GAME_LIMIT)
       return res.status(400).json({ error: `You can have up to ${P.GAME_LIMIT} games. Delete one to make another.` });
     if (await Page.exists({ kind: 'game', slug })) return res.status(409).json({ error: 'That address is taken — try another' });
-    // members pay first (Stripe Checkout, see lib/pageFees.js) and the AI starts when they're back; admins are free
-    if (!Fees.isFree(req.user)) {
-      if (!Fees.available() || aiDesign.available()) return res.status(503).json({ error: aiDesign.available() || 'Payments are unavailable right now — please try again later.' });
-      let p;
-      try { p = await Page.create({ kind: 'game', slug, name, ownerId: req.user._id, unpaid: true, info: { description: '' }, content: { source: 'none' }, game: { prompt, status: 'awaiting-payment' } }); }
-      catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
-      try { return res.json({ ok: true, url: P.urlOf(p), pay: await Fees.checkout(p, req.user) }); }
-      catch (e) { await Page.deleteOne({ _id: p._id }); throw e; }
-    }
-    const claimed = await claimAI(req, res); if (!claimed) return;
+    const claimed = await claimAI(req, res, 'game'); if (!claimed) return;
     let p;
-    try { p = await Page.create({ kind: 'game', slug, name, ownerId: req.user._id, info: { description: '' }, content: { source: 'none' }, game: { prompt, status: 'building' } }); }
+    try { p = await Page.create({ kind: 'game', slug, name, ownerId: req.user._id, info: { description: '' }, content: { source: 'none' }, game: { prompt, status: 'building' }, spend: Plans.note(claimed.spent) }); }
     catch (e) { await aiDesign.release(req.user, claimed); if (e.code === 11000) return res.status(409).json({ error: 'That address is taken — try another' }); throw e; }
     return launch(req, res, p, claimed, { prompt, title: name });
-  }));
-  // pay for an unpaid game (again — e.g. after cancelling at Stripe)
-  app.post('/api/games/:id/checkout', requireUser, asyncH(async (req, res) => {
-    const p = await loadGame(req, res); if (!p) return;
-    if (!p.unpaid || await Fees.sync(p).catch(() => false)) return res.json({ paid: true, url: P.urlOf(p) });
-    res.json({ url: await Fees.checkout(p, req.user) });
   }));
   const loadGame = async (req, res) => { const p = await loadOwned(req, res); if (p && p.kind !== 'game') { res.status(400).json({ error: 'That’s not a game' }); return null; } return p; };
   app.post('/api/games/:id/change', requireUser, gameLimit, asyncH(async (req, res) => {
     const p = await loadGame(req, res); if (!p) return;
     const g = p.game || {};
     if (g.status === 'building') return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' });
-    if (p.unpaid && !(await Fees.sync(p).catch(() => false))) return res.status(402).json({ error: `Pay for your game first (${Fees.feeText('game')}) — then the AI makes it.` });
     const request = String(req.body.request || '').trim().slice(0, 1500);
-    if (!g.spec) return p.paidAt ? launch(req, res, p, null, { prompt: g.prompt, title: p.name }) // the first build failed: try again — free, it's paid for
-      : startGame(req, res, p, { prompt: g.prompt, title: p.name });
+    if (!g.spec) { // the first build failed (what it used was given back): try again
+      const claimed = await claimAI(req, res, 'game'); if (!claimed) return;
+      return launch(req, res, p, claimed, { prompt: g.prompt, title: p.name }, true);
+    }
     if (request.length < 5) return res.status(400).json({ error: 'Say what you’d like to change.' });
-    return startGame(req, res, p, { change: request });
+    const claimed = await claimChange(req, res, p.spend, g.changeCount || 0, 'Make a new game to keep going.'); if (!claimed) return;
+    return launch(req, res, p, claimed, { change: request }, true);
   }));
   app.post('/api/games/:id/undo', requireUser, asyncH(async (req, res) => {
     const p = await loadGame(req, res); if (!p) return;
@@ -585,96 +577,101 @@ module.exports = function mountPages(app, d) {
     res.json({ status: g.status || 'ready', step: g.step || '', error: g.error || '', startedAt: g.startedAt || null, ready: !!(p.content && p.content.source === 'flash') });
   }));
 
-  // ── movies: our-stuff.ca/movies — the member's own Flash2 movies, and making one from a prompt (lib/movieBuilder.js,
-  // lib/movies.js). Uses the daily AI design allowance. Only they see them, until they put one in a post. ──
-  app.get(['/movies', '/movies/new'], asyncH(async (req, res) => {
+  // ── Flash2 apps: our-stuff.ca/apps — everyone's shared ones; /apps/mine — the member's own (private until they put one in
+  // a post or page); /apps/new — making one from a prompt (lib/appBuilder.js, lib/movies.js). Counted by the plan
+  // (lib/plans.js). (Before apps there were movies made from a storyboard, lib/movieBuilder.js: those can still be changed.) ──
+  app.get(['/movies', '/movies/new', '/movies/:id'], (req, res, next) => (req.path === '/movies' ? res.redirect(301, '/apps/mine') : req.path === '/movies/new' ? res.redirect(301, '/apps/new') : validId(req.params.id) ? res.redirect(301, '/apps/' + req.params.id) : next()));
+  app.get('/apps', asyncH(async (req, res) => {
+    const rows = await Page.find({ kind: { $in: ['post', 'page', 'business'] }, 'content.app': { $in: ['tall', 'wide'] }, hidden: { $ne: true }, unpaid: { $ne: true }, ownerId: { $nin: await bannedOwners() } }).sort({ createdAt: -1 }).limit(120).lean();
+    const seen = new Set(), items = (await feedItems(req, rows)).filter(p => p.app && p.owner && !seen.has(p.src) && seen.add(p.src)).slice(0, 60); // (each app once, where it was last shared)
+    send(res, views.appGallery({ viewer: viewerOf(req), items }));
+  }));
+  app.get(['/apps/mine', '/apps/new'], asyncH(async (req, res) => {
     if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
     if (!req.user.username) return res.redirect('/welcome');
-    if (req.path === '/movies/new') return send(res, views.movieEditor({ viewer: viewerOf(req), mce: MCE_URL, quota: await aiDesign.quotaFor(req.user, aiNetworks.networkKey(req.ip)) }));
+    if (req.path === '/apps/new') return send(res, views.movieEditor({ viewer: viewerOf(req), mce: MCE_URL, cost: await planLine(req.user, 'app') }));
     send(res, views.movieLibrary({ viewer: viewerOf(req), mce: MCE_URL, movies: await Movies.library(req.user._id, MCE_URL) }));
   }));
-  app.get('/movies/:id', asyncH(async (req, res, next) => {
-    if (!validId(req.params.id)) return next();
-    if (!req.user) return res.redirect('/login?return=' + encodeURIComponent(req.path));
-    const m = await FlashMovie.findOne({ _id: req.params.id, userId: req.user._id }, '-data.layers -data.symbols -data.assets').lean();
-    if (!m) return next();
-    const a = m.ai || {};
-    send(res, views.movieView({ viewer: viewerOf(req), mce: MCE_URL, movie: Object.assign(Movies.movieOut(m, MCE_URL), { prompt: a.prompt || '', canChange: !!a.raw, canUndo: !!a.prev, edited: !!a.status && !m.notReady && !a.raw, changes: (a.changes || []).slice(-5) }), used: m.notReady ? [] : await Movies.usedOn(req.user._id, m._id) }));
+  // what the frames on our pages show: the app itself, shut in a sandbox
+  app.get('/apps/:id/run', asyncH(async (req, res, next) => {
+    const m = validId(req.params.id) && await FlashMovie.findOne({ _id: req.params.id, notReady: { $ne: true } }, 'name published userId data.bg').lean();
+    if (!m || !(m.published || (req.user && String(req.user._id) === String(m.userId)))) return next();
+    res.set('Cache-Control', 'no-store').type('html').send(Movies.runHTML(m, MCE_URL));
   }));
-  app.get('/api/movies', requireUser, asyncH(async (req, res) => res.json({ movies: await Movies.library(req.user._id, MCE_URL, { ready: !!req.query.ready }) })));
+  app.get('/apps/:id', asyncH(async (req, res, next) => {
+    if (!validId(req.params.id)) return next();
+    const m = req.user && await FlashMovie.findOne({ _id: req.params.id, userId: req.user._id }, '-data.layers -data.symbols -data.assets').lean();
+    if (!m) { // someone else's: where it was shared
+      const p = await Page.findOne({ 'content.movieId': req.params.id, hidden: { $ne: true }, unpaid: { $ne: true }, ownerId: { $nin: await bannedOwners() } }).sort({ createdAt: -1 });
+      return p ? res.redirect(P.urlOf(p)) : req.user ? next() : res.redirect('/login?return=' + encodeURIComponent(req.path));
+    }
+    const a = m.ai || {};
+    send(res, views.movieView({ viewer: viewerOf(req), mce: MCE_URL, movie: Object.assign(Movies.movieOut(m, MCE_URL), { prompt: a.prompt || '', howTo: a.howTo || '', canChange: !!a.raw, canUndo: !!a.prev, edited: !!a.status && !m.notReady && !a.raw, changes: (a.changes || []).slice(-5) }), used: m.notReady ? [] : await Movies.usedOn(req.user._id, m._id) }));
+  }));
+  app.get(['/api/apps', '/api/movies'], requireUser, asyncH(async (req, res) => res.json({ movies: await Movies.library(req.user._id, MCE_URL, { ready: !!req.query.ready }) })));
   async function loadMovie(req, res) {
     const m = validId(req.params.id) ? await FlashMovie.findOne({ _id: req.params.id, userId: req.user._id }, '-data').lean() : null;
-    if (!m) { res.status(404).json({ error: 'Movie not found' }); return null; }
+    if (!m) { res.status(404).json({ error: 'App not found' }); return null; }
     return m;
   }
-  // the background build: storyboard (or change) -> movie
-  async function runMovie(m, user, claimed, job) {
-    const set = (s, u) => FlashMovie.updateOne({ _id: m._id }, u ? { $set: s, $unset: u } : { $set: s }), url = '/movies/' + m._id, a = m.ai || {};
-    try {
-      const step = s => set({ 'ai.step': s }).catch(() => {});
-      const { spec, raw } = job.change ? await Movie.changeMovie({ raw: JSON.parse(a.raw), request: job.change }, step) : await Movie.createMovie({ prompt: a.prompt, title: a.named ? m.name : '', length: a.length }, step);
-      const name = a.named || job.change ? m.name : spec.title;
-      await set({ name, data: Movie.buildMovie(spec, name), 'ai.status': 'ready', 'ai.step': '', 'ai.error': '', 'ai.raw': JSON.stringify(raw), 'ai.description': spec.description, 'ai.seconds': Math.round(spec.seconds),
-        ...(job.change ? { 'ai.prev': a.raw, 'ai.changes': (a.changes || []).concat([{ request: job.change, at: new Date() }]).slice(-20) } : {}) }, { notReady: 1 });
-      push(user._id, 'movie', { name, url, changed: !!job.change });
-    } catch (e) {
-      console.error('[movies]', e.message);
-      await aiDesign.release(user, claimed); // failed builds don't count
-      await set({ 'ai.status': 'failed', 'ai.step': '', 'ai.error': e.status ? e.message : 'The AI hit a snag — please try again.' }).catch(() => {});
-      push(user._id, 'movie', { name: m.name, url, failed: true });
-    }
-  }
-  FlashMovie.updateMany({ 'ai.status': 'building' }, { $set: { 'ai.status': 'failed', 'ai.step': '', 'ai.error': 'It was interrupted by a server restart — please try again (it didn’t use up an AI design).' } }).catch(() => {});
-  const movieLimit = rateLimit({ windowMs: 60 * 60_000, max: 15, keyFn: req => 'mv:' + req.user._id, message: 'That’s a lot of movies in an hour — please try again later.' });
-  app.post('/api/movies', requireUser, movieLimit, asyncH(async (req, res) => {
+  // the background build: design (or change) -> test use -> app (lib/movieJobs.js, shared with the Flash2 API)
+  const runMovie = (m, user, claimed, job) => Jobs.run(m, user, claimed, job, r => push(user._id, 'movie', Object.assign({ name: r.name, url: '/apps/' + m._id }, r.failed ? { failed: true } : { changed: r.changed })));
+  Jobs.sweep('ourstuff').catch(e => console.error('[apps] restart', e.message));
+  const movieLimit = rateLimit({ windowMs: 60 * 60_000, max: 15, keyFn: req => 'mv:' + req.user._id, message: 'That’s a lot of apps in an hour — please try again later.' });
+  app.post('/api/apps', requireUser, movieLimit, asyncH(async (req, res) => {
     if (!req.user.username) return res.status(400).json({ error: 'Choose a username first' });
-    const named = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), prompt = String(req.body.prompt || '').trim().slice(0, 2000), length = Movie.LENGTHS[req.body.length] ? req.body.length : 'medium';
-    if (prompt.length < 15) return res.status(400).json({ error: 'Describe your movie a little more — who’s in it, and what happens?' });
-    if (!mod.isStaff(req.user) && await FlashMovie.countDocuments({ userId: req.user._id, 'ai.status': { $exists: true } }) >= Movies.LIMIT) return res.status(400).json({ error: `You can keep up to ${Movies.LIMIT} movies. Delete one to make another.` });
-    const claimed = await claimAI(req, res); if (!claimed) return;
+    const named = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), prompt = String(req.body.prompt || '').trim().slice(0, 2000), shape = req.body.shape === 'wide' ? 'wide' : 'tall';
+    if (prompt.length < 15) return res.status(400).json({ error: 'Describe your app a little more. What does it do, and what do people tap or type in?' });
+    if (!mod.isStaff(req.user) && await FlashMovie.countDocuments({ userId: req.user._id, 'ai.status': { $exists: true } }) >= Movies.LIMIT) return res.status(400).json({ error: `You can keep up to ${Movies.LIMIT} apps. Delete one to make another.` });
+    const claimed = await claimAI(req, res, 'app'); if (!claimed) return;
     let m;
-    try { m = await FlashMovie.create({ userId: req.user._id, name: named || 'New movie', notReady: true, ai: { prompt, length, named: !!named, status: 'building', step: 'Drawing the storyboard…', startedAt: new Date() } }); }
+    try { m = await FlashMovie.create({ userId: req.user._id, name: named || 'New app', notReady: true, ai: { kind: 'app', shape, prompt, named: !!named, spend: Plans.note(claimed.spent), status: 'building', runner: 'ourstuff', step: 'Designing your app…', startedAt: new Date() } }); }
     catch (e) { await aiDesign.release(req.user, claimed); throw e; }
     runMovie(m.toObject(), req.user, claimed, {}); // in the background
-    res.json({ ok: true, id: String(m._id), url: '/movies/' + m._id });
+    res.json({ ok: true, id: String(m._id), url: '/apps/' + m._id });
   }));
   // change it ({ request }), or try again if the first build failed
-  app.post('/api/movies/:id/change', requireUser, movieLimit, asyncH(async (req, res) => {
+  app.post('/api/apps/:id/change', requireUser, movieLimit, asyncH(async (req, res) => {
     const m = await loadMovie(req, res); if (!m) return;
     const a = m.ai || {}, request = String(req.body.request || '').trim().slice(0, 1500);
-    if (!a.status) return res.status(400).json({ error: 'The AI can only change movies it made — edit this one in Flash2.' });
-    if (!m.notReady && !a.raw) return res.status(400).json({ error: 'You’ve edited this movie in Flash2, so keep editing it there — the AI would undo your work.' });
+    if (!a.status) return res.status(400).json({ error: 'The AI can only change apps it made. Edit this one in Flash2.' });
+    if (!m.notReady && !a.raw) return res.status(400).json({ error: 'You’ve edited this in Flash2, so keep editing it there. The AI would undo your work.' });
     if (!m.notReady && request.length < 5) return res.status(400).json({ error: 'Say what you’d like to change.' });
-    const claimed = await claimAI(req, res); if (!claimed) return;
-    const go = await FlashMovie.updateOne({ _id: m._id, 'ai.status': { $ne: 'building' } }, { $set: { 'ai.status': 'building', 'ai.step': m.notReady ? 'Drawing the storyboard…' : 'Making your change…', 'ai.error': '', 'ai.startedAt': new Date() } });
+    const claimed = m.notReady ? await claimAI(req, res, 'app') : await claimChange(req, res, a.spend, a.changeCount || 0, 'Keep going by hand with “Edit in Flash2”, or make a new one.'); if (!claimed) return;
+    const go = await FlashMovie.updateOne({ _id: m._id, 'ai.status': { $ne: 'building' } }, { $set: { 'ai.status': 'building', 'ai.runner': 'ourstuff', 'ai.step': !m.notReady ? 'Making your change…' : a.kind === 'app' ? 'Designing your app…' : 'Drawing the storyboard…', 'ai.error': '', 'ai.startedAt': new Date(), ...(m.notReady ? { 'ai.spend': Plans.note(claimed.spent) } : {}) } });
     if (!go.modifiedCount) { await aiDesign.release(req.user, claimed); return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' }); }
     runMovie(m, req.user, claimed, m.notReady ? {} : { change: request });
     res.json({ ok: true });
   }));
-  app.post('/api/movies/:id/undo', requireUser, asyncH(async (req, res) => {
+  app.post('/api/apps/:id/undo', requireUser, asyncH(async (req, res) => {
     const m = await loadMovie(req, res); if (!m) return;
     const a = m.ai || {};
     if (a.status === 'building') return res.status(409).json({ error: 'It’s still being made — wait for it to finish first.' });
     if (!a.prev || !a.raw) return res.status(400).json({ error: 'There’s nothing to undo.' });
+    if (a.kind === 'app') {
+      const spec = Apps.cleanSpec(JSON.parse(a.prev), a.shape);
+      await FlashMovie.updateOne({ _id: m._id }, { $set: { data: Apps.buildApp(spec, m.name), 'ai.raw': a.prev, 'ai.status': 'ready', 'ai.error': '', 'ai.description': spec.description, 'ai.howTo': spec.howToUse, 'ai.changes': (a.changes || []).slice(0, -1) }, $unset: { 'ai.prev': 1 } });
+      return res.json({ ok: true });
+    }
     const spec = Movie.cleanSpec(JSON.parse(a.prev));
     await FlashMovie.updateOne({ _id: m._id }, { $set: { data: Movie.buildMovie(spec, m.name), 'ai.raw': a.prev, 'ai.status': 'ready', 'ai.error': '', 'ai.description': spec.description, 'ai.seconds': Math.round(spec.seconds), 'ai.changes': (a.changes || []).slice(0, -1) }, $unset: { 'ai.prev': 1 } });
     res.json({ ok: true });
   }));
-  app.get('/api/movies/:id/status', requireUser, asyncH(async (req, res) => {
+  app.get('/api/apps/:id/status', requireUser, asyncH(async (req, res) => {
     const m = await loadMovie(req, res); if (!m) return;
     res.json({ status: (m.ai && m.ai.status) || 'ready', step: (m.ai && m.ai.step) || '' });
   }));
-  app.put('/api/movies/:id', requireUser, asyncH(async (req, res) => {
+  app.put('/api/apps/:id', requireUser, asyncH(async (req, res) => {
     const m = await loadMovie(req, res); if (!m) return;
     const name = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-    if (!name) return res.status(400).json({ error: 'Give your movie a name' });
+    if (!name) return res.status(400).json({ error: 'Give your app a name' });
     await FlashMovie.updateOne({ _id: m._id }, { $set: Object.assign({ name }, m.ai ? { 'ai.named': true } : {}, m.notReady ? {} : { 'data.name': name }) });
     res.json({ ok: true, name });
   }));
-  app.delete('/api/movies/:id', requireUser, asyncH(async (req, res) => {
+  app.delete('/api/apps/:id', requireUser, asyncH(async (req, res) => {
     const m = await loadMovie(req, res); if (!m) return;
     const used = m.notReady ? [] : await Movies.usedOn(req.user._id, m._id);
-    if (used.length) return res.status(409).json({ error: `This movie is in ${used[0].name}${used.length > 1 ? ' and ' + (used.length - 1) + ' other place' + (used.length > 2 ? 's' : '') : ''}. Take it out of there first, then delete it.` });
+    if (used.length) return res.status(409).json({ error: `This app is in ${used[0].name}${used.length > 1 ? ' and ' + (used.length - 1) + ' other place' + (used.length > 2 ? 's' : '') : ''}. Take it out of there first, then delete it.` });
     await FlashMovie.deleteOne({ _id: m._id, userId: req.user._id });
     res.json({ ok: true });
   }));
@@ -717,12 +714,12 @@ module.exports = function mountPages(app, d) {
     const post = Posts.cleanPost(req.user, req.body, before);
     let content = { source: 'none' };
     if (req.body.movieId) {
-      const m = validId(req.body.movieId) && await FlashMovie.findOne({ _id: req.body.movieId, userId: req.user._id, notReady: { $ne: true } }, 'published');
-      if (!m) throw { status: 400, message: 'Pick one of your Flash2 movies' };
-      if (!m.published) await FlashMovie.updateOne({ _id: m._id }, { $set: { published: true } }); // posts are public, so the movie is too
-      content = { source: 'flash', movieId: m._id };
+      const m = validId(req.body.movieId) && await FlashMovie.findOne({ _id: req.body.movieId, userId: req.user._id, notReady: { $ne: true } }, 'published data.width data.height data.design');
+      if (!m) throw { status: 400, message: 'Pick one of your Flash2 apps' };
+      if (!m.published) await FlashMovie.updateOne({ _id: m._id }, { $set: { published: true } }); // posts are public, so the app is too
+      content = Object.assign({ source: 'flash', movieId: m._id }, Movies.appShape(m) ? { app: Movies.appShape(m) } : {});
     }
-    if (!post.text && !post.media.length && content.source === 'none') throw { status: 400, message: 'Write something, or add a photo, a video, an MP3 or a Flash2 movie.' };
+    if (!post.text && !post.media.length && content.source === 'none') throw { status: 400, message: 'Write something, or add a photo, a video, an MP3 or a Flash2 app.' };
     return { post, content };
   }
   const postLimit = rateLimit({ windowMs: 60 * 60_000, max: 30, keyFn: req => 'post:' + req.user._id, message: 'You’ve posted a lot in the last hour — please try again later.' });
@@ -790,51 +787,19 @@ module.exports = function mountPages(app, d) {
     const name = String(req.body.name || '').trim().slice(0, 80), slug = String(req.body.slug || '').toLowerCase().trim();
     if (name.length < 2) return res.status(400).json({ error: 'Give it a name' });
     const problem = P.slugProblem(slug); if (problem) return res.status(400).json({ error: problem });
-    // admins create as many as they like, free; every member's first page or business is free;
-    // after that each one pays the fee
-    const admin = Fees.isFree(req.user);
-    if (!admin && await Page.countDocuments({ ownerId: req.user._id, kind }) >= P.LIMIT)
+    if (!Plans.isFree(req.user) && await Page.countDocuments({ ownerId: req.user._id, kind }) >= P.LIMIT)
       return res.status(400).json({ error: `You can have up to ${P.LIMIT} ${kind === 'business' ? 'businesses' : 'pages'}. Delete one to make another.` });
-    const freeAt = admin ? null : await Fees.claimFreePage(req.user);
-    const free = admin || !!freeAt;
-    if (!free && !Fees.available()) return res.status(503).json({ error: 'Payments are unavailable right now — please try again later.' });
-    const doc = { kind, slug, name, ownerId: req.user._id, info: P.cleanInfo(kind, req.body.info) };
-    if (freeAt) Object.assign(doc, { paidAt: freeAt, payment: { free: true } }); // their free one
-    if (!free) {
-      doc.unpaid = true;
-      // "Build it with AI" filled in on the create form: run it as soon as it's paid for
-      const ai = req.body.ai || {}, site = !!(ai.media && String(ai.media.website || '').trim());
-      const prompt = String(ai.prompt || '').trim().slice(0, 2000) || (site ? `Build our ${kind === 'business' ? 'business page' : 'page'} from our website.` : '');
-      if (prompt.length >= 10) {
-        let used = null; try { used = aiDesign.mediaBlocks(req.user, ai.media).used; } catch (e) { /* attachments are optional */ }
-        Object.assign(doc, { aiPrompt: prompt, aiMedia: used, aiPending: true });
-      }
-    }
+    if (await Page.exists({ kind, slug })) return res.status(409).json({ error: 'That name is taken' });
+    const spent = await Plans.spend(req.user, 'page'); if (!spent.ok) return Plans.refuse(res, spent);
     let p;
-    try { p = await Page.create(doc); }
+    try { p = await Page.create({ kind, slug, name, ownerId: req.user._id, info: P.cleanInfo(kind, req.body.info), spend: Plans.note(spent) }); }
     catch (e) {
-      await Fees.releaseFreePage(req.user, freeAt); // not created, so the free one isn't used up
+      await Plans.release(req.user, spent); // not created, so nothing was used up
       if (e.code === 11000) return res.status(409).json({ error: 'That name is taken' }); throw e;
     }
     await Tags.sync(p._id);
-    let pay = null;
-    if (!free) {
-      try { pay = await Fees.checkout(p, req.user); }
-      catch (e) { console.error('[pages fee] checkout', e.message); await Page.deleteOne({ _id: p._id }); return res.status(e.status || 502).json({ error: e.status ? e.message : 'We couldn’t start the payment — please try again.' }); }
-    }
-    res.json({ ok: true, page: P.pageOut(p), edit: P.urlOf(p) + '/edit', pay });
+    res.json({ ok: true, page: P.pageOut(p), edit: P.urlOf(p) + '/edit' });
   }));
-  // Pay for an unpaid page (again — e.g. after cancelling at Stripe) -> a fresh Checkout URL
-  const payLimit = rateLimit({ windowMs: 60 * 60_000, max: 20, keyFn: req => 'pgpay:' + req.user._id, message: 'Please try again later.' });
-  app.post('/api/pages/:id/checkout', requireUser, payLimit, asyncH(async (req, res) => {
-    const p = await loadOwned(req, res); if (!p) return;
-    if (!p.unpaid || await Fees.sync(p)) return res.json({ paid: true, url: P.urlOf(p) });
-    try { res.json({ url: await Fees.checkout(p, req.user) }); }
-    catch (e) { console.error('[pages fee] checkout', e.message); res.status(e.status || 502).json({ error: e.status ? e.message : 'We couldn’t start the payment — please try again.' }); }
-  }));
-  // Unpaid pages are let go after a couple of days (their names become free again)
-  const sweep = () => Fees.sweep().then(n => { if (n) console.log('[pages fee] removed', n, 'unpaid page(s)'); }, e => console.error('[pages fee] sweep', e.message));
-  setTimeout(sweep, 60_000); setInterval(sweep, 60 * 60_000).unref();
   app.put('/api/pages/:id', requireUser, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;
     if (['article', 'game', 'post'].includes(p.kind)) return res.status(400).json({ error: p.kind === 'post' ? 'Posts are changed in the post editor' : p.kind === 'game' ? 'Games are changed on the game’s page' : 'Articles are changed in the article editor' });
@@ -845,14 +810,14 @@ module.exports = function mountPages(app, d) {
       const c = req.body.content || {}, src = c.source;
       if (src === 'flash') {
         const m = validId(c.movieId) && await FlashMovie.findOne({ _id: c.movieId, userId: req.user._id, notReady: { $ne: true } });
-        if (!m) return res.status(400).json({ error: 'Pick one of your Flash2 movies' });
+        if (!m) return res.status(400).json({ error: 'Pick one of your Flash2 apps' });
         if (!m.published) { m.published = true; await m.save(); } // a page is public, so the movie is too
-        set.content = { source: 'flash', movieId: m._id };
+        set.content = { source: 'flash', movieId: m._id }; if (Movies.appShape(m)) set.content.app = Movies.appShape(m);
         if (c.phoneMovieId) { // optional portrait version for phones
           const ph = validId(c.phoneMovieId) && await FlashMovie.findOne({ _id: c.phoneMovieId, userId: req.user._id, notReady: { $ne: true } });
-          if (!ph) return res.status(400).json({ error: 'Pick one of your Flash2 movies for phones' });
+          if (!ph) return res.status(400).json({ error: 'Pick one of your Flash2 apps for phones' });
           if (!ph.published) { ph.published = true; await ph.save(); }
-          if (String(ph._id) !== String(m._id)) set.content.phoneMovieId = ph._id;
+          if (String(ph._id) !== String(m._id)) { set.content.phoneMovieId = ph._id; if (Movies.appShape(ph)) set.content.phoneApp = Movies.appShape(ph); }
         }
       } else if (src === 'project') {
         const pr = validId(c.projectId) && await Project.findOne({ _id: c.projectId, userId: req.user._id, data: { $ne: null } }, '_id');
