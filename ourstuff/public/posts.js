@@ -229,7 +229,7 @@
       '<div class="poatt" hidden></div><div class="poaud" hidden><div class="poaulist"></div><label class="porights"><input type="checkbox"><span>I made this music or have permission to share it. Posting other people’s music is against <a href="/rules" target="_blank">our rules</a>.</span></label></div>' +
       '<div class="poflash" hidden><div class="pofh"><b>⚡ Add one of your Flash2 apps</b><button type="button" class="linkbtn" data-x>Remove</button></div>' +
         '<div class="pomovies" role="group" aria-label="Your apps"><p class="sub">Loading your apps…</p></div>' +
-        '<div class="pofa"><a class="btn sm primary" href="/apps/new" target="_blank" data-ai>⚡ Make a new one with AI</a><button type="button" class="btn sm" data-build>Build one on magiccatengine.com ↗</button><button type="button" class="btn sm ghost" data-refresh>↻ Refresh list</button></div></div>' +
+        '<div class="pofa"><a class="btn sm primary" href="/apps/new" target="_blank" data-ai>⚡ Make a new one with AI</a><button type="button" class="btn sm" data-build>✏️ Make one in the Flash2 studio</button><button type="button" class="btn sm" data-edit style="display:none">✏️ Edit it in the studio</button><button type="button" class="btn sm ghost" data-refresh>↻ Refresh list</button></div></div>' +
       '<div class="pobar"><label class="poadd" title="Add photos (up to ' + MAX_IMAGES + ')"><input type="file" accept="image/*" multiple><span aria-hidden="true">🖼</span> Photos</label>' +
         '<label class="poadd" title="Add videos (up to ' + MAX_VIDEOS + ', 100 MB each)"><input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" multiple><span aria-hidden="true">🎬</span> Video</label>' +
         '<label class="poadd" title="Add MP3s (up to ' + MAX_AUDIO + ', 20 MB each)"><input type="file" accept=".mp3,audio/mpeg" multiple><span aria-hidden="true">🎵</span> MP3</label>' +
@@ -282,8 +282,10 @@
     t.addEventListener('paste', e => { const l = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => /^image\//.test(x.type)); if (l.length) { e.preventDefault(); add('image', l); } });
     [att, aulist].forEach(box => box.addEventListener('click', e => { if (!e.target.closest('.airm')) return; const id = +e.target.closest('[data-id]').dataset.id, m = media.find(x => x.id === id); if (!m) return;
       m.gone = true; if (m.pct != null && m.xhr) m.xhr.abort(); media = media.filter(x => x !== m); render(); }));
-    // Flash2 movies: choose one, or build one on Magic Cat Engine in a new tab; a new one is picked when they come back
+    // Flash2 movies: choose one, make one with AI (a new one is picked when they come back), or make or edit one in the
+    // Flash2 studio in a new tab: when it's published there, the studio hands it back to this box (lib/flashStudio.js)
     let built = false;
+    const box = Math.random().toString(36).slice(2, 12) + Date.now().toString(36), editBtn = fl.querySelector('[data-edit]');
     async function loadMovies() {
       try {
         const before = movies && new Set(movies.map(m => m.id)), j = await OS.api('GET', '/api/apps?ready=1'); movies = j.movies;
@@ -295,17 +297,30 @@
       } catch (x) { sel.innerHTML = '<p class="sub">Couldn’t load your apps — press Refresh.</p>'; }
     }
     function flash(open) { fl.hidden = !open; flBtn.setAttribute('aria-expanded', open); flBtn.classList.toggle('on', open); if (open && !movies) loadMovies(); if (!open) { movieId = ''; picked(); state(); } }
-    function picked() { sel.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === movieId)); }
+    function picked() {
+      sel.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === movieId));
+      const m = movieId && movies && movies.find(x => x.id === movieId); editBtn.style.display = !m || m.app ? 'none' : ''; // (apps the AI wrote are code, not timelines)
+    }
     flBtn.addEventListener('click', () => { if (fl.hidden) flash(true); else if (!movieId) flash(false); });
     fl.querySelector('[data-x]').addEventListener('click', () => flash(false));
     fl.querySelector('[data-refresh]').addEventListener('click', loadMovies);
     sel.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; movieId = movieId === b.dataset.m ? '' : b.dataset.m; picked(); state(); });
     fl.querySelector('[data-ai]').addEventListener('click', () => { built = true; });
-    fl.querySelector('[data-build]').addEventListener('click', async () => {
-      const w = window.open('', '_blank'); built = true; // (opened straight away, or the browser would block it)
-      let to = o.mce + '/flash'; try { to = o.mce + '/flash/start?as=' + encodeURIComponent((await OS.api('POST', '/api/ai-handoff')).token); } catch (x) {}
-      if (w) { w.opener = null; w.location = to; } else location.href = to;
-    });
+    function studio(id) {
+      const to = '/flash?' + (id ? 'movie=' + encodeURIComponent(id) + '&' : '') + 'for=post.' + box;
+      if (!window.open(to, '_blank')) location.href = to; // (the words are kept as a draft on this device)
+    }
+    fl.querySelector('[data-build]').addEventListener('click', () => studio(''));
+    editBtn.addEventListener('click', () => { if (movieId) studio(movieId); });
+    async function fromStudio(d) {
+      if (!d || d.to !== box || typeof d.id !== 'string' || !/^[a-f0-9]{24}$/.test(d.id) || !el.isConnected) return;
+      try { if (window.BroadcastChannel) new BroadcastChannel('os-flash2-post').postMessage({ ack: box, id: d.id }); else localStorage.setItem('os.flash2.ack', JSON.stringify({ ack: box, id: d.id, t: Date.now() })); } catch (x) {}
+      movieId = d.id; built = false; fl.hidden = false; flBtn.setAttribute('aria-expanded', true); flBtn.classList.add('on');
+      await loadMovies();
+      if (movieId === d.id) { OS.toast('“' + (d.name || 'Your movie') + '” is in your post — press ' + go.textContent + ' when you’re ready'); f.scrollIntoView({ block: 'nearest' }); }
+    }
+    try { new BroadcastChannel('os-flash2-post').onmessage = e => fromStudio(e.data); } catch (x) {}
+    window.addEventListener('storage', e => { if (e.key === 'os.flash2.post' && e.newValue) try { fromStudio(JSON.parse(e.newValue)); } catch (x) {} });
     const back = () => { if (!document.hidden && built && el.isConnected) loadMovies(); };
     window.addEventListener('focus', back); document.addEventListener('visibilitychange', back);
     // words, and a draft kept on this device until it's posted

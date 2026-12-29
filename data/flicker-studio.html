@@ -126,6 +126,12 @@ details.api ul{padding-left:16px;margin:4px 0}
 .lyr .ic.off{opacity:.35}
 .lyr input{height:20px;min-height:20px;padding:0 4px}
 #tlscroll{flex:1;overflow-x:auto;overflow-y:hidden}
+.ctxmenu{position:fixed;z-index:60;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:5px;font-size:13px;color:var(--ink)}
+.ctxmenu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:24px;background:none;border:0;padding:6px 10px;border-radius:5px;text-align:left;cursor:pointer;white-space:nowrap}
+.ctxmenu button:not(:disabled):hover,.ctxmenu button:not(:disabled):focus{background:var(--sel);outline:none}
+.ctxmenu button:disabled{opacity:.4;cursor:default}
+.ctxmenu kbd{color:var(--dim);font:inherit;font-size:11px}
+.ctxmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 #tl{display:block;cursor:pointer}
 #timeline:focus{outline:none}#timeline:focus-within{box-shadow:inset 0 2px 0 var(--accent)} /* the timeline has the keyboard: Space plays */
 /* modals */
@@ -2033,6 +2039,7 @@ function newProject() { return { name: 'Untitled', width: 640, height: 400, fps:
 // (Every layer also gets an id: the Actions editor finds keyframes by layer id, so reordering layers doesn't lose them.)
 function bindScripts(p) {
   if (!p || !p.layers) return p;
+  upgradeDemo(p);
   [p].concat(Object.values(p.symbols || {})).forEach(S => {
     if (!S || !S.layers) return;
     S.layers.forEach(L => { if (!L.id) L.id = uid(); });
@@ -2488,7 +2495,7 @@ document.addEventListener('paste', e => {
   if (typing || document.querySelector('.modal.open')) return;
   const files = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => mediaKind(f));
   e.preventDefault();
-  if (files.length) importMedia(files); else paste();
+  if (files.length) importMedia(files); else if (frameClip && $('#timeline').contains(document.activeElement)) pasteFrames(false); else paste();
 });
 
 /* ---------- hit testing ---------- */
@@ -2688,6 +2695,160 @@ function actionsLayer() {
   cur.layer = i; sel = []; changed(true);
 }
 function clearKeyframe() { const L = curLayer(), f = cur.frame; if (!L.keys[f]) { toast('No keyframe here'); return; } pushUndo(); delete L.keys[f]; sel = []; changed(true); }
+
+/* ---------- frame selection, and copy / cut / paste of frames (the timeline's right-click menu) ---------- */
+// fsel: the frames picked on the timeline (layers l0..l1, frames f0..f1). Drag across the frames, or Shift+click, to pick more.
+let fsel = null, fanchor = null, frameClip = null;
+const fselOn = () => fsel && fsel.tl === T() ? fsel : null;
+function selRange() {
+  const s = fselOn(), n = T().layers.length - 1;
+  return s ? { l0: Math.min(s.l0, n), l1: Math.min(s.l1, n), f0: s.f0, f1: s.f1 } : { l0: cur.layer, l1: cur.layer, f0: cur.frame, f1: cur.frame };
+}
+function setFsel(l, f, extend) {
+  if (!extend || !fanchor || fanchor.tl !== T()) fanchor = { tl: T(), l, f };
+  fsel = { tl: T(), l0: Math.min(fanchor.l, l), l1: Math.max(fanchor.l, l), f0: Math.min(fanchor.f, f), f1: Math.max(fanchor.f, f) };
+}
+function inFsel(l, f) { const s = fselOn(); return !!s && l >= s.l0 && l <= s.l1 && f >= s.f0 && f <= s.f1; }
+// makes frame f a keyframe that looks just as it did (so frames after a cut or paste keep their picture)
+function keyAt(L, f) {
+  if (f >= L.length || L.keys[f]) return;
+  const k = MC.prevKeyIndex(L, f); if (k < 0) return;
+  const info = MC.frameInfo(L, f);
+  L.keys[f] = { objects: MC.clone(info.objects), tween: !!info.tweening, ease: L.keys[k].ease || 'linear' };
+}
+// frames f0..f1 of a layer, as keyframes counted from 0 (len: how many of them the layer actually has)
+function sliceOf(L, f0, f1) {
+  const n = f1 - f0 + 1, len = Math.max(0, Math.min(n, L.length - f0)), keys = {};
+  if (len > 0) {
+    for (let r = 0; r < len; r++) if (L.keys[f0 + r]) keys[r] = MC.clone(L.keys[f0 + r]);
+    if (!keys[0]) { const k = MC.prevKeyIndex(L, f0), info = MC.frameInfo(L, f0); keys[0] = { objects: MC.clone(info.objects), tween: !!info.tweening, ease: k >= 0 ? L.keys[k].ease || 'linear' : 'linear' }; }
+    const rs = Object.keys(keys).map(Number).sort((a, b) => a - b), last = rs[rs.length - 1];
+    if (keys[last].tween) { // a tween whose end wasn't copied: end it on the last copied frame, as it looked there
+      if (last < len - 1) { const info = MC.frameInfo(L, f0 + len - 1); keys[len - 1] = { objects: MC.clone(info.objects), tween: false, ease: 'linear' }; }
+      else keys[last].tween = false;
+    }
+  }
+  return { lid: L.id, name: L.name, n, len, keys };
+}
+// writes a slice in at frame f (the frames there must already be clear); ids are kept on its own layer so tweens to it still work
+function writeSlice(L, sl, f) {
+  const fresh = L.id !== sl.lid, ids = {};
+  const re = o => { if (!fresh) return; o.id = ids[o.id] || (ids[o.id] = uid()); };
+  for (const r in sl.keys) { const K = MC.clone(sl.keys[r]); (K.objects || []).forEach(re); L.keys[f + +r] = K; }
+  if (!sl.keys[0]) L.keys[f] = { objects: [], tween: false, ease: 'linear' };
+  else if (sl.len < sl.n && !L.keys[f + sl.len]) L.keys[f + sl.len] = { objects: [], tween: false, ease: 'linear' }; // copied past the layer's end: empty frames
+}
+function frameLayers(r) { const out = []; for (let i = r.l0; i <= r.l1; i++) { const L = T().layers[i]; if (L) out.push(L); } return out; }
+function copyFrames(quiet) {
+  const r = selRange(), ls = frameLayers(r);
+  frameClip = { layers: ls.map(L => sliceOf(L, r.f0, r.f1)), n: r.f1 - r.f0 + 1, symbols: project.symbols, assets: project.assets || {}, from: project };
+  if (!quiet) toast(`Copied ${frameClip.n} frame${frameClip.n > 1 ? 's' : ''}${ls.length > 1 ? ' on ' + ls.length + ' layers' : ''}`);
+}
+function cutRange(L, f0, f1) { // takes frames f0..f1 out of a layer; later frames move up
+  if (f0 >= L.length) return; f1 = Math.min(f1, L.length - 1); const n = f1 - f0 + 1;
+  keyAt(L, f1 + 1);
+  for (const k of MC.keyIndices(L)) if (k >= f0 && k <= f1) delete L.keys[k];
+  shiftKeys(L, f1, -n); L.length = Math.max(1, L.length - n);
+  if (!MC.keyIndices(L).some(k => k < L.length)) L.keys[0] = { objects: [], tween: false, ease: 'linear' };
+}
+function unlocked(ls) { const ok = ls.filter(L => !L.locked); if (ok.length < ls.length) toast('Locked layers were left alone'); return ok; }
+function cutFrames() {
+  const r = selRange(); copyFrames(true); pushUndo();
+  unlocked(frameLayers(r)).forEach(L => cutRange(L, r.f0, r.f1));
+  cur.frame = r.f0; setFsel(r.l0, r.f0, false); sel = []; sanitize(); changed(true);
+  toast(`Cut ${frameClip.n} frame${frameClip.n > 1 ? 's' : ''}`);
+}
+function removeFrames() { // Shift+F5 and the menu: the picked frames, or the one under the playhead
+  const r = selRange(); if (r.f0 === r.f1 && r.l0 === r.l1) { removeFrame(); return; }
+  pushUndo(); unlocked(frameLayers(r)).forEach(L => cutRange(L, r.f0, r.f1));
+  cur.frame = r.f0; setFsel(r.l0, r.f0, false); sel = []; sanitize(); changed(true);
+}
+function clearFrames() { // the picked frames become one blank keyframe (later frames keep their picture)
+  const r = selRange(); pushUndo();
+  unlocked(frameLayers(r)).forEach(L => {
+    if (r.f0 >= L.length) return; keyAt(L, r.f1 + 1);
+    for (const k of MC.keyIndices(L)) if (k >= r.f0 && k <= r.f1) delete L.keys[k];
+    L.keys[r.f0] = { objects: [], tween: false, ease: 'linear' };
+  });
+  sel = []; changed(true);
+}
+// paste at the first picked frame: Paste moves the frames there along to make room; Paste and Overwrite replaces them
+function pasteFrames(overwrite) {
+  const C = frameClip; if (!C) { toast('Copy some frames first (right-click a frame → Copy Frames)'); return; }
+  const r = selRange(), f = r.f0; pushUndo();
+  if (C.from !== project) { // frames from another movie: bring the clips and pictures they use along
+    project.assets = project.assets || {};
+    for (const id in C.symbols) if (!project.symbols[id]) project.symbols[id] = MC.clone(C.symbols[id]);
+    for (const id in C.assets) if (!project.assets[id]) project.assets[id] = MC.clone(C.assets[id]);
+  }
+  let skipped = 0;
+  C.layers.forEach((sl, i) => {
+    let L = T().layers[r.l0 + i];
+    if (!L) { L = newLayer(sl.name || 'Layer ' + (T().layers.length + 1), 1); L.keys = {}; T().layers.push(L); }
+    if (L.locked) { skipped++; return; }
+    const n = sl.n;
+    if (overwrite) {
+      keyAt(L, f + n);
+      for (const k of MC.keyIndices(L)) if (k >= f && k < f + n) delete L.keys[k];
+      L.length = Math.max(L.length, f + n);
+    } else if (f < L.length) { keyAt(L, f); shiftKeys(L, f - 1, n); L.length += n; }
+    else L.length = f + n;
+    writeSlice(L, sl, f);
+  });
+  if (skipped) toast('Locked layers were left alone');
+  cur.frame = f; cur.layer = r.l0; fanchor = null; setFsel(r.l0, f, false); setFsel(Math.min(T().layers.length - 1, r.l0 + C.layers.length - 1), f + C.n - 1, true);
+  sel = []; sanitize(); changed(true);
+}
+function selectAllFrames() { fanchor = null; setFsel(0, 0, false); setFsel(T().layers.length - 1, Math.max(0, sceneLen() - 1), true); drawTimeline(); }
+
+// the menu
+let ctxEl = null;
+function closeCtx() { if (ctxEl) { ctxEl.remove(); ctxEl = null; } }
+function openCtx(x, y, items) {
+  closeCtx(); const m = document.createElement('div'); m.className = 'ctxmenu'; m.setAttribute('role', 'menu');
+  items.forEach(it => {
+    if (it === '-') { m.appendChild(document.createElement('hr')); return; }
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !!it.off;
+    b.innerHTML = `<span>${esc(it.label)}</span>${it.key ? `<kbd>${esc(it.key)}</kbd>` : ''}`;
+    b.onclick = () => { closeCtx(); $('#timeline').focus({ preventScroll: true }); it.run(); };
+    m.appendChild(b);
+  });
+  m.addEventListener('keydown', e => {
+    const bs = [...m.querySelectorAll('button:not(:disabled)')], i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeCtx(); $('#timeline').focus({ preventScroll: true }); }
+    e.stopPropagation();
+  });
+  m.addEventListener('contextmenu', e => e.preventDefault());
+  document.body.appendChild(m); ctxEl = m;
+  const b = m.getBoundingClientRect();
+  m.style.left = Math.max(4, Math.min(x, innerWidth - b.width - 4)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - b.height - 4)) + 'px';
+  const first = m.querySelector('button:not(:disabled)'); if (first) first.focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', e => { if (ctxEl && !ctxEl.contains(e.target)) closeCtx(); }, true);
+window.addEventListener('blur', closeCtx); window.addEventListener('resize', closeCtx);
+const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform), KEYS = k => MAC ? '⌥⌘' + k : 'Ctrl+Alt+' + k;
+function frameMenu() {
+  const r = selRange(), many = r.f1 > r.f0 || r.l1 > r.l0, L = curLayer(), k = MC.prevKeyIndex(L, cur.frame), tw = k >= 0 && !!L.keys[k].tween && cur.frame < L.length;
+  const fr = many ? 'Frames' : 'Frame', C = frameClip;
+  return [
+    { label: 'Cut ' + fr, key: KEYS('X'), run: cutFrames },
+    { label: 'Copy ' + fr, key: KEYS('C'), run: () => copyFrames() },
+    { label: C ? `Paste ${C.n} Frame${C.n > 1 ? 's' : ''}${C.layers.length > 1 ? ' × ' + C.layers.length + ' layers' : ''}` : 'Paste Frames', key: KEYS('V'), off: !C, run: () => pasteFrames(false) },
+    { label: 'Paste and Overwrite Frames', off: !C, run: () => pasteFrames(true) },
+    { label: 'Clear ' + fr, run: clearFrames },
+    { label: 'Select All Frames', key: KEYS('A'), run: selectAllFrames },
+    '-',
+    { label: 'Insert Frame', key: 'F5', run: insertFrame },
+    { label: 'Remove ' + fr, key: 'Shift+F5', run: removeFrames },
+    '-',
+    { label: 'Insert Keyframe', key: 'F6', run: () => insertKeyframe(false) },
+    { label: 'Insert Blank Keyframe', key: 'F7', run: () => insertKeyframe(true) },
+    { label: 'Clear Keyframe', key: 'Shift+F6', off: !L.keys[cur.frame] || cur.frame >= L.length, run: clearKeyframe },
+    '-',
+    { label: tw ? 'Remove Motion Tween' : 'Create Motion Tween', off: k < 0, run: toggleTween },
+  ];
+}
 function toggleTween() {
   const L = curLayer(), k = MC.prevKeyIndex(L, cur.frame); if (k < 0) { toast('No keyframe to tween from'); return; }
   pushUndo(); const K = L.keys[k]; K.tween = !K.tween;
@@ -2755,23 +2916,46 @@ function drawTimeline() {
       if (!tw && end - k > 1) { c.strokeStyle = '#8d8f98'; c.lineWidth = 1; c.strokeRect(end * CELL - CELL + 3.5, y + 7.5, CELL - 7, ROW - 16); }
     });
   });
+  const fs = fselOn();
+  if (fs && (fs.f1 > fs.f0 || fs.l1 > fs.l0)) {
+    const y0 = HEADER + fs.l0 * ROW, h = (Math.min(fs.l1, T().layers.length - 1) - fs.l0 + 1) * ROW;
+    c.fillStyle = 'rgba(239,51,64,.22)'; c.fillRect(fs.f0 * CELL, y0, (fs.f1 - fs.f0 + 1) * CELL, h);
+    c.strokeStyle = '#ef3340'; c.lineWidth = 1; c.strokeRect(fs.f0 * CELL + .5, y0 + .5, (fs.f1 - fs.f0 + 1) * CELL - 1, h - 1);
+  }
   const px = cur.frame * CELL;
   c.fillStyle = 'rgba(239,51,64,.16)'; c.fillRect(px, HEADER, CELL, H);
   c.fillStyle = 'rgba(239,51,64,.32)'; c.fillRect(px, HEADER + cur.layer * ROW, CELL, ROW);
   c.fillStyle = '#ef3340'; c.fillRect(px, 0, CELL, HEADER - 6); c.fillRect(px + CELL / 2 - .5, 0, 1, H);
 }
 function scrollToFrame() { const s = $('#tlscroll'), x = cur.frame * CELL; if (x < s.scrollLeft + 20 || x > s.scrollLeft + s.clientWidth - 40) s.scrollLeft = x - s.clientWidth / 3; }
-let tlDrag = false;
-function tlPick(e, setLayer) {
+let tlDrag = null; // 'cells': picking frames · 'head': scrubbing along the frame numbers
+function tlCell(e) {
   const r = tl.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const f = Math.max(0, Math.floor(x / CELL)), row = Math.floor((y - HEADER) / ROW);
-  if (setLayer && y > HEADER && row >= 0 && row < T().layers.length && row !== cur.layer) { cur.layer = row; sel = []; }
+  return { f: Math.max(0, Math.floor(x / CELL)), row: y > HEADER ? Math.min(T().layers.length - 1, Math.floor((y - HEADER) / ROW)) : -1 };
+}
+function tlPick(e, start) {
+  const { f, row } = tlCell(e);
+  if (start) {
+    tlDrag = row >= 0 ? 'cells' : 'head';
+    if (row >= 0) { if (row !== cur.layer) { cur.layer = row; sel = []; } setFsel(row, f, e.shiftKey); } else fsel = null;
+  } else if (tlDrag === 'cells') setFsel(Math.max(0, row), f, true);
   if (f !== cur.frame) sel = [];
   cur.frame = f; sanitize(); changed(true);
 }
-tl.addEventListener('pointerdown', e => { stopPreview(); tl.setPointerCapture(e.pointerId); tlDrag = true; tlPick(e, true); });
+tl.addEventListener('pointerdown', e => {
+  stopPreview();
+  if (e.button === 2) { // right-click: on the picked frames keeps them picked; anywhere else picks that frame. Then the menu (contextmenu)
+    const { f, row } = tlCell(e);
+    if (row >= 0 && inFsel(row, f)) { if (row !== cur.layer || f !== cur.frame) sel = []; cur.layer = row; cur.frame = f; sanitize(); changed(true); }
+    else { tlPick(e, true); tlDrag = null; }
+    return;
+  }
+  tl.setPointerCapture(e.pointerId); tlPick(e, true);
+});
 tl.addEventListener('pointermove', e => { if (tlDrag) tlPick(e, false); });
-tl.addEventListener('pointerup', () => { tlDrag = false; });
+tl.addEventListener('pointerup', () => { tlDrag = null; });
+tl.addEventListener('pointercancel', () => { tlDrag = null; });
+tl.addEventListener('contextmenu', e => { e.preventDefault(); tlDrag = null; openCtx(e.clientX, e.clientY, frameMenu()); });
 // a click anywhere on the timeline gives it the keyboard (so Space plays); a click on the stage takes it back (Space pans)
 $('#timeline').addEventListener('pointerdown', e => { if (!e.target.closest('input,select,textarea,button')) $('#timeline').focus({ preventScroll: true }); });
 $('#stagewrap').addEventListener('pointerdown', () => { if ($('#timeline').contains(document.activeElement)) document.activeElement.blur(); }, true);
@@ -3138,7 +3322,14 @@ window.addEventListener('keydown', e => {
   if (e.key === 'F9') { e.preventDefault(); if (mod && e.shiftKey) setView(true); else openCode(); return; }
   if (typing) return;
   const k = e.key.toLowerCase();
-  if (e.key === 'F5') { e.preventDefault(); e.shiftKey ? removeFrame() : insertFrame(); return; }
+  if (e.key === 'F5') { e.preventDefault(); e.shiftKey ? removeFrames() : insertFrame(); return; }
+  // frames: Ctrl+Alt+C / X / V / A anywhere (as in Flash), or plain Ctrl+C / X / A when the timeline has the keyboard (Ctrl+V: the paste event)
+  const onTl = $('#timeline').contains(document.activeElement);
+  if (mod && !e.shiftKey && (/^Key[CXA]$/.test(e.code) && (e.altKey || onTl) || e.code === 'KeyV' && e.altKey)) {
+    e.preventDefault(); const c = e.code[3];
+    if (c === 'C') copyFrames(); else if (c === 'X') cutFrames(); else if (c === 'A') selectAllFrames(); else pasteFrames(false);
+    return;
+  }
   if (e.key === 'F6') { e.preventDefault(); e.shiftKey ? clearKeyframe() : insertKeyframe(false); return; }
   if (e.key === 'F7') { e.preventDefault(); insertKeyframe(true); return; }
   if (e.key === 'F11' || (mod && e.key.toLowerCase() === 'l')) { e.preventDefault(); setSideTab(sideTab === 'lib' ? 'props' : 'lib'); return; }
@@ -3160,7 +3351,7 @@ window.addEventListener('keydown', e => {
   if (e.key === ' ') { e.preventDefault(); spaceDown = true; stageEl.style.cursor = 'grab'; return; }
   if (e.key === 'Enter') { e.preventDefault(); togglePreview(); return; }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); return; }
-  if (e.key === 'Escape') { if (!sel.length && editStack.length) exitSymbol(); else { sel = []; changed(true); } return; }
+  if (e.key === 'Escape') { if (ctxEl) { closeCtx(); return; } if (!sel.length && editStack.length) exitSymbol(); else { sel = []; changed(true); } return; }
   if (e.key.startsWith('Arrow') && sel.length) {
     e.preventDefault(); const s = e.shiftKey ? 10 : 1;
     mutateSelected(o => { if (e.key === 'ArrowLeft') o.x -= s; if (e.key === 'ArrowRight') o.x += s; if (e.key === 'ArrowUp') o.y -= s; if (e.key === 'ArrowDown') o.y += s; }, 'nudge');
@@ -3391,6 +3582,22 @@ $('#ex-copy').onclick = () => {
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModals(); }));
 
 /* ---------- demo movie ---------- */
+// The Bouncing demo's Pause button. An older version only stopped part of the movie (the main timeline and one bird):
+// a copy of that demo still open in someone's studio (autosave, or saved to their account) is brought up to date
+// when it opens, but only while its scripts are exactly as they came.
+const DEMO_CLICK = "// Pause / Play: everything stops, including the birds' own timelines and the spinner\nvars.paused = !vars.paused;\nif (vars.paused) {\n  stop(); obj('bird').stop(); obj('bird2').stop();\n  obj('label').text = 'Play';\n  trace('paused');\n} else {\n  play(); obj('bird').play(); obj('bird2').play();\n  obj('label').text = 'Pause';\n  trace('playing');\n}";
+const DEMO_OLD_CLICK = "vars.clicks++;\nobj('label').text = 'Clicks: ' + vars.clicks;\nif (vars.clicks % 2) {\n  stop(); obj('bird').stop();\n  trace('paused — bird2 keeps flapping on its own timeline');\n} else {\n  play(); obj('bird').play();\n  trace('playing');\n}";
+const DEMO_OLD_F1 = "vars.clicks = vars.clicks || 0;\n\nonEnterFrame(function () {\n  obj('spinner').rotation += 4;", DEMO_F1 = "onEnterFrame(function () {\n  if (vars.paused) return; // the Pause button stops this too\n  obj('spinner').rotation += 4;";
+function upgradeDemo(p) {
+  let btn = null; const objs = [];
+  (p.layers || []).forEach(L => Object.values(L.keys || {}).forEach(K => (K.objects || []).forEach(o => { objs.push(o); if (o.name === 'btn' && o.onClick === DEMO_OLD_CLICK) btn = o; })));
+  if (!btn) return;
+  btn.onClick = DEMO_CLICK;
+  objs.forEach(o => { if (o.name === 'label' && o.type === 'text' && /^(Click me|Clicks: \d+)$/.test(o.text || '')) { o.text = 'Pause'; fixText(o); } });
+  const fix = v => typeof v === 'string' && v.includes(DEMO_OLD_F1) ? v.replace(DEMO_OLD_F1, DEMO_F1) : v;
+  if (p.actions) for (const k in p.actions) p.actions[k] = fix(p.actions[k]);
+  p.layers.forEach(L => Object.values(L.keys || {}).forEach(K => { if (K.script) K.script = fix(K.script); }));
+}
 function demoProject() {
   const P = newProject(); P.name = 'Bouncing Demo'; P.bg = '#f4efe6'; P.width = 640; P.height = 400;
   const bg = newLayer('Background', 60), ball = newLayer('Ball', 60), ui = newLayer('UI', 60);
@@ -3407,8 +3614,8 @@ function demoProject() {
   ball.keys[59] = { objects: [MC.clone(b0)], tween: false, ease: 'linear' };
   const title = makeText(320, 36, 'Flash2'); Object.assign(title, { fontSize: 26, bold: true, fill: '#2d3142' }); fixText(title);
   const btn = { id: uid(), type: 'rect', name: 'btn', x: 92, y: 36, w: 140, h: 40, rotation: 0, alpha: 1, radius: 10, fill: '#2d3142', stroke: null, strokeWidth: 0,
-    onClick: "vars.clicks++;\nobj('label').text = 'Clicks: ' + vars.clicks;\nif (vars.clicks % 2) {\n  stop(); obj('bird').stop();\n  trace('paused — bird2 keeps flapping on its own timeline');\n} else {\n  play(); obj('bird').play();\n  trace('playing');\n}" };
-  const label = makeText(92, 36, 'Click me'); Object.assign(label, { name: 'label', fontSize: 16, bold: true, fill: '#ffffff' }); fixText(label);
+    onClick: DEMO_CLICK };
+  const label = makeText(92, 36, 'Pause'); Object.assign(label, { name: 'label', fontSize: 16, bold: true, fill: '#ffffff' }); fixText(label);
   const spin = { id: uid(), type: 'rect', name: 'spinner', x: 560, y: 210, w: 44, h: 44, rotation: 0, alpha: 1, radius: 6, fill: '#8f6bff', stroke: null, strokeWidth: 0 };
   ui.keys[0].objects = [btn, label, title, spin];
 
@@ -3433,7 +3640,7 @@ function demoProject() {
   birds.keys[59] = { objects: [MC.clone(b2i), { ...b1i, x: 700, y: 150 }], tween: false, ease: 'linear' };
   P.layers = [ui, birds, ball, bg];
   P.labels = { 0: 'start' };
-  P.actions = { 0: "// Runs each time the playhead enters frame 1\nvars.clicks = vars.clicks || 0;\n\nonEnterFrame(function () {\n  obj('spinner').rotation += 4;\n  // arrow keys nudge the spinner\n  if (isKeyDown('ArrowLeft'))  obj('spinner').x -= 4;\n  if (isKeyDown('ArrowRight')) obj('spinner').x += 4;\n});" };
+  P.actions = { 0: "// Runs each time the playhead enters frame 1\n" + DEMO_F1 + "\n  // arrow keys nudge the spinner\n  if (isKeyDown('ArrowLeft'))  obj('spinner').x -= 4;\n  if (isKeyDown('ArrowRight')) obj('spinner').x += 4;\n});" };
   return P;
 }
 
