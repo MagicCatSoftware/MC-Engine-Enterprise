@@ -705,6 +705,7 @@ function layout({ title, viewer, active, body, script, bodyClass, noFooter, post
           <a role="menuitem" href="/pages/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Page</a>
           <a role="menuitem" href="/games/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>Game</a>
           <a role="menuitem" href="/apps/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>Flash2 app</a>
+          <a role="menuitem" href="/flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 6 13.5h5L9.5 21 18 10.5h-5z"/></svg>Flash2 studio</a>
           <a role="menuitem" href="/chatrooms/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h13v9H8l-5 4z"/><path d="M19 9h2v11l-4-3h-6v-1"/></svg>Chatroom</a>
           <a role="menuitem" href="/streams/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v12H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></svg>Live stream</a>
           <a role="menuitem" href="/radio/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4z"/><path d="M7 10l10-6"/><circle cx="15.5" cy="15" r="2.2"/><path d="M7.5 13.5h3M7.5 16.5h3"/></svg>Radio station</a>
@@ -2367,9 +2368,9 @@ function movieEditor({ viewer, mce, cost }) {
       <div class="eacts"><button class="btn primary" id="go">⚡ Build my app</button><span class="sub costline">${esc(cost || '')}${cost && cost !== 'Free for admins' ? ' · <a href="/plan" target="_blank">Your plan</a>' : ''}</span></div>
       <p class="hint">It takes a few minutes, and up to 10 AI changes afterwards are included.</p>
     </form>
-    <p class="sub" style="margin-top:26px">Like to build it yourself? <a href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build one by hand in Flash2 ↗</a> — it lands in your apps too.</p>
+    <p class="sub" style="margin-top:26px">Like to build it yourself? <a href="/flash">Build one by hand in the Flash2 studio</a> — it lands in your apps too.</p>
   </main>`;
-  const script = `${STUDIO_JS}
+  const script = `
   const f = document.getElementById('mf'), err = document.getElementById('err'), go = document.getElementById('go');
   document.querySelector('.gideas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; f.prompt.value = b.dataset.idea + '.'; f.prompt.focus(); });
   f.addEventListener('submit', async e => {
@@ -2381,17 +2382,10 @@ function movieEditor({ viewer, mce, cost }) {
   });`;
   return layout({ title: 'Make a Flash2 app — our-stuff.ca', viewer, body, script });
 }
-// links to the Flash2 studio sign the member in there as themselves (a one-time pass), so it's their account it saves to
-const STUDIO_JS = `
-  document.addEventListener('click', async e => { const a = e.target.closest('a[data-studio]'); if (!a) return; e.preventDefault();
-    const w = window.open('', '_blank'), base = new URL(a.href); let to = a.href;
-    try { to = base.origin + '/flash/start?' + (a.dataset.studio ? 'movie=' + a.dataset.studio + '&' : '') + 'as=' + encodeURIComponent((await OS.api('POST', '/api/ai-handoff')).token); } catch (x) {}
-    if (w) { w.opener = null; w.location = to; } else location.href = to; });`;
-
 function movieLibrary({ viewer, mce, movies }) {
   const body = `<main class="page">
     <div class="feedhead"><div><h1>Your apps</h1><p class="sub">Your Flash2 apps and animations. Only you see this list. Put one in a post to share it on our-stuff.ca.</p></div>
-      <div class="feedacts"><a class="btn primary" href="/apps/new">⚡ Make an app</a><a class="btn" href="/apps">See everyone’s</a><a class="btn" href="${esc(mce)}/flash" data-studio target="_blank" rel="noopener">Build by hand ↗</a></div></div>
+      <div class="feedacts"><a class="btn primary" href="/apps/new">⚡ Make an app</a><a class="btn" href="/apps">See everyone’s</a><a class="btn" href="/flash">Build by hand in Flash2</a></div></div>
     ${movies.length ? `<div class="grid mgrid">${movies.map(m => `<article class="card mcard">
         <a class="mstill${m.app ? ' app' : ''}" href="/apps/${m.id}" aria-label="${esc(m.name)}">${m.ready ? `<iframe src="${esc(m.still)}" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>${m.app ? '' : '<i aria-hidden="true">▶</i>'}` : `<span>${m.status === 'failed' ? '⚠️ Couldn’t be made' : '<span class="spin" aria-hidden="true"></span> Being made…'}</span>`}</a>
         <a class="pname" href="/apps/${m.id}">${esc(m.name)}</a>
@@ -2400,7 +2394,7 @@ function movieLibrary({ viewer, mce, movies }) {
       : `<div class="card cta"><h2>No apps yet</h2><p>Describe one and the AI builds it for you, or make your own in Flash2. They all end up here, ready to share.</p><a class="btn primary" href="/apps/new">⚡ Make your first app</a></div>`}
   </main>`;
   const waiting = movies.some(m => m.status === 'building');
-  const script = `${STUDIO_JS}${waiting ? `\n  OS.on('movie', () => setTimeout(() => location.reload(), 900));` : ''}`;
+  const script = `${waiting ? `\n  OS.on('movie', () => setTimeout(() => location.reload(), 900));` : ''}`;
   return layout({ title: 'Your apps — our-stuff.ca', viewer, active: 'movies', body, script });
 }
 
@@ -2417,7 +2411,7 @@ function movieView({ viewer, mce, movie, used }) {
     ${m.ready ? `<div class="pframe isflash gframe${m.app ? ' app-' + m.app : m.tall ? ' tall' : ''}"><div class="bar"><span>${m.app ? '⚡ Try it: it’s a working app' : '🎬 Movie'}</span><span><button type="button" class="linkbtn" id="replay">↻ ${m.app ? 'Restart' : 'Replay'}</button> · <button type="button" class="linkbtn" id="fs">⛶ Full screen</button></span></div>
       <iframe id="gplay" src="${esc(m.src)}" title="${esc(m.name)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>${m.howTo ? `
     <p class="hint">${esc(m.howTo)}</p>` : ''}
-    <div class="eacts mvacts"><a class="btn primary" href="/posts/new?movie=${m.id}">Share it on our-stuff.ca</a><a class="btn" href="${esc(mce)}/flash?movie=${m.id}" data-studio="${m.id}" target="_blank" rel="noopener">Edit in Flash2 ↗</a></div>` : ''}
+    <div class="eacts mvacts"><a class="btn primary" href="/posts/new?movie=${m.id}">Share it on our-stuff.ca</a><a class="btn" href="/flash?movie=${m.id}">Edit in Flash2</a></div>` : ''}
     ${m.ready && m.canChange ? `<section class="card esec gtools"><h2>✨ Change it with AI</h2><p class="sub">Say what you’d like different — ${m.app ? '“add a dark colour scheme”, “let me add a note to each item”, “make the buttons bigger”' : '“make it night time”, “add a dog”, “end with the words Happy Birthday”'}. Each one comes with 10 AI changes.</p>
       <textarea id="chg" rows="3" maxlength="1500" aria-label="What to change" placeholder="${m.app ? 'Add a button that clears everything, and show the total at the top' : 'Make the boat bigger, and add seagulls at the end'}"></textarea>
       <div class="eacts"><button type="button" class="btn primary" id="chgGo"${building ? ' disabled' : ''}>Change it</button>${m.canUndo && !building ? '<button type="button" class="btn ghost" id="undo">↶ Undo the last change</button>' : ''}</div>
@@ -2427,7 +2421,7 @@ function movieView({ viewer, mce, movie, used }) {
     ${m.prompt ? `<p class="hint" style="margin-top:14px">Your idea: “${esc(m.prompt.slice(0, 400))}”</p>` : ''}
     ${building ? '' : '<p style="margin-top:18px"><button type="button" class="linkbtn danger" id="del">Delete</button></p>'}
   </main>`;
-  const script = `${STUDIO_JS}
+  const script = `
   const MV = ${json({ id: m.id, name: m.name, building })}, API = '/api/apps/' + MV.id, $ = id => document.getElementById(id), on = (id, fn) => { const b = $(id); if (b) b.onclick = () => fn(b); };
   if (MV.building) {
     const t0 = Date.now(); setInterval(() => { $('gbar').style.width = Math.min(94, 4 + 90 * (1 - Math.exp(-(Date.now() - t0) / 1000 / 90))) + '%'; }, 500);

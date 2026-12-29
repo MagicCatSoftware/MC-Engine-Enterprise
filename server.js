@@ -1974,11 +1974,9 @@ app.get('/board', (req, res) => {
 // what the editor's "Test movie" shows. Published movies drop into MCEngine
 // projects as an <iframe> machine via the component library's Flash section.
 const FlashMovie = require('./models/FlashMovie');
-const FLICKER_STUDIO = path.join(__dirname, 'data', 'flicker-studio.html');
 
-function flickerStudioHTML() {
-  try { return fs.readFileSync(FLICKER_STUDIO, 'utf8'); } catch { return null; }
-}
+const FlashStudio = require('./lib/flashStudio'); // the studio page + cloud bar, shared with our-stuff.ca/flash
+const flickerStudioHTML = FlashStudio.studioHTML;
 
 // The player; movies with ActionScript on (data.as) get the ActionScript part too.
 function flickerRuntimeJS(movie) {
@@ -1998,175 +1996,6 @@ async function findPlayableMovie(req) {
   if (!m || !m.data) return null; // (no data: an AI movie still being made)
   const isOwner = req.user && String(m.userId) === String(req.user._id);
   return (m.published || isOwner || require('./lib/handoff').checkView(String(m._id), req.query.pass)) ? m : null;
-}
-
-function flashCloudBarHTML() {
-  return `
-<style>
-  header>*{flex:none}
-  header>.spacer{flex:1}
-  @media (max-width:1700px){#docinfo{display:none}}
-  @media (max-width:1500px){.mcf-status{display:none}}
-  .mcf-brand{color:#a78bfa;text-decoration:none;font-weight:800;margin-right:4px;white-space:nowrap}
-  .mcf-brand:hover{color:#c4b5fd}
-  .mcf-status{color:var(--dim);font-size:12px;white-space:nowrap}
-  .mcf-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line)}
-  .mcf-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-  .mcf-row .nm:hover{color:#fff}
-  .mcf-row .when{color:var(--dim);font-size:11px;white-space:nowrap}
-  .mcf-pub{font-size:10px;padding:1px 6px;border-radius:4px;background:#1d3a2e;color:var(--ok);border:1px solid #2b5a45}
-  #mcf-list{overflow-y:auto;max-height:60vh}
-  #mcf-embed textarea{width:100%;min-height:70px;margin-top:6px}
-  .mcf-empty{padding:28px;text-align:center;color:var(--dim)}
-</style>
-<div class="modal" id="mcf-movies"><div class="card" style="width:min(640px,100%)">
-  <div class="top"><b>My movies</b><button class="btn" id="mcf-close">Close</button></div>
-  <div id="mcf-list"></div>
-</div></div>
-<div class="modal" id="mcf-publish"><div class="card" style="width:min(640px,100%)">
-  <div class="top"><b id="mcf-pub-title">Publish</b><button class="btn" id="mcf-unpub">Unpublish</button><button class="btn" id="mcf-pub-close">Close</button></div>
-  <div id="mcf-embed" style="padding:14px">
-    <div class="hint">Anyone with the link can watch it:</div>
-    <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="mcf-link" readonly><a class="btn" id="mcf-open" target="_blank" rel="noopener">Open</a></div>
-    <div class="hint" style="margin-top:14px">Embed it in any site:</div>
-    <textarea id="mcf-iframe" class="code" readonly spellcheck="false"></textarea>
-    <div class="hint" style="margin-top:14px">In the MCEngine editor, open the Component Library (&#9707;, bottom-left) → <b>Flash Movies</b> and click this movie to drop it into your project.</div>
-  </div>
-</div></div>
-<script>
-(function () {
-  var FS = window.FlickerStudio, $ = function (s) { return document.querySelector(s); };
-  if (!FS) return;
-  var me = null, movieId = new URLSearchParams(location.search).get('movie'), dirty = false, saving = false, published = false;
-
-  function api(method, url, body) {
-    return fetch(url, { method: method, credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
-  }
-  function canSave() { return !!me; }
-  function status(t) { $('#mcf-status').textContent = t; $('#mcf-save').title = 'Save to your Magic Cat Engine account (Ctrl+S)' + (t ? ' · ' + t : ''); }
-  function setMovie(id, isPub) {
-    movieId = id; published = !!isPub;
-    var u = new URL(location.href);
-    if (id) u.searchParams.set('movie', id); else u.searchParams.delete('movie');
-    history.replaceState({}, '', u);
-    $('#mcf-publish-btn').textContent = published ? '● Published' : 'Publish';
-  }
-
-  // Header controls: MCEngine brand on the left, cloud actions next to Save project
-  var header = document.querySelector('header');
-  var brand = document.createElement('a'); brand.className = 'mcf-brand'; brand.href = '/'; brand.title = 'Magic Cat Engine'; brand.textContent = '🐱 MCEngine';
-  header.insertBefore(brand, header.firstChild);
-  var sep = document.createElement('div'); sep.className = 'sep'; header.insertBefore(sep, brand.nextSibling);
-  var anchor = $('#b-save');
-  var html = '<div class="sep"></div>' +
-    '<button class="btn" id="mcf-save" title="Save to your Magic Cat Engine account (Ctrl+S)">☁ Save</button>' +
-    '<button class="btn" id="mcf-mine">My movies</button>' +
-    '<button class="btn" id="mcf-publish-btn" title="Publish a link and embed code">Publish</button>' +
-    '<span class="mcf-status" id="mcf-status"></span>';
-  anchor.insertAdjacentHTML('afterend', html);
-
-  FS.onChange = function () { if (movieId) { dirty = true; status('Unsaved changes'); } };
-
-  // Video/audio is too big to live inside the movie: when signed in it goes to the
-  // account's MCEngine media storage (/api/files, 1 GB quota) and the movie keeps the URL.
-  // Resolves null when signed out so the studio falls back to embedding small files.
-  FS.storeMedia = function (file) {
-    if (!me || !/^(video|audio)[/]/.test(file.type)) return Promise.resolve(null);
-    var fd = new FormData(); fd.append('files', file, file.name);
-    status('Uploading ' + file.name + '…');
-    return fetch('/api/files/upload', { method: 'POST', credentials: 'include', body: fd }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error((j && j.error) || ('Upload of ' + file.name + ' failed (HTTP ' + r.status + ')'));
-        var u = j.uploaded && j.uploaded[0];
-        if (!u) throw new Error(file.name + ': this file type is not accepted for upload');
-        status('Uploaded ' + file.name);
-        return location.origin + u.url;
-      });
-    });
-  };
-
-  function needAccount() {
-    if (!me) { location.href = '/auth/google?return=' + encodeURIComponent(location.pathname + location.search); return true; }
-    return false;
-  }
-
-  function save() {
-    if (needAccount() || saving) return Promise.resolve(null);
-    var p = FS.getProject(); saving = true; status('Saving…');
-    var req = movieId ? api('PUT', '/api/flash/' + movieId, { name: p.name, data: p }) : api('POST', '/api/flash', { name: p.name, data: p });
-    return req.then(function (m) { saving = false; dirty = false; setMovie(m.id, m.published); status('Saved ' + new Date().toLocaleTimeString()); FS.toast('Saved to your account'); return m; })
-      .catch(function (e) { saving = false; status('Save failed'); FS.toast('Save failed: ' + e.message); return null; });
-  }
-
-  function openMovie(id) {
-    status('Opening…');
-    return api('GET', '/api/flash/' + id).then(function (m) {
-      FS.loadProject(m.data); setMovie(m.id, m.published); dirty = false; status('Opened from cloud'); closeAll();
-    }).catch(function (e) { status(''); FS.toast('Could not open: ' + e.message); setMovie(null); });
-  }
-
-  function closeAll() { document.querySelectorAll('.modal').forEach(function (m) { m.classList.remove('open'); }); }
-  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-
-  function showMine() {
-    if (needAccount()) return;
-    closeAll(); $('#mcf-movies').classList.add('open');
-    var list = $('#mcf-list'); list.innerHTML = '<div class="mcf-empty">Loading…</div>';
-    api('GET', '/api/flash').then(function (ms) {
-      if (!ms.length) { list.innerHTML = '<div class="mcf-empty">No saved movies yet. Use ☁ Save to store this one.</div>'; return; }
-      list.innerHTML = ms.map(function (m) {
-        return '<div class="mcf-row" data-id="' + m.id + '"><span class="nm">' + esc(m.name) + '</span>' + (m.published ? '<span class="mcf-pub">published</span>' : '') +
-          '<span class="when">' + new Date(m.updatedAt).toLocaleDateString() + '</span><button class="btn sm" data-del>Delete</button></div>';
-      }).join('');
-      list.querySelectorAll('.mcf-row').forEach(function (row) {
-        row.querySelector('.nm').onclick = function () { openMovie(row.dataset.id); };
-        var del = row.querySelector('[data-del]');
-        del.onclick = function () {
-          if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Confirm'; return; }
-          api('DELETE', '/api/flash/' + row.dataset.id).then(function () { if (row.dataset.id === movieId) setMovie(null); row.remove(); });
-        };
-      });
-    }).catch(function (e) { list.innerHTML = '<div class="mcf-empty">' + esc(e.message) + '</div>'; });
-  }
-
-  function showPublish(m) {
-    var link = location.origin + '/flash/play/' + m.id, p = FS.getProject();
-    $('#mcf-pub-title').textContent = 'Published · ' + m.name;
-    $('#mcf-link').value = link; $('#mcf-open').href = link;
-    $('#mcf-iframe').value = '<iframe src="' + link + '" width="' + p.width + '" height="' + p.height + '" style="border:0;max-width:100%;aspect-ratio:' + p.width + ' / ' + p.height + ';height:auto" allow="autoplay; fullscreen" allowfullscreen></iframe>';
-    closeAll(); $('#mcf-publish').classList.add('open');
-  }
-
-  function publish() {
-    if (needAccount()) return;
-    (dirty || !movieId ? save() : Promise.resolve({ id: movieId })).then(function (m) {
-      if (!m) return;
-      return api('POST', '/api/flash/' + m.id + '/publish', { published: true }).then(function (r) { setMovie(r.id, true); showPublish(r); });
-    }).catch(function (e) { FS.toast('Publish failed: ' + e.message); });
-  }
-
-  $('#mcf-save').onclick = save;
-  $('#mcf-mine').onclick = showMine;
-  $('#mcf-publish-btn').onclick = publish;
-  $('#mcf-close').onclick = closeAll; $('#mcf-pub-close').onclick = closeAll;
-  $('#mcf-unpub').onclick = function () {
-    if (!movieId) return;
-    api('POST', '/api/flash/' + movieId + '/publish', { published: false }).then(function () { setMovie(movieId, false); closeAll(); FS.toast('Unpublished — the link and embeds stop working'); });
-  };
-  document.querySelectorAll('#mcf-movies, #mcf-publish').forEach(function (m) { m.addEventListener('pointerdown', function (e) { if (e.target === m) closeAll(); }); });
-  window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } }, true);
-  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-  fetch('/api/me', { credentials: 'include' }).then(function (r) { return r.json(); }).then(function (j) {
-    me = j.user;
-    if (!me) status('Not signed in');
-    else if (!canSave()) status('Local autosave only');
-    else status(me.name);
-    if (movieId && canSave()) openMovie(movieId); else if (movieId) setMovie(null);
-  }).catch(function () { status('Local autosave only'); });
-})();
-</script>`;
 }
 
 // Google Fonts a movie asks for (AI-built movies list theirs in data.webfonts) — only known families
@@ -2246,12 +2075,11 @@ if (document.fonts && document.fonts.load) Promise.all(${JSON.stringify(wf.famil
 }
 
 app.get('/flash', (req, res) => {
-  const html = flickerStudioHTML();
+  const html = FlashStudio.studioPage('mce');
   if (!html) return res.status(503).send('Flash2 not installed');
-  const titled = html.replace('<title>Flash2</title>', '<title>Flash2 — Magic Cat Engine</title>');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.send(injectBeforeBodyEnd(titled, flashCloudBarHTML()));
+  res.send(html);
 });
 // "Build a Flash2 movie" from an our-stuff.ca post: opens the studio signed in as the member who
 // clicked (a one-time signed pass, as for /ai-profile below), so the movie is saved to their account.

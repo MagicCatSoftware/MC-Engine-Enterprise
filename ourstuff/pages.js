@@ -212,6 +212,9 @@ module.exports = function mountPages(app, d) {
   const postFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 120, keyFn: req => 'postf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
   app.post('/api/posts/file', requireUser, postFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }),
     (req, res, next) => (req.query.kind === 'audio' && !(Buffer.isBuffer(req.body) && isMP3(req.body)) ? res.status(415).json({ error: 'That isn’t an MP3 file' }) : next()), saveUpload(Posts.FILE_PREFIX));
+  // video and music the Flash2 studio (/flash, ourstuff/flash.js) keeps outside the movie
+  const flashFileLimit = rateLimit({ windowMs: 60 * 60_000, max: 60, keyFn: req => 'flf:' + req.user._id, message: 'That’s a lot of uploads — please try again later.' });
+  app.post('/api/flash/file', requireUser, flashFileLimit, express.raw({ type: () => true, limit: VIDEO_MAX }), saveUpload('flash-'));
   const aiLimit = rateLimit({ windowMs: 60 * 60_000, max: 10, keyFn: req => 'pgai:' + req.user._id, message: 'That’s a lot of AI designs in an hour — please try again later.' });
   app.post('/api/pages/:id/ai', requireUser, aiLimit, asyncH(async (req, res) => {
     const p = await loadOwned(req, res); if (!p) return;

@@ -52,6 +52,7 @@ app.disable('x-powered-by');
 app.use((req, res, next) => (req.hostname === admin.HOST ? admin.app(req, res, next) : next()));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', index: false }));
 app.use('/api/articles', express.json({ limit: '1mb' })); // long articles, with tables
+app.use('/api/flash', express.json({ limit: '16mb' }));  // Flash2 studio movies keep their pictures inside (15 MB max, routes/flash.js)
 app.use(express.json({ limit: '64kb' }));
 app.use(session({
   name: 'os.sid',
@@ -639,6 +640,7 @@ app.get('/api/analytics', requireUser, asyncH(async (req, res) => {
 }));
 // our-stuff.ca/pages/<name> and /business/<name> (before the /:username catch-all)
 require('./pages')(app, { views, push, requireUser, asyncH, send, viewerOf, validId, rateLimit, MCE_URL, mod });
+require('./flash')(app, { requireUser, MCE_URL }); // the Flash2 studio, /flash
 // our-stuff.ca/plan
 require('./plans')(app, { views, pageLogin, requireUser, asyncH, send, viewerOf, rateLimit });
 // our-stuff.ca/chatrooms
