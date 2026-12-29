@@ -127,6 +127,7 @@ details.api ul{padding-left:16px;margin:4px 0}
 .lyr input{height:20px;min-height:20px;padding:0 4px}
 #tlscroll{flex:1;overflow-x:auto;overflow-y:hidden}
 #tl{display:block;cursor:pointer}
+#timeline:focus{outline:none}#timeline:focus-within{box-shadow:inset 0 2px 0 var(--accent)} /* the timeline has the keyboard: Space plays */
 /* modals */
 .modal{position:fixed;inset:0;background:rgba(8,8,10,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .modal.open{display:flex}
@@ -193,6 +194,35 @@ details.api ul{padding-left:16px;margin:4px 0}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media (max-width:900px){#app{grid-template-columns:52px minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 220px auto}#side{grid-column:1/3;grid-row:4;height:60vh;border-left:0;border-top:1px solid var(--line)}html,body{overflow:auto}#app{height:auto;min-height:100vh}#stagewrap{min-height:52vh}#layers{width:140px}}
+
+/* scripts on keyframes + the Code view (an ActionScript IDE) */
+.seg{display:inline-flex;flex:none}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:6px 0 0 6px}.seg .btn:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.seg .btn.on{position:relative;z-index:1}
+@media (max-width:1700px){header .btn{padding-left:8px;padding-right:8px}}
+@media (max-width:1400px){header .btn{padding-left:6px;padding-right:6px}header{gap:3px}header .sep{margin:0 2px}}
+.sec .kh{margin:-4px 0 8px;font-size:12px}
+.sec .kh .btn{margin-top:6px}
+#code-list .code-all{display:flex;margin:2px 6px 6px;font-size:11.5px}
+#code-list button .ly{color:var(--dim);font-size:11px}
+#code-head{flex-wrap:wrap}#code-head .sp{flex:1}
+#code-tabs,#code-rtabs,#ide-out,#ide-play{display:none}
+body.ide #m-code{display:flex;position:fixed;top:44px;left:0;right:0;bottom:0;padding:0;background:var(--bg);z-index:15}
+body.ide #m-code .card{width:100%;height:100%;max-height:none;border-radius:0;border:0;box-shadow:none}
+body.ide #code-close,body.ide #b-convert{display:none}
+body.ide #code-main{grid-template-columns:230px minmax(0,1fr) 380px}
+body.ide #code-tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;background:var(--panel)}
+.ctab{display:flex;align-items:center;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--panel2);flex:none;max-width:220px}
+.ctab.on{background:var(--bg);border-color:var(--accent)}
+.ctab button{background:none;border:0;color:var(--dim);cursor:pointer;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.ctab.on button{color:var(--ink)}.ctab button+button{padding:5px 7px 5px 0}
+body.ide #ide-out{display:block;height:150px;flex:none;overflow:auto;border-top:1px solid var(--line);font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;padding:6px 12px;color:var(--dim);white-space:pre-wrap}
+#ide-out .err{color:#ff7a6b}#ide-out .hd{color:var(--ink);font-weight:600}
+body.ide #code-rtabs{display:flex;gap:4px;margin-bottom:6px}
+body.ide #code-refs.playing #code-find,body.ide #code-refs.playing #code-ref{display:none!important}
+body.ide #code-refs.playing #ide-play{display:flex;flex-direction:column;gap:8px}
+#ide-box{width:100%;max-height:55vh;background:#0e0e10;border-radius:8px;overflow:hidden;display:grid;place-items:center}
+body.ide #oss-note{left:auto;right:14px}
+@media (max-width:900px){body.ide #code-main{grid-template-columns:minmax(0,1fr)}body.ide #ide-out{height:110px}}
 </style>
 </head>
 <body>
@@ -212,7 +242,7 @@ details.api ul{padding-left:16px;margin:4px 0}
   <div class="spacer"></div>
   <span class="hint" id="docinfo"></span>
   <button class="btn oss" id="b-about" title="Flash2 is open source and free for everyone">♥<span class="wide"> Open source</span></button>
-  <button class="btn" id="b-code" title="Write scripts (F9)">Actions</button>
+  <div class="seg" role="group" aria-label="View"><button class="btn on" id="v-design" aria-pressed="true" title="Stage and timeline">Design</button><button class="btn" id="v-code" aria-pressed="false" title="The ActionScript IDE: every script in the movie (Ctrl+Shift+F9) · F9 opens one keyframe's script">Code</button></div>
   <button class="btn" id="b-test" title="Test movie (Ctrl+Enter)">▶ Test movie</button>
   <button class="btn primary" id="b-export" title="Download your movie as one index.html file for your own site">Export</button>
 </header>
@@ -254,9 +284,9 @@ details.api ul{padding-left:16px;margin:4px 0}
   </div>
 </aside>
 
-<section id="timeline">
+<section id="timeline" tabindex="-1" aria-label="Timeline (Space plays from the playhead)">
   <div id="tlbar">
-    <button class="btn" id="t-play" title="Play / stop preview (Enter)">▶</button>
+    <button class="btn" id="t-play" title="Play from the playhead / stop (Space on the timeline, or Enter)">▶</button>
     <button class="btn" id="t-first" title="First frame">⏮</button>
     <button class="btn" id="t-prev" title="Previous frame (,)">◀</button>
     <button class="btn" id="t-next" title="Next frame (.)">▶︎▏</button>
@@ -289,10 +319,12 @@ details.api ul{padding-left:16px;margin:4px 0}
   <div class="top"><b>Actions</b><select id="code-snip" title="Add a ready-made example" aria-label="Examples"></select><label class="chk" title="Scripts in this movie are ActionScript (types, classes, ball._x, addEventListener …)"><input type="checkbox" id="code-as"> ActionScript</label><button class="btn primary" id="code-test" title="Ctrl+Enter">▶ Test movie</button><button class="btn" id="code-close">Close (Esc)</button></div>
   <div id="code-main">
     <div id="code-list"></div>
-    <div id="code-pane"><div id="code-head"><b id="code-title"></b><span id="code-hint"></span></div>
+    <div id="code-pane"><div id="code-tabs" role="tablist" aria-label="Open scripts"></div><div id="code-head"><b id="code-title"></b><span id="code-hint"></span><span class="sp"></span><button class="btn sm" id="code-reveal" title="Go to this keyframe on the timeline">Show on timeline</button></div>
       <div id="code-box"><pre id="code-no"></pre><div id="code-wrap"><pre id="code-hi" aria-hidden="true"></pre><textarea id="code-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Script"></textarea><div id="code-pop" hidden></div></div></div>
-      <div id="code-status" role="status"></div></div>
-    <div id="code-refs"><input type="text" id="code-find" placeholder="Search the reference" aria-label="Search the reference" spellcheck="false"><div id="code-ref"></div></div>
+      <div id="code-status" role="status"></div><div id="ide-out" aria-live="polite" aria-label="Output"></div></div>
+    <div id="code-refs"><div id="code-rtabs"><button class="btn sm on" data-rt="ref">Reference</button><button class="btn sm" data-rt="play">Preview</button></div>
+      <div id="ide-play"><div id="ide-box"></div><div class="row"><button class="btn primary" id="ide-run" title="Ctrl+Enter">▶ Run</button><button class="btn" id="ide-stop">■ Stop</button></div><p class="hint" style="margin:0">The movie runs here as you work; trace() and script errors appear in Output, under the script.</p></div>
+      <input type="text" id="code-find" placeholder="Search the reference" aria-label="Search the reference" spellcheck="false"><div id="code-ref"></div></div>
   </div>
 </div></div>
 
@@ -614,7 +646,11 @@ var Flicker = (function () {
   };
   TP.script = function (idx) {
     if (this.guard > 16) return;
-    this.guard++; this.run(this.src.actions && this.src.actions[idx], 'frame ' + (idx + 1) + ' script'); if (this.player.as) this.player.as.frameExtra(this, idx); this.guard--;
+    this.guard++;
+    this.run(this.src.actions && this.src.actions[idx], 'frame ' + (idx + 1) + ' script'); // (older movies kept one script per frame)
+    // scripts live on keyframes: entering a frame runs the script of each layer's keyframe there, top layer first (guide layers aren't part of the movie)
+    for (var i = 0, Ls = this.src.layers; i < Ls.length; i++) { var L = Ls[i], K = !L.guide && idx < L.length && L.keys[idx]; if (K && K.script) this.run(K.script, 'layer "' + (L.name || i + 1) + '" frame ' + (idx + 1) + ' script'); }
+    if (this.player.as) this.player.as.frameExtra(this, idx); this.guard--;
   };
   TP.goto = function (f, play) {
     var idx;
@@ -1991,7 +2027,27 @@ const tl = $('#tl'), tlx = tl.getContext('2d');
 
 /* ---------- model helpers ---------- */
 function newLayer(name, len) { return { id: uid(), name, visible: true, locked: false, length: len || 1, keys: { 0: { objects: [], tween: false, ease: 'linear' } } }; }
-function newProject() { return { name: 'Untitled', width: 640, height: 400, fps: 24, bg: '#ffffff', loop: true, labels: {}, actions: {}, symbols: {}, assets: {}, layers: [newLayer('Layer 1')] }; }
+function newProject() { return { name: 'Untitled', width: 640, height: 400, fps: 24, bg: '#ffffff', loop: true, labels: {}, symbols: {}, assets: {}, layers: [newLayer('Layer 1')] }; }
+// Scripts belong to keyframes (layer.keys[k].script), as in Flash. Older movies kept one script per frame of a timeline
+// (timeline.actions): those move onto keyframes of an "Actions" layer at the top, so they run exactly as before.
+// (Every layer also gets an id: the Actions editor finds keyframes by layer id, so reordering layers doesn't lose them.)
+function bindScripts(p) {
+  if (!p || !p.layers) return p;
+  [p].concat(Object.values(p.symbols || {})).forEach(S => {
+    if (!S || !S.layers) return;
+    S.layers.forEach(L => { if (!L.id) L.id = uid(); });
+    const A = S.actions || {}, total = Math.max(1, MC.sceneLength(S));
+    const fs = Object.keys(A).map(Number).filter(f => f >= 0 && f < total && typeof A[f] === 'string' && A[f].trim()).sort((a, b) => a - b);
+    if (fs.length) {
+      let L = S.layers.find(l => /^actions?$/i.test(l.name || '') && Object.values(l.keys).every(K => !K.objects.length));
+      if (!L) { L = newLayer('Actions', total); S.layers.unshift(L); }
+      L.length = Math.max(L.length, total);
+      fs.forEach(f => { const K = L.keys[f] || (L.keys[f] = { objects: [], tween: false, ease: 'linear' }); K.script = K.script ? K.script + '\n' + A[f] : A[f]; delete A[f]; });
+    }
+    if (S.actions && !Object.keys(S.actions).some(k => typeof A[k] === 'string' && A[k].trim())) delete S.actions; // (anything past the end never ran; it's kept)
+  });
+  return p;
+}
 const curLayer = () => T().layers[cur.layer];
 const sceneLen = () => MC.sceneLength(T());
 const curObjs = () => MC.frameInfo(curLayer(), cur.frame).objects;
@@ -2044,6 +2100,7 @@ let saveTimer = null, autosaveWarned = false;
 function changed(full) {
   drawStage(); drawTimeline(); renderLayers(); if (sideTab === 'props') renderProps(full); else scheduleLibrary(); renderCrumbs(); $('#libcount').textContent = (Object.keys(project.symbols).length + Object.keys(project.assets || {}).length) || '';
   $('#docinfo').textContent = `${project.width}×${project.height} · ${project.fps} fps · ${MC.sceneLength(project)} frames · ${Object.keys(project.symbols || {}).length} clips`;
+  if (ideOn) ideSync();
   clearTimeout(saveTimer); saveTimer = setTimeout(() => {
     try { localStorage.setItem('flicker.autosave', JSON.stringify(project)); autosaveWarned = false; }
     catch (e) { if (!autosaveWarned) { autosaveWarned = true; toast('Too big for browser autosave — use Save to keep this movie'); } }
@@ -2615,9 +2672,20 @@ function insertKeyframe(blank) {
   pushUndo();
   const info = MC.frameInfo(L, f), k = MC.prevKeyIndex(L, f);
   const objs = blank ? [] : f < L.length ? info.objects : k >= 0 ? L.keys[k].objects : [];
+  const old = f < L.length && L.keys[f];
   L.keys[f] = { objects: MC.clone(objs), tween: !blank && !!info.tweening, ease: (k >= 0 && L.keys[k].ease) || 'linear' };
+  if (old && old.script) L.keys[f].script = old.script;
   if (f >= L.length) L.length = f + 1;
   changed(true);
+}
+// keeps scripts on a layer of their own, as Flash people do: finds (or adds) the Actions layer and a keyframe at this frame
+function actionsLayer() {
+  pushUndo(); let i = T().layers.findIndex(l => /^actions?$/i.test(l.name || ''));
+  if (i < 0) { T().layers.unshift(newLayer('Actions', Math.max(1, sceneLen()))); i = 0; }
+  const L = T().layers[i], f = cur.frame;
+  if (!L.keys[f] || f >= L.length) { const info = MC.frameInfo(L, f); L.keys[f] = { objects: MC.clone(f < L.length ? info.objects : []), tween: false, ease: 'linear' }; }
+  if (f >= L.length) L.length = f + 1;
+  cur.layer = i; sel = []; changed(true);
 }
 function clearKeyframe() { const L = curLayer(), f = cur.frame; if (!L.keys[f]) { toast('No keyframe here'); return; } pushUndo(); delete L.keys[f]; sel = []; changed(true); }
 function toggleTween() {
@@ -2683,6 +2751,7 @@ function drawTimeline() {
         c.fillRect(k * CELL + 2, y + ROW - 6, Math.max(CELL - 3, (end - k) * CELL - 3), 2);
         c.font = 'bold 10px Inter, system-ui'; c.fillText('♪', k * CELL + CELL + 1, y + ROW / 2); c.font = '10px Inter, system-ui, sans-serif';
       }
+      if (K.script && K.script.trim()) { c.fillStyle = '#ffbf46'; c.font = 'bold 10px Inter, system-ui'; c.textBaseline = 'middle'; c.fillText('a', k * CELL + CELL + (K.sound ? 10 : 1), y + ROW / 2 - 1); c.font = '10px Inter, system-ui, sans-serif'; }
       if (!tw && end - k > 1) { c.strokeStyle = '#8d8f98'; c.lineWidth = 1; c.strokeRect(end * CELL - CELL + 3.5, y + 7.5, CELL - 7, ROW - 16); }
     });
   });
@@ -2703,6 +2772,9 @@ function tlPick(e, setLayer) {
 tl.addEventListener('pointerdown', e => { stopPreview(); tl.setPointerCapture(e.pointerId); tlDrag = true; tlPick(e, true); });
 tl.addEventListener('pointermove', e => { if (tlDrag) tlPick(e, false); });
 tl.addEventListener('pointerup', () => { tlDrag = false; });
+// a click anywhere on the timeline gives it the keyboard (so Space plays); a click on the stage takes it back (Space pans)
+$('#timeline').addEventListener('pointerdown', e => { if (!e.target.closest('input,select,textarea,button')) $('#timeline').focus({ preventScroll: true }); });
+$('#stagewrap').addEventListener('pointerdown', () => { if ($('#timeline').contains(document.activeElement)) document.activeElement.blur(); }, true);
 
 /* ---------- layers panel ---------- */
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -2718,17 +2790,23 @@ function renderLayers() {
     const i = +row.dataset.i, L = T().layers[i];
     row.onclick = e => {
       const act = e.target.dataset.act;
+      // a double click on the name renames the layer (counted here: each click redraws the rows, so the browser's dblclick never arrives)
+      if (e.target.classList.contains('nm')) { const now = Date.now(); if (nameClick.i === i && now - nameClick.t < 450) { nameClick = {}; renameLayer(i); return; } nameClick = { i, t: now }; }
       if (act === 'vis') { pushUndo(); L.visible = !L.visible; }
       else if (act === 'lock') { pushUndo(); L.locked = !L.locked; }
       if (cur.layer !== i) sel = [];
       cur.layer = i; changed(true);
     };
-    row.querySelector('.nm').ondblclick = () => {
+  });
+}
+let nameClick = {};
+function renameLayer(i) {
+  const el = $('#layers'), row = el.querySelector(`.lyr[data-i="${i}"]`), L = T().layers[i]; if (!row || !L) return;
+  {
       const nm = row.querySelector('.nm'), inp = document.createElement('input'); inp.type = 'text'; inp.value = L.name; nm.replaceWith(inp); inp.focus(); inp.select();
       const done = () => { if (inp.value.trim() && inp.value !== L.name) { pushUndo(); L.name = inp.value.trim(); } changed(true); };
       inp.onblur = done; inp.onkeydown = ev => { if (ev.key === 'Enter') inp.blur(); if (ev.key === 'Escape') { inp.value = L.name; inp.blur(); } };
-    };
-  });
+  }
 }
 
 /* ---------- properties panel ---------- */
@@ -2821,11 +2899,14 @@ function renderProps(force) {
     <div class="f"><span>Volume</span><input type="number" data-snd="volume" min="0" max="100" step="5" style="width:70px"><label class="chk"><input type="checkbox" data-snd="loop"> Loop</label></div>
     <p class="hint" style="margin:0">Sounds start on a keyframe — picking one here makes this frame a keyframe. Hear them with Test movie.</p>`
     : '<p class="hint" style="margin:0">Import an MP3, WAV, OGG or M4A (Import, or drop it on the stage) to put sound on the timeline.</p>'}</div>`;
-  h += `<div class="sec"><h4><b>Frame ${cur.frame + 1} actions</b><button class="btn sm" data-code="f:${editStack.length ? editStack[editStack.length - 1].sym : ''}:${cur.frame}">Open editor (F9)</button></h4>
+  const KL = curLayer(), kk = cur.frame < KL.length ? MC.prevKeyIndex(KL, cur.frame) : -1, hereSym = editStack.length ? editStack[editStack.length - 1].sym : '';
+  const isAct = /^actions?$/i.test(KL.name || '');
+  h += `<div class="sec"><h4><b>${kk >= 0 ? `Keyframe ${kk + 1} script` : `Frame ${cur.frame + 1} script`}</b>${kk >= 0 ? `<button class="btn sm" data-code="k:${hereSym}:${KL.id}:${kk}">Open editor (F9)</button>` : ''}</h4>
+    <div class="hint kh">Layer “${esc(KL.name)}” · ${kk === cur.frame ? `runs when the playhead reaches frame ${kk + 1}.` : kk >= 0 ? `frame ${cur.frame + 1} is part of the keyframe at frame ${kk + 1}, so this script runs at frame ${kk + 1}.<br><button class="btn sm" data-keyhere="copy">Make frame ${cur.frame + 1} a keyframe (F6)</button>` : `there’s no keyframe at frame ${cur.frame + 1} yet. A script needs one.<br><button class="btn sm" data-keyhere="blank">Add a blank keyframe (F7)</button>`}${isAct ? '' : `<br><button class="btn sm" data-actlayer>Put a script on the Actions layer instead</button>`}</div>
     <div class="f"><span>Label</span><input type="text" data-fr="label" placeholder="e.g. intro" spellcheck="false"></div>
-    <textarea class="code" data-fr="actions" spellcheck="false" placeholder="${project.as ? '// runs on entering this frame\nstop();\nball.x += 10;' : "// e.g.\nstop();\nobj('ball').fill = '#ff0000';"}"></textarea>
+    ${kk >= 0 ? `<textarea class="code" data-fr="script" data-key="${kk}" spellcheck="false" placeholder="${project.as ? '// runs when the playhead reaches this keyframe\nstop();\nball.x += 10;' : "// e.g.\nstop();\nobj('ball').fill = '#ff0000';"}"></textarea>` : ''}
     <div style="margin-top:10px">${project.as ? AS_HELP : API_HELP}</div></div>
-    <div class="sec hint">Shortcuts: V R O L P T H tools · F9 actions · F5 frame · F6 keyframe · F7 blank · ⇧F6 clear · F8 movie clip · ⇧F8 new clip · Ctrl+L library · Esc leave clip · Enter preview · Ctrl+Enter test · Ctrl+C/V/D · drop or paste images, video or audio to import · arrows nudge · , . step frames</div>`;
+    <div class="sec hint">Shortcuts: V R O L P T H tools · F9 keyframe script · Ctrl+Shift+F9 Code view · F5 frame · F6 keyframe · F7 blank · ⇧F6 clear · F8 movie clip · ⇧F8 new clip · Ctrl+L library · Esc leave clip · Space on the timeline / Enter: play from the playhead · Ctrl+Enter test · Ctrl+C/V/D · drop or paste images, video or audio to import · arrows nudge · , . step frames</div>`;
   $('#props').innerHTML = h;
   updatePropValues(true);
 }
@@ -2857,7 +2938,7 @@ function updatePropValues(all) {
   });
   panel.querySelectorAll('[data-d]').forEach(el => { if (el === act && !all) return; const p = el.dataset.d; if (el.type === 'checkbox') el.checked = p === 'as' ? !!project.as : project[p] !== false; else el.value = project[p]; });
   panel.querySelectorAll('[data-sym]').forEach(el => { if (el === act && !all) return; el.value = T().name || ''; });
-  panel.querySelectorAll('[data-fr]').forEach(el => { if (el === act && !all) return; const v = el.dataset.fr === 'label' ? T().labels[cur.frame] : T().actions[cur.frame]; el.value = v || ''; });
+  panel.querySelectorAll('[data-fr]').forEach(el => { if (el === act && !all) return; const K = el.dataset.fr === 'script' && curLayer().keys[+el.dataset.key], v = el.dataset.fr === 'label' ? T().labels[cur.frame] : K && K.script; el.value = v || ''; });
 }
 $('#props').addEventListener('input', e => {
   const el = e.target;
@@ -2894,15 +2975,21 @@ $('#props').addEventListener('input', e => {
     changed(); if (p === 'width' || p === 'height') fitView();
   } else if (el.dataset.sym) {
     if (!el.value.trim()) return; pushUndo('symname'); T().name = el.value.trim(); renderCrumbs(); frameLabel();
+  } else if (el.dataset.fr === 'script') {
+    const L = curLayer(), k = +el.dataset.key, K = k < L.length && L.keys[k]; if (!K) return; pushUndo('scr' + L.id + k);
+    if (el.value.trim()) K.script = el.value; else delete K.script;
+    drawTimeline();
   } else if (el.dataset.fr) {
-    const map = el.dataset.fr === 'label' ? T().labels : T().actions; pushUndo('fr' + el.dataset.fr + cur.frame);
-    if (el.value.trim()) map[cur.frame] = el.value; else delete map[cur.frame];
+    pushUndo('frlabel' + cur.frame);
+    if (el.value.trim()) T().labels[cur.frame] = el.value; else delete T().labels[cur.frame];
     drawTimeline(); frameLabel();
   }
 });
 $('#props').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const a = t.dataset.arr; if (a) arrange(a);
+  if (t.dataset.keyhere) { propSig = ''; insertKeyframe(t.dataset.keyhere === 'blank'); }
+  if (t.dataset.actlayer != null) { propSig = ''; actionsLayer(); }
   if (t.id === 'p-del') deleteSel();
   if (t.id === 'p-convert') convertToClip('movieclip');
   if (t.id === 'p-convert-g') convertToClip('graphic');
@@ -3036,12 +3123,19 @@ function focusField(p) { if (sideTab !== 'props') setSideTab('props'); renderPro
 
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', e => {
+  if (ideOn && !document.querySelector('.modal.open')) { // the Code view: no drawing shortcuts here
+    const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), typing = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT';
+    if (e.key === 'F9') { e.preventDefault(); setView(false); }
+    else if (mod && e.key === 'Enter') { e.preventDefault(); ideRun(); }
+    else if (mod && !typing && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) redo(); else undo(); }
+    return;
+  }
   if ($('#m-code').classList.contains('open')) { if (e.key === 'Escape' || e.key === 'F9') { e.preventDefault(); closeModals(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); testFromCode(); } return; }
   if ($('#m-test').classList.contains('open') || $('#m-export').classList.contains('open') || $('#m-about').classList.contains('open')) { if (e.key === 'Escape') closeTest(); return; }
   const t = e.target, typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key === 'Enter') { e.preventDefault(); openTest(); return; }
-  if (e.key === 'F9') { e.preventDefault(); openCode(); return; }
+  if (e.key === 'F9') { e.preventDefault(); if (mod && e.shiftKey) setView(true); else openCode(); return; }
   if (typing) return;
   const k = e.key.toLowerCase();
   if (e.key === 'F5') { e.preventDefault(); e.shiftKey ? removeFrame() : insertFrame(); return; }
@@ -3061,6 +3155,8 @@ window.addEventListener('keydown', e => {
     else if (e.key === '[') { e.preventDefault(); arrange(e.shiftKey ? 'back' : 'down'); }
     return;
   }
+  // Space: on the timeline it plays from the playhead (again to stop); anywhere else, hold it to pan the stage
+  if (e.key === ' ' && $('#timeline').contains(document.activeElement)) { e.preventDefault(); if (!e.repeat) togglePreview(); return; }
   if (e.key === ' ') { e.preventDefault(); spaceDown = true; stageEl.style.cursor = 'grab'; return; }
   if (e.key === 'Enter') { e.preventDefault(); togglePreview(); return; }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); return; }
@@ -3090,11 +3186,11 @@ $('#t-onion').onclick = () => { onion = !onion; changed(); };
 $('#b-convert').onclick = convertToClip;
 $('#b-undo').onclick = undo; $('#b-redo').onclick = redo;
 $('#b-new').onclick = () => { pushUndo(); project = newProject(); project.as = true; editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('New movie · Undo brings the old one back'); };
-$('#b-demo').onchange = e => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return; pushUndo(); project = k === 'game' ? asDemoProject() : demoProject(); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('Ctrl+Enter plays it · F9 shows the code · Undo brings your movie back'); };
+$('#b-demo').onchange = e => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return; pushUndo(); project = bindScripts(k === 'game' ? asDemoProject() : demoProject()); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('Ctrl+Enter plays it · F9 shows the code · Undo brings your movie back'); };
 $('#f-open').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   f.text().then(txt => {
-    try { const p = JSON.parse(txt); if (!p.layers) throw new Error('not a Flicker project'); pushUndo(); project = Object.assign(newProject(), p); if (!project.symbols) project.symbols = {}; editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('Opened ' + f.name); }
+    try { const p = JSON.parse(txt); if (!p.layers) throw new Error('not a Flicker project'); pushUndo(); project = Object.assign(newProject(), p); if (!project.symbols) project.symbols = {}; bindScripts(project); editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true); toast('Opened ' + f.name); }
     catch (err) { toast('Could not open: ' + err.message); }
   }); e.target.value = '';
 };
@@ -3385,7 +3481,7 @@ const AS_HELP = `<button class="btn" data-code="here" style="width:100%;justify-
   <li>F9 has the full reference and ready-made examples.</li></ul></details>`;
 const jsObjectHelp = { actions: 'on (release) {\n  gotoAndPlay("intro");\n}' };
 
-const CT = { items: [], cur: null, timer: null, pop: null };
+const CT = { items: [], cur: null, timer: null, pop: null, tabs: [], all: false };
 const codeEl = $('#code-in'), codeHi = $('#code-hi'), codeNo = $('#code-no'), codePop = $('#code-pop');
 // every place in the movie that can hold a script
 function codeItems() {
@@ -3394,8 +3490,10 @@ function codeItems() {
   const lines = [[null, project, 'Scene']].concat(Object.values(project.symbols).filter(S => S.kind !== 'graphic').map(S => [S.id, S, S.name]));
   const here = editStack.length ? editStack[editStack.length - 1].sym : null;
   lines.forEach(([sym, S, name]) => {
-    const frames = new Set(Object.keys(S.actions || {}).map(Number)); if (sym === here) frames.add(cur.frame); frames.add(0);
-    [...frames].sort((a, b) => a - b).forEach(f => list.push({ id: `f:${sym || ''}:${f}`, group: name, name: 'Frame ' + (f + 1) + (S.labels && S.labels[f] ? ` “${S.labels[f]}”` : ''), hint: 'runs when the playhead enters the frame', get: () => ((sym ? project.symbols[sym] : project).actions || {})[f] || '', set: v => { const t = sym ? project.symbols[sym] : project; t.actions = t.actions || {}; if (v.trim()) t.actions[f] = v; else delete t.actions[f]; } }));
+    S.layers.forEach((L, li) => MC.keyIndices(L).filter(k => k < L.length).forEach(k => {
+      const K = L.keys[k], atHead = sym === here && li === cur.layer && k === MC.prevKeyIndex(L, cur.frame);
+      if ((K.script && K.script.trim()) || atHead || CT.all || CT.cur === `k:${sym || ''}:${L.id}:${k}`) list.push(keyItem(sym, S, name, L, k));
+    }));
     const sl = sym === here ? sel[0] : null;
     S.layers.forEach((L, li) => Object.keys(L.keys).map(Number).forEach(k => L.keys[k].objects.forEach(o => {
       (as ? ['actions', 'onClick', 'onRollOver', 'onRollOut', 'onEnter'] : ['onClick', 'onRollOver', 'onRollOut', 'onEnter']).forEach(p => {
@@ -3406,22 +3504,94 @@ function codeItems() {
       });
     })));
   });
+  if (!list.some(i => i.id[0] === 'k')) { const L = project.layers[0], k = MC.keyIndices(L).find(x => x < L.length); if (k != null) list.push(keyItem(null, project, 'Scene', L, k)); }
   return list;
 }
+// a keyframe's script, found by timeline, layer id and frame (so it follows the layer if layers move)
+function findKey(sym, lid, k) { const t = sym ? project.symbols[sym] : project, L = t && t.layers.find(l => l.id === lid); return L && k < L.length ? L.keys[k] || null : null; }
+function keyItem(sym, S, name, L, k) {
+  const lab = S.labels && S.labels[k];
+  return { id: `k:${sym || ''}:${L.id}:${k}`, group: name, layer: L.name, name: `${L.name} · frame ${k + 1}${lab ? ` “${lab}”` : ''}`,
+    hint: `keyframe on layer “${L.name}”: runs when the playhead reaches frame ${k + 1}`,
+    get: () => { const K = findKey(sym, L.id, k); return (K && K.script) || ''; },
+    set: v => { const K = findKey(sym, L.id, k); if (!K) return; if (v.trim()) K.script = v; else delete K.script; } };
+}
 function drawCodeList() {
-  let g = null; $('#code-list').innerHTML = CT.items.map((it, i) => (it.group !== g ? (g = it.group, `<h5>${esc(g)}</h5>`) : '') + `<button data-i="${i}" class="${it.id === CT.cur ? 'on' : ''}${it.get().trim() ? ' has' : ''}">${esc(it.name)}</button>`).join('');
+  let g = null; $('#code-list').innerHTML = `<label class="chk code-all" title="List every keyframe, to give any of them a script"><input type="checkbox" data-all${CT.all ? ' checked' : ''}> Every keyframe</label>` + CT.items.map((it, i) => (it.group !== g ? (g = it.group, `<h5>${esc(g)}</h5>`) : '') + `<button data-i="${i}" class="${it.id === CT.cur ? 'on' : ''}${it.get().trim() ? ' has' : ''}">${esc(it.name)}</button>`).join('');
 }
 const curItem = () => CT.items.find(i => i.id === CT.cur);
 function openCode(id) {
   stopPreview(); closeModals(); CT.items = codeItems();
   if (!id) { // what's selected, or the frame we're on
     const here = editStack.length ? editStack[editStack.length - 1].sym : '', one = sel.length === 1 ? CT.items.filter(i => i.id.includes(`:${sel[0]}:`) && i.id.startsWith(`o:${here}:${cur.layer}:`)) : [];
-    id = (one.find(i => i.get().trim()) || one[0] || { id: `f:${here}:${cur.frame}` }).id;
+    id = (one.find(i => i.get().trim()) || one[0] || { id: headKeyId() }).id;
   }
-  $('#m-code').classList.add('open'); $('#code-as').checked = !!project.as; drawRef(); pickCode(CT.items.some(i => i.id === id) ? id : CT.items[0].id);
+  if (!ideOn) $('#m-code').classList.add('open');
+  $('#code-as').checked = !!project.as; drawRef(); pickCode(CT.items.some(i => i.id === id) ? id : (CT.items.find(i => i.id === headKeyId()) || CT.items[0]).id);
 }
+// the keyframe the playhead is in, on the current layer
+function headKeyId() { const here = editStack.length ? editStack[editStack.length - 1].sym : '', L = curLayer(), k = cur.frame < L.length ? MC.prevKeyIndex(L, cur.frame) : -1; return k >= 0 ? `k:${here}:${L.id}:${k}` : ''; }
+function drawTabs() {
+  const has = new Set(CT.items.map(i => i.id)); CT.tabs = CT.tabs.filter(id => has.has(id));
+  $('#code-tabs').innerHTML = CT.tabs.map(id => { const it = CT.items.find(i => i.id === id), on = id === CT.cur;
+    return `<div class="ctab${on ? ' on' : ''}"><button role="tab" aria-selected="${on}" data-tab="${esc(id)}" title="${esc(it.group + ' · ' + it.name)}">${esc(it.group === 'Scene' || it.group === 'Movie' ? it.name : it.group + ' · ' + it.name)}</button><button data-untab="${esc(id)}" aria-label="Close ${esc(it.name)}">×</button></div>`; }).join('');
+}
+$('#code-tabs').onclick = e => {
+  const t = e.target.closest('[data-tab]'), x = e.target.closest('[data-untab]');
+  if (t) pickCode(t.dataset.tab);
+  else if (x) { const id = x.dataset.untab; CT.tabs = CT.tabs.filter(i => i !== id); if (id === CT.cur && CT.tabs.length) pickCode(CT.tabs[CT.tabs.length - 1]); else drawTabs(); }
+};
+// go to the script's keyframe (or object) on the stage and timeline
+function revealCode() {
+  const it = curItem(), m = it && /^([ko]):([^:]*):([^:]+):(\d+)(?::([^:]+))?/.exec(it.id); if (!m) return;
+  const sym = m[2], here = editStack.length ? editStack[editStack.length - 1].sym : '';
+  if (sym !== here) { if (sym) { toast('That script is inside a clip: double-click the clip on the stage to open its timeline'); return; } exitSymbol(0); }
+  const li = m[1] === 'k' ? T().layers.findIndex(l => l.id === m[3]) : +m[3]; if (li < 0 || !T().layers[li]) return;
+  setView(false); closeModals(); cur.layer = li; sel = m[1] === 'o' ? [m[5]] : []; setFrame(+m[4]);
+}
+$('#code-reveal').onclick = revealCode;
+$('#code-list').addEventListener('change', e => {
+  if (!e.target.matches('[data-all]')) return; CT.all = e.target.checked; CT.items = codeItems();
+  if (curItem()) drawCodeList(); else pickCode((CT.items.find(i => i.id === headKeyId()) || CT.items[0]).id);
+});
+
+// ── the Code view: the whole window becomes an ActionScript IDE (every script, tabs, Output and a running Preview) ──
+var ideOn = false, idePlayer = null; // (var: changed() asks before this line has run)
+function setView(code) {
+  code = !!code; if (code === ideOn) return; ideOn = code;
+  document.body.classList.toggle('ide', code);
+  [['#v-design', !code], ['#v-code', code]].forEach(([q, on]) => { $(q).classList.toggle('on', on); $(q).setAttribute('aria-pressed', String(on)); });
+  $('#code-test').textContent = code ? '▶ Run' : '▶ Test movie';
+  try { localStorage.setItem('flash2.view', code ? 'code' : 'design'); } catch (e) {}
+  if (code) { setRTab('ref'); openCode(CT.cur); }
+  else { ideStop(); closeModals(); hidePop(); changed(true); }
+}
+// keeps the IDE in step when the movie changes underneath it (undo, opening another movie, ActionScript on/off)
+function ideSync() {
+  CT.items = codeItems(); const it = curItem();
+  if (!it) { pickCode((CT.items.find(i => i.id === headKeyId()) || CT.items[0]).id); return; }
+  if (document.activeElement !== codeEl && it.get() !== codeEl.value) { codeEl.value = it.get(); checkCode(); }
+  $('#code-title').textContent = `${it.group} · ${it.name}`; drawCodeList(); drawTabs(); $('#code-as').checked = !!project.as;
+}
+function setRTab(t) { $('#code-refs').classList.toggle('playing', t === 'play'); document.querySelectorAll('#code-rtabs [data-rt]').forEach(b => b.classList.toggle('on', b.dataset.rt === t)); }
+function ideLog(msg, cls) { const c = $('#ide-out'), d = document.createElement('div'); d.textContent = msg; if (cls) d.className = cls; c.appendChild(d); c.scrollTop = c.scrollHeight; }
+function ideStop() { if (idePlayer) { idePlayer.destroy(); idePlayer = null; } }
+function ideRun() {
+  if (!ideOn || innerWidth <= 900) { testFromCode(); return; } // (phones: no room beside the code, so the Test movie window)
+  setRTab('play'); ideStop();
+  const box = $('#ide-box'), cv = document.createElement('canvas'); box.innerHTML = ''; box.style.aspectRatio = project.width + ' / ' + project.height; box.appendChild(cv);
+  $('#ide-out').innerHTML = ''; ideLog('▶ ' + (project.name || 'Movie') + ' · ' + new Date().toLocaleTimeString(), 'hd');
+  // captureKeys off: the movie mustn't swallow the space bar and arrow keys you type in the editor
+  idePlayer = new MC.Player(cv, MC.clone(project), { fit: 'parent', captureKeys: false, trace: m => ideLog(m), onError: m => ideLog(m, 'err') }).start();
+}
+$('#ide-run').onclick = ideRun;
+$('#ide-stop').onclick = () => { ideStop(); $('#ide-box').innerHTML = ''; ideLog('■ Stopped', 'hd'); };
+$('#code-rtabs').onclick = e => { const b = e.target.closest('[data-rt]'); if (b) setRTab(b.dataset.rt); };
+$('#v-design').onclick = () => setView(false);
+$('#v-code').onclick = () => setView(true);
 function pickCode(id) {
   CT.cur = id; const it = curItem(); drawCodeList(); hidePop();
+  if (!CT.tabs.includes(id)) { CT.tabs.push(id); if (CT.tabs.length > 8) CT.tabs.shift(); } drawTabs(); $('#code-reveal').hidden = !/^[ko]:/.test(id);
   $('#code-title').textContent = `${it.group} · ${it.name}`; $('#code-hint').textContent = it.hint; codeEl.value = it.get(); codeEl.scrollTop = 0; checkCode(); codeEl.focus(); codeEl.setSelectionRange(0, 0);
   const on = $('#code-list .on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
@@ -3501,10 +3671,9 @@ $('#code-snip').onchange = e => { const k = e.target.value; e.target.value = '';
 $('#code-list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) pickCode(CT.items[+b.dataset.i].id); };
 $('#code-as').onchange = e => { setActionScript(e.target.checked); openCode(CT.cur); };
 $('#code-close').onclick = closeModals;
-$('#code-test').onclick = () => testFromCode();
+$('#code-test').onclick = () => (ideOn ? ideRun() : testFromCode());
 function testFromCode() { const id = CT.cur; openTest(); backToCode = id; }
 let backToCode = null;
-$('#b-code').onclick = () => openCode();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-code]'); if (b) openCode(b.dataset.code === 'here' ? null : b.dataset.code); });
 function setActionScript(on) {
   pushUndo(); if (on) project.as = true; else delete project.as; changed(true); propSig = ''; renderProps(true);
@@ -3628,9 +3797,11 @@ try { const s = localStorage.getItem('flicker.autosave'); if (s) project = JSON.
 if (project && project.layers && !project.symbols) project.symbols = {};
 if (project && project.layers && !project.assets) project.assets = {};
 if (!project || !project.layers) project = demoProject();
+bindScripts(project);
 setTool('select'); syncSwatches();
 new ResizeObserver(() => resizeStage()).observe(wrap);
 resizeStage(); fitView(); changed(true);
+try { if (localStorage.getItem('flash2.view') === 'code') setView(true); } catch (e) {} // (the view you used last)
 
 // Host bridge — the editor lives in this block scope, so a host page (MCEngine's
 // /flash route) reaches the open movie only through this object.
@@ -3640,7 +3811,7 @@ window.FlickerStudio = {
   loadProject(p) {
     if (!p || !p.layers) throw new Error('not a Flicker project');
     stopPreview(); closeModals(); pushUndo();
-    project = Object.assign(newProject(), MC.clone(p)); if (!project.symbols) project.symbols = {};
+    project = Object.assign(newProject(), MC.clone(p)); if (!project.symbols) project.symbols = {}; bindScripts(project);
     editStack = []; cur = { layer: 0, frame: 0 }; sel = []; fitView(); changed(true);
   },
   newMovie() { $('#b-new').click(); },
